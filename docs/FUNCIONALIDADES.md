@@ -36,4 +36,5 @@ Preenchida pelo Claude Code à medida que os itens do plano são concluídos ou 
 |---|---|---|---|
 | Nome do autor na tela de créditos | Implementada | 26/11 | `CreditsData.Autor` |
 | Build para Windows por menu e por linha de comando (`BatchTools`, `tools/unity.ps1`) | Implementada | 26/11 | Ferramenta de desenvolvimento; copia a licença da fonte para o build |
-| Divisão do construtor em arquivos parciais | Retirada | 26/11 | Prazo de 4 dias; não altera o jogo |
+| Divisão do construtor em arquivos parciais | Modificada | 26/11 | Prazo de 4 dias: só os arquivos novos do construtor ficam separados (`partial class`); o código antigo não foi dividido |
+| Backup do projeto no GitHub (repositório privado) | Implementada | 26/11 | Resposta ao risco "perder o projeto de novo" |

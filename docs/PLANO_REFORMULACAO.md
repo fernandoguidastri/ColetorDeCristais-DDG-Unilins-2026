@@ -43,19 +43,23 @@ O plano completo (seções 2 a 5) continua sendo a visão do jogo. Com o prazo d
 | Dom 29/11 | Fase 4: as 3 fases e o balanceamento. Se sobrar tempo, 1 item [I] (caçador ou lasers). À tarde, teste com 2 ou 3 pessoas. **A partir de ~20h, só correções**, depois build final e capturas |
 | Seg 30/11 | Aluno: build final testado, vídeo, itch.io, DGD, Post Mortem, slides, ZIPs e envio. Claude: deixa prontos antes os rascunhos de `ITCH_PAGINA.md`, `ROTEIRO_VIDEO.md`, `LEIA-ME.txt` e esboços do DGD e do Post Mortem |
 
-**Cortes por prazo** (registrados em `FUNCIONALIDADES.md` como "retirada" quando confirmados):
+**Escopo (decidido com o aluno em 26/11):** nada é cortado de antemão. Os itens que não cabem no núcleo acima formam um **bloco extra**, feito **nesta ordem** depois que o núcleo do dia estiver pronto. Cada item vai num commit próprio. O que não couber até domingo à noite é registrado em `FUNCIONALIDADES.md` como "retirada (prazo)".
 
-- [E] simplificados:
-  - Divisão do `ProjectBuilder` em arquivos parciais: não muda nada para o jogador.
-  - Resultados e Game Over continuam como cenas separadas, só com o botão "Próxima fase".
-  - Opções sem resolução e qualidade, só volumes e tela cheia.
-  - `GameEvents` e `Balance` só no que for necessário.
-- [I] e [S] fora, a menos que sobre tempo:
-  - Caçador, sentinela e lasers.
-  - Fuga final e cristal raro.
-  - Malhas procedurais e personagens redesenhados.
-  - Música dinâmica e tela final.
-  - Gamepad, NavMesh e minimapa.
+- **Voltam para a Fase 1** (baratos e úteis para o resto): `Balance`, `GameEvents`, opções de resolução e qualidade.
+- **Divisão do construtor:** substituída por "arquivos novos do construtor nascem como `partial class`", sem refazer o código existente.
+- **Bloco extra, em ordem** (custo estimado):
+  1. Lasers (~1h)
+  2. Cristal raro (~45 min)
+  3. Caçador + sistema de barulho (~2h)
+  4. Malhas procedurais: cristal facetado, portal em anel, rochas (~2h)
+  5. Fuga final: núcleo, contagem, pedras (~2,5h)
+  6. Sentinela com alarme (~1,5h)
+  7. Música dinâmica (~1h)
+  8. Tela final com créditos (~45 min)
+  9. Personagens redesenhados (~2h)
+  10. Resultados e Game Over como sobreposição (~1,5h)
+  11. Gamepad (~45 min), minimapa (~1h), NavMesh (~2h+, exige instalar o pacote)
+- **Regra fixa:** domingo a partir de ~20h, só correções. Nenhum recurso novo entra depois disso.
 
 ## 2. Visão do jogo reformulado
 
@@ -249,7 +253,7 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 - [ ] [E] Ler todo o código atual e confirmar que o construtor roda sem erros. *(O construtor roda sem erros em modo batch. A leitura do código é feita junto com a Fase 1.)*
 - [x] [E] Criar `BatchTools.cs` e `tools/unity.ps1` e testar a compilação em modo batch (com o Unity fechado).
 - [x] [E] Confirmar com o aluno as decisões da seção 1 e o prazo, e propor o cronograma.
-- [ ] ~~[E] Dividir `ProjectBuilder.cs` em arquivos parciais~~: **cortado por prazo** (seção 1.1).
+- [x] [E] Dividir `ProjectBuilder.cs` em arquivos parciais: **substituído** por arquivos novos do construtor como `partial class`, sem refazer o código existente (seção 1.1).
 
 **Pronto quando:** o jogo está igual ao de hoje, tudo está versionado e dá para compilar e construir pela linha de comando.
 
