@@ -9,8 +9,11 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/MainMenu.unity
     guid: cb3fa9b8bd2433c4c91be4e8076c4c50
   - enabled: 1
-    path: Assets/_Project/Scenes/Game.unity
-    guid: 116f4edaf01f0be4ab981cccea61d4d1
+    path: Assets/_Project/Scenes/Level01.unity
+    guid: fd220367c3712654a9a93a1a8a87ecde
+  - enabled: 1
+    path: Assets/_Project/Scenes/Level02.unity
+    guid: 430f1bbf2b62d5c46aa833e3a57994b9
   - enabled: 1
     path: Assets/_Project/Scenes/GameOver.unity
     guid: c64a003277b3362478167a8c6b516715

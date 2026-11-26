@@ -8,21 +8,20 @@ using UnityEngine;
 /// </summary>
 public class EnemyPatrol : MonoBehaviour
 {
+    // Velocidades, raios, dano, carência e recuo ficam em Balance.cs.
     public Vector3[] waypoints;
-    public float patrolSpeed = 2f;
-    public float chaseSpeed = 3.4f;
-    public float detectRadius = 6f;
-    public float loseRadius = 9f;
-    public float hitRadius = 1.2f;
-    public float damage = 20f;
-    public float arenaHalfSize = 19f;
     public float turnSpeed = 8f;
     public Animator animator;
-
-    [Header("Justiça")]
-    public float graceTime = 2.5f;        // o inimigo ainda não enxerga o jogador nos primeiros segundos
-    public float attackCooldown = 1.3f;   // tempo recuando depois de acertar o jogador
     public float bodyRadius = 0.6f;       // usado para não atravessar paredes e pilares
+
+    static float patrolSpeed { get { return Balance.GuardPatrolSpeed; } }
+    static float chaseSpeed { get { return Balance.GuardChaseSpeed; } }
+    static float detectRadius { get { return Balance.GuardDetectRadius; } }
+    static float loseRadius { get { return Balance.GuardLoseRadius; } }
+    static float hitRadius { get { return Balance.GuardHitRadius; } }
+    static float damage { get { return Balance.GuardDamage; } }
+    static float graceTime { get { return Balance.EnemyGraceTime; } }       // não enxerga o jogador nos primeiros segundos
+    static float attackCooldown { get { return Balance.EnemyAttackCooldown; } } // recua depois de acertar o jogador
 
     Transform player;
     Health playerHealth;
@@ -73,6 +72,7 @@ public class EnemyPatrol : MonoBehaviour
             {
                 chasing = true;
                 AudioManager.Play(Sfx.Alert, 0.7f);
+                GameEvents.RaiseEnemyAlerted(transform.position);
             }
             else if (chasing && distToPlayer > loseRadius)
             {
@@ -114,8 +114,6 @@ public class EnemyPatrol : MonoBehaviour
         {
             Vector3 current = transform.position;
             Vector3 newPos = Vector3.MoveTowards(current, targetPos, speed * Time.deltaTime);
-            newPos.x = Mathf.Clamp(newPos.x, -arenaHalfSize, arenaHalfSize);
-            newPos.z = Mathf.Clamp(newPos.z, -arenaHalfSize, arenaHalfSize);
 
             if (!Blocked(newPos))
             {

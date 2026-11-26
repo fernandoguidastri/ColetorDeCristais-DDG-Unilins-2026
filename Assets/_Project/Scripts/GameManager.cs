@@ -2,8 +2,9 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Controla o estado da partida: cristais, objetivo, tempo, pausa, vitória e derrota.
-/// Fluxo: MainMenu -> Game -> GameOver ou Victory (com transição suave entre as cenas).
+/// Controla o estado da fase: cristais, objetivo, tempo, pausa, vitória e derrota.
+/// Os dados da fase (nome, mínimo de cristais, tempo-meta) vêm do componente LevelInfo.
+/// Fluxo: MainMenu → LevelNN → Victory (próxima fase) ou GameOver (tentar de novo).
 /// </summary>
 public class GameManager : MonoBehaviour
 {
@@ -11,14 +12,19 @@ public class GameManager : MonoBehaviour
 
     public PlayerController player;
     public HUDController hud;
-    public int totalCrystals = 10;
-    public float endDelay = 1.3f;
+    public LevelInfo level;
 
     public int Crystals { get; private set; }
+    public int MinCrystals { get; private set; }
+    public int TotalCrystals { get; private set; }
     public float Elapsed { get; private set; }
     public bool Paused { get; private set; }
     public bool Ended { get; private set; }
-    public bool AllCrystalsCollected { get { return Crystals >= totalCrystals; } }
+
+    /// <summary>O portal abre com o mínimo de cristais.</summary>
+    public bool PortalUnlocked { get { return Crystals >= MinCrystals; } }
+    /// <summary>Todos os cristais comuns da fase (vale uma estrela).</summary>
+    public bool AllCrystalsCollected { get { return Crystals >= TotalCrystals; } }
 
     Health playerHealth;
 
@@ -28,6 +34,17 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         Paused = false;
         Ended = false;
+
+        if (level == null) level = FindAnyObjectByType<LevelInfo>();
+        if (level != null)
+        {
+            TotalCrystals = Mathf.Max(1, level.totalCrystals);
+            MinCrystals = Mathf.Clamp(level.minCrystals, 1, TotalCrystals);
+        }
+        else
+        {
+            TotalCrystals = MinCrystals = Mathf.Max(1, FindObjectsByType<Collectible>().Length);
+        }
     }
 
     void Start()
@@ -41,9 +58,10 @@ public class GameManager : MonoBehaviour
 
         if (hud != null)
         {
-            hud.SetCrystals(Crystals, totalCrystals);
+            hud.SetCrystals(Crystals, MinCrystals, TotalCrystals);
             hud.ShowPause(false);
-            hud.Announce("Colete todos os cristais e ative o portal!");
+            string name = level != null ? level.levelName + ": " : "";
+            hud.Announce(name + "colete " + MinCrystals + " cristais para abrir o portal!");
         }
         UpdateObjective();
     }
@@ -78,29 +96,43 @@ public class GameManager : MonoBehaviour
 
     public void AddCrystal()
     {
+        bool wasUnlocked = PortalUnlocked;
         Crystals++;
-        if (hud != null)
+
+        if (!wasUnlocked && PortalUnlocked)
         {
-            hud.SetCrystals(Crystals, totalCrystals);
-            if (AllCrystalsCollected) hud.Announce("Portal ativado! Vá até ele e aperte E.");
+            AudioManager.Play(Sfx.PortalReady);
+            if (hud != null)
+            {
+                hud.Announce(AllCrystalsCollected
+                    ? "Portal liberado! Vá até ele e aperte E."
+                    : "Portal liberado! Pegue os cristais extras para ganhar uma estrela.");
+            }
+            GameEvents.RaisePortalUnlocked();
+        }
+        else
+        {
+            AudioManager.Play(Sfx.Collect);
+            if (AllCrystalsCollected && hud != null) hud.Announce("Todos os cristais coletados!");
         }
 
-        if (AllCrystalsCollected) AudioManager.Play(Sfx.PortalReady);
-        else AudioManager.Play(Sfx.Collect);
-
+        if (hud != null) hud.SetCrystals(Crystals, MinCrystals, TotalCrystals);
+        GameEvents.RaiseCrystalCollected(Crystals, MinCrystals, TotalCrystals);
         UpdateObjective();
     }
 
     void UpdateObjective()
     {
         if (hud == null) return;
-        if (AllCrystalsCollected) hud.SetObjective("Objetivo: vá até o portal e aperte E");
-        else hud.SetObjective("Objetivo: colete os cristais (" + Crystals + "/" + totalCrystals + ")");
+        if (!PortalUnlocked) hud.SetObjective("Objetivo: colete cristais (" + Crystals + "/" + MinCrystals + ")");
+        else if (!AllCrystalsCollected) hud.SetObjective("Objetivo: vá ao portal e aperte E  ·  extras: " + Crystals + "/" + TotalCrystals);
+        else hud.SetObjective("Objetivo: vá ao portal e aperte E");
     }
 
     void OnPlayerDamaged(float amount)
     {
         if (hud != null) hud.FlashDamage();
+        GameEvents.RaisePlayerDamaged(amount);
     }
 
     public void TogglePause()
@@ -118,20 +150,33 @@ public class GameManager : MonoBehaviour
         if (Paused) TogglePause();
     }
 
+    /// <summary>Sai para o menu (botão da pausa).</summary>
     public void QuitToMenu()
+    {
+        LeaveTo("MainMenu");
+    }
+
+    /// <summary>Recomeça a fase do zero (botão da pausa).</summary>
+    public void RestartLevel()
+    {
+        LeaveTo(level != null ? level.sceneName : gameObject.scene.name);
+    }
+
+    void LeaveTo(string sceneName)
     {
         if (Ended) return;
         // A partida fica congelada (e muda) durante a transição: o jogador não leva dano
         // nem ouve a música voltar. O tempo volta ao normal quando a cena é descarregada
-        // (OnDestroy) e o áudio no Awake do AudioManager do menu.
+        // (OnDestroy) e o áudio no Awake do AudioManager da próxima cena.
         Ended = true;
         if (player != null) player.InputEnabled = false;
         AudioManager.PlayUI(Sfx.Click);
-        ScreenFader.LoadScene("MainMenu");
+        ScreenFader.LoadScene(sceneName);
     }
 
     public void Win()
     {
+        if (Paused) return;   // nunca vencer com o jogo pausado (proteção extra além do Portal)
         EndGame(true, "Você chegou ao portal!");
     }
 
@@ -146,21 +191,32 @@ public class GameManager : MonoBehaviour
         Ended = true;
 
         GameSession.Won = won;
-        GameSession.Crystals = Crystals;
-        GameSession.CrystalsTotal = totalCrystals;
-        GameSession.TimeSeconds = Elapsed;
         GameSession.Reason = reason;
-        GameSession.RegisterResult(won, Elapsed);
+        GameSession.Crystals = Crystals;
+        GameSession.CrystalsMin = MinCrystals;
+        GameSession.CrystalsTotal = TotalCrystals;
+        GameSession.TimeSeconds = Elapsed;
+        GameSession.LevelNumber = level != null ? level.levelNumber : 1;
+        GameSession.LevelName = level != null ? level.levelName : "";
+        GameSession.Scene = level != null ? level.sceneName : gameObject.scene.name;
+        GameSession.NextScene = level != null ? level.nextScene : "";
+        GameSession.TargetTime = level != null ? level.targetTime : 0f;
+
+        GameSession.StarComplete = won;
+        GameSession.StarAllCrystals = won && AllCrystalsCollected;
+        GameSession.StarTime = won && level != null && Elapsed <= level.targetTime;
+        GameSession.NewRecord = won && SaveSystem.RecordWin(GameSession.LevelNumber, GameSession.Stars, Elapsed);
 
         if (player != null) player.InputEnabled = false;
         if (hud != null) hud.HidePrompt();
+        GameEvents.RaiseLevelEnded(won);
 
         StartCoroutine(LoadEndScene(won));
     }
 
     IEnumerator LoadEndScene(bool won)
     {
-        yield return new WaitForSeconds(endDelay);
+        yield return new WaitForSeconds(Balance.EndDelay);
         ScreenFader.LoadScene(won ? "Victory" : "GameOver");
     }
 }

@@ -5,12 +5,9 @@ using UnityEngine;
 /// </summary>
 public class SpikeTrap : MonoBehaviour
 {
+    // Tempos do ciclo e dano ficam em Balance.cs.
     public Transform spikes;
-    public float hiddenTime = 2f;
-    public float warningTime = 0.8f;
-    public float activeTime = 1.2f;
-    public float damage = 15f;
-    public Vector2 halfSize = new Vector2(1.8f, 1.8f);
+    public Vector2 halfSize = new Vector2(0.95f, 0.95f);   // área de dano (metade da largura), em metros
     public float startDelay = 0f;
     public float soundRange = 16f;   // distância máxima em que o som é ouvido
 
@@ -45,13 +42,13 @@ public class SpikeTrap : MonoBehaviour
         {
             case State.Hidden:
                 SetRise(0f);
-                if (timer >= hiddenTime) { state = State.Warning; timer = 0f; }
+                if (timer >= Balance.SpikeHiddenTime) { state = State.Warning; timer = 0f; }
                 break;
 
             case State.Warning:
                 float shake = Mathf.Sin(Time.time * 60f) * 0.05f;
                 SetRise(warningRise + shake);
-                if (timer >= warningTime)
+                if (timer >= Balance.SpikeWarningTime)
                 {
                     state = State.Active;
                     timer = 0f;
@@ -61,7 +58,7 @@ public class SpikeTrap : MonoBehaviour
 
             case State.Active:
                 SetRise(activeRise);
-                if (timer >= activeTime) { state = State.Hidden; timer = 0f; }
+                if (timer >= Balance.SpikeActiveTime) { state = State.Hidden; timer = 0f; }
                 break;
         }
 
@@ -70,7 +67,7 @@ public class SpikeTrap : MonoBehaviour
             Vector3 d = player.position - transform.position;
             if (Mathf.Abs(d.x) < halfSize.x && Mathf.Abs(d.z) < halfSize.y && d.y < 1.2f)
             {
-                playerHealth.TakeDamage(damage);
+                playerHealth.TakeDamage(Balance.SpikeDamage);
             }
         }
     }

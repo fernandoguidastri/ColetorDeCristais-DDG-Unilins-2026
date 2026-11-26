@@ -41,7 +41,7 @@ public class AudioManager : MonoBehaviour
         musicSource.playOnAwake = false;
         musicSource.loop = true;
         musicSource.spatialBlend = 0f;
-        musicSource.volume = musicVolume;
+        musicSource.volume = musicVolume * SaveSystem.MusicVolume;
         musicSource.clip = music;
 
         sfxSource = gameObject.AddComponent<AudioSource>();
@@ -80,10 +80,17 @@ public class AudioManager : MonoBehaviour
         AudioListener.pause = paused;
     }
 
+    /// <summary>Reaplica o volume da música depois de uma mudança nas Opções (os efeitos leem o valor a cada som).</summary>
+    public static void ApplyVolumes()
+    {
+        if (Instance == null || Instance.musicSource == null) return;
+        Instance.musicSource.volume = Instance.musicVolume * SaveSystem.MusicVolume;
+    }
+
     void PlayOn(AudioSource source, Sfx sfx, float volume)
     {
         int i = (int)sfx;
         if (sfxClips == null || i < 0 || i >= sfxClips.Length || sfxClips[i] == null) return;
-        source.PlayOneShot(sfxClips[i], Mathf.Clamp01(volume) * sfxVolume);
+        source.PlayOneShot(sfxClips[i], Mathf.Clamp01(volume) * sfxVolume * SaveSystem.SfxVolume);
     }
 }

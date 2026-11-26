@@ -5,13 +5,14 @@
 #   .\tools\unity.ps1 compile    → só compila os scripts
 #   .\tools\unity.ps1 build      → roda o construtor (Coletor de Cristais > Construir Projeto Completo)
 #   .\tools\unity.ps1 windows    → gera o build para Windows em Build_Windows\
-#   .\tools\unity.ps1 all        → construtor + build para Windows
+#   .\tools\unity.ps1 smoke      → teste automático no build (percorre todas as fases sozinho)
+#   .\tools\unity.ps1 all        → construtor + build para Windows + teste automático
 #
 # Se o Unity estiver em outro lugar, defina a variável UNITY_EXE antes:
 #   $env:UNITY_EXE = "C:\caminho\Unity.exe"
 
 param(
-    [ValidateSet("compile", "build", "windows", "all")]
+    [ValidateSet("compile", "build", "windows", "smoke", "all")]
     [string]$Action = "compile"
 )
 
@@ -71,14 +72,37 @@ function Invoke-Unity([string]$method, [string]$logName) {
     return $proc.ExitCode
 }
 
+function Invoke-SmokeTest {
+    $exe = Join-Path $project "Build_Windows\ColetorDeCristais.exe"
+    if (-not (Test-Path $exe)) { Write-Host "Build não encontrado. Rode antes: .\tools\unity.ps1 windows" -ForegroundColor Red; return 4 }
+    $log = Join-Path $project "Logs\smoke.log"
+    Write-Host "==> Teste automático no build (log: Logs\smoke.log)" -ForegroundColor Cyan
+    # -smokeshots: o teste salva fotos das telas em Logs\smoke_*.png (precisa de placa de vídeo, por isso sem -nographics).
+    $proc = Start-Process -FilePath $exe -ArgumentList "-batchmode -smoketest -smokeshots -screen-width 1280 -screen-height 720 -logFile `"$log`"" -PassThru -WindowStyle Hidden
+    if (-not $proc.WaitForExit(180000)) { $proc.Kill(); Write-Host "Tempo esgotado (3 min)." -ForegroundColor Red; return 5 }
+
+    $lines = Select-String -Path $log -Pattern "\[SmokeTest\]", "Exception", "NullReference", "^\s*Error", "error" |
+        ForEach-Object { $_.Line.Trim() } | Select-Object -Unique | Select-Object -First 60
+    foreach ($l in $lines) {
+        if ($l -match "FALHA|Exception|error|Error") { Write-Host "   $l" -ForegroundColor Red } else { Write-Host "   $l" }
+    }
+    $failed = ($lines | Where-Object { $_ -match "FALHA|Exception" }).Count -gt 0
+    $finished = ($lines | Where-Object { $_ -match "\[SmokeTest\] FIM" }).Count -gt 0
+    if ($finished -and -not $failed) { Write-Host "OK" -ForegroundColor Green; return 0 }
+    Write-Host "FALHOU. Veja Logs\smoke.log" -ForegroundColor Red
+    return 1
+}
+
 $code = 0
 switch ($Action) {
     "compile" { $code = Invoke-Unity "" "batch_compile.log" }
     "build"   { $code = Invoke-Unity "BatchTools.BuildProject" "batch_build.log" }
     "windows" { $code = Invoke-Unity "BatchTools.BuildWindows" "batch_windows.log" }
+    "smoke"   { $code = Invoke-SmokeTest }
     "all" {
         $code = Invoke-Unity "BatchTools.BuildProject" "batch_build.log"
         if ($code -eq 0) { $code = Invoke-Unity "BatchTools.BuildWindows" "batch_windows.log" }
+        if ($code -eq 0) { $code = Invoke-SmokeTest }
     }
 }
 exit $code

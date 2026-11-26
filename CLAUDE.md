@@ -15,23 +15,32 @@ Instruções para o Claude Code neste projeto. Leia este arquivo inteiro antes d
 
 ## Como o projeto funciona
 
-**Tudo é gerado por código.** O script `Assets/_Project/Scripts/Editor/ProjectBuilder.cs` (menu **Coletor de Cristais → Construir Projeto Completo**) cria texturas (ruído Perlin), materiais URP, animações e Animator Controllers, áudio (sintetizado por `AudioSynth.cs`), prefabs e cenas. Ao rodar, ele **apaga e recria** as pastas geradas.
+**Tudo é gerado por código.** O construtor `ProjectBuilder` (menu **Coletor de Cristais → Construir Projeto Completo**) é uma `partial class` em `Assets/_Project/Scripts/Editor/`:
+
+- `ProjectBuilder.cs`: texturas (ruído Perlin), materiais URP, animações e Animator Controllers, áudio (sintetizado por `AudioSynth.cs`) e prefabs.
+- `ProjectBuilder.Levels.cs`: uma cena por arquivo `Levels/LevelNN.txt` (lido por `LevelParser.cs`). Piso e paredes viram malhas em `Meshes/`.
+- `ProjectBuilder.Screens.cs`: menu (seleção de fases, opções), HUD e pausa, Vitória e Game Over.
+
+Ao rodar, ele **apaga e recria** os assets gerados. Arquivos novos do construtor também nascem como `partial class`.
 
 | Tipo | Pastas | Regra |
 |---|---|---|
-| Fonte de verdade | `Assets/_Project/Scripts/**`, `Assets/_Project/Levels/**` (quando existir) | Editar aqui |
+| Fonte de verdade | `Assets/_Project/Scripts/**`, `Assets/_Project/Levels/**` (fases em texto; formato em `Levels/LEIA-ME.md`) | Editar aqui |
 | Fonte e licença | `Assets/_Project/Fonts/**` (arquivos oficiais da DejaVu 2.37 + `LICENSE_DejaVu.txt`) | Não alterar |
-| Gerado pelo construtor | `Textures`, `Materials`, `Animations`, `Audio`, `Prefabs`, `Scenes` (em `Assets/_Project`) | **Nunca editar à mão** (nem os YAML `.unity`, `.prefab`, `.mat`, `.controller`, `.anim`). Toda mudança vai para o construtor |
+| Gerado pelo construtor | `Textures`, `Materials`, `Animations`, `Audio`, `Prefabs`, `Scenes`, `Meshes` (em `Assets/_Project`) | **Nunca editar à mão** (nem os YAML `.unity`, `.prefab`, `.mat`, `.controller`, `.anim`, `.asset`). Toda mudança vai para o construtor |
 | Template / Unity | `Assets/Settings` (URP), `InputSystem_Actions`, `Packages`, `ProjectSettings` | Não mexer sem pedir ao aluno |
 
 Scripts de jogo (sem namespace, sem asmdef):
 
-- `GameManager`: contagem de cristais, tempo, pausa (`Paused`), fim de partida (`Ended`), troca de cena. `GameSession`: resultado da última partida e melhor tempo (PlayerPrefs).
-- `PlayerController`: movimento com `CharacterController`, corrida com energia, piscar na invulnerabilidade. `Health`: vida, eventos `Damaged`, `Healed`, `Died`.
+- `Balance`: **todos os números de ajuste** (velocidades, dano, tempos). Os scripts leem as constantes diretamente; não crie campos públicos de ajuste nos componentes.
+- `GameEvents`: eventos globais estáticos (cristal coletado, portal liberado, dano, inimigo alertou, fim de fase). Quem se inscreve cancela no `OnDestroy`.
+- `GameManager`: cristais (mínimo e total vêm do `LevelInfo` da cena), tempo, pausa (`Paused`), fim de partida (`Ended`), estrelas, reiniciar e sair. `Win()` é ignorado na pausa. `GameSession`: resultado da última partida (atravessa a troca de cena). `SaveSystem`: progresso por fase e opções (PlayerPrefs, prefixo `cdc.v2.`).
+- `PlayerController`: movimento com `CharacterController`, corrida com energia, piscar na invulnerabilidade. `Health`: vida, eventos `Damaged`, `Died`.
 - `EnemyPatrol`: patrulha por waypoints, perseguição, desvio de obstáculos, carência inicial e recuo após acertar. `SpikeTrap`: ciclo escondido → aviso → ativo.
-- `Collectible`: cristal e kit de vida. `Portal`: liberado com todos os cristais, ativado com E.
+- `Collectible`: cristal e kit de vida. `Portal`: liberado com o mínimo de cristais, ativado com E. `HintZone`: placa de dica.
 - `GameInput`: **única porta de entrada** do teclado (funciona com o Input Manager antigo e com o Input System).
-- `HUDController`, `MainMenu`, `EndScreen`, `CreditsPanel` + `CreditsData` (texto dos créditos), `ScreenFader` (transições com tempo unscaled), `AudioManager` (enum `Sfx`, música, pausa do áudio), `CameraFollow` (seguir e tremer).
+- Interface: `HUDController`, `MainMenu`, `LevelSelect`, `OptionsMenu`, `EndScreen`, `CreditsPanel` + `CreditsData` (texto dos créditos), `ScreenFader` (transições com tempo unscaled). `AudioManager` (enum `Sfx`, música, pausa do áudio, volumes do `SaveSystem`), `CameraFollow` (seguir e tremer).
+- `SmokeTest`: teste automático, ativo só com o parâmetro `-smoketest`. **Ao criar uma tela ou um sistema novo, inclua um passo no teste.**
 
 ## Regras de trabalho
 
@@ -56,7 +65,8 @@ Scripts de jogo (sem namespace, sem asmdef):
 "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "<pasta do projeto>" -logFile "<pasta do projeto>\Logs\batch.log"
 ```
 
-- **Atalho pronto:** `.\tools\unity.ps1 compile|build|windows|all` (lê a versão de `ProjectVersion.txt`, recusa rodar com o Unity aberto e mostra só as linhas importantes do log). Chame com `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\unity.ps1 <ação>`.
+- **Atalho pronto:** `.\tools\unity.ps1 compile|build|windows|smoke|all` (lê a versão de `ProjectVersion.txt`, recusa rodar com o Unity aberto e mostra só as linhas importantes do log). Chame com `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\unity.ps1 <ação>`.
+- **Verificação padrão ao fim de cada item:** `all` (construtor + build + teste automático). O `smoke` roda o `.exe` sem janela, percorre todas as fases e salva fotos das telas em `Logs/smoke_*.png`. **Olhe as fotos** (ferramenta Read) para conferir mudanças visuais.
 - Só compilar: o comando acima.
 - Construir o projeto: acrescente `-executeMethod BatchTools.BuildProject`. Gerar o build para Windows: `-executeMethod BatchTools.BuildWindows`. A classe `BatchTools` é criada na Fase 0 do plano. Ela chama o construtor sem janelas de diálogo e termina com `EditorApplication.Exit(0)` em caso de sucesso, ou `Exit(1)` em caso de erro.
 - Sempre leia o log depois e procure `error CS`, `Exception` e `Compilation failed`.
@@ -75,7 +85,7 @@ Scripts de jogo (sem namespace, sem asmdef):
   - O pós-processamento só aparece com `renderPostProcessing = true` na câmera (`GetUniversalAdditionalCameraData()`) e um `Volume` com `VolumeProfile`.
   - Material transparente criado por código: `_Surface = 1`, `_Blend = 0`, `_SrcBlend = 5`, `_DstBlend = 10`, `_ZWrite = 0`, keyword `_SURFACE_TYPE_TRANSPARENT` e `renderQueue = 3000`. Confira no Inspector.
 - **Partículas:** chame `Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear)` antes de mudar `main.duration`.
-- **Áudio:** não crie `AudioMixer` por código (não há API pública para os grupos). Os volumes ficam no `AudioManager`, salvos em PlayerPrefs. A fonte de som da UI usa `ignoreListenerPause`; a pausa usa `AudioListener.pause`.
+- **Áudio:** não crie `AudioMixer` por código (não há API pública para os grupos). Os volumes das Opções ficam no `SaveSystem` (PlayerPrefs) e o `AudioManager` os aplica. A fonte de som da UI usa `ignoreListenerPause`; a pausa usa `AudioListener.pause`.
 - **Pausa:** `Time.timeScale = 0`. Tudo que anda durante a pausa (menus, fades) usa tempo unscaled. Dano, interação e vitória ficam bloqueados na pausa.
 - **NavMesh (pacote AI Navigation):** `NavMeshSurface.BuildNavMesh()` chamado pelo construtor não salva os dados sozinho. Gere o NavMesh em tempo de execução no início da fase ou salve `navMeshData` como asset.
 - **Modo batch:** pule `EditorUtility.DisplayDialog` e `SaveCurrentModifiedScenesIfUserWantsTo` quando `Application.isBatchMode` for verdadeiro.

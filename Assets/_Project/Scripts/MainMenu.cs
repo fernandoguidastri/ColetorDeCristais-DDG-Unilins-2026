@@ -1,27 +1,32 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Tela inicial: botões Jogar, Créditos e Sair, além do melhor tempo.</summary>
+/// <summary>Tela inicial: Jogar (abre a seleção de fases), Opções, Créditos e Sair, além do total de estrelas e da versão.</summary>
 public class MainMenu : MonoBehaviour
 {
-    public string gameSceneName = "Game";
-    public Text bestTimeText;
+    public LevelSelect levelSelect;
+    public Text progressText;
+    public Text versionText;
 
     void Start()
     {
         Time.timeScale = 1f;
+        if (versionText != null) versionText.text = "v" + Application.version;
+        RefreshProgress();
+    }
 
-        if (bestTimeText != null)
-        {
-            float best = GameSession.BestTime;
-            bestTimeText.text = best >= 0f ? "Melhor tempo: " + GameSession.FormatTime(best) : "";
-        }
+    /// <summary>Mostra "Estrelas: 4 / 9" (também chamado depois de apagar o progresso).</summary>
+    public void RefreshProgress()
+    {
+        if (progressText == null || levelSelect == null) return;
+        int levels = levelSelect.LevelCount;
+        int stars = SaveSystem.TotalStars(levels);
+        progressText.text = stars > 0 ? "Estrelas: " + stars + " / " + (levels * 3) : "";
     }
 
     public void Play()
     {
-        AudioManager.PlayUI(Sfx.Click);
-        ScreenFader.LoadScene(gameSceneName);
+        if (levelSelect != null) levelSelect.Open();
     }
 
     public void Quit()

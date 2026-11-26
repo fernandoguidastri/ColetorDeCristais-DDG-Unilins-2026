@@ -88,3 +88,30 @@ Modelo de entrada:
 - **Feedback:** o aluno não apresentou na Mostra de Games. Para ter feedback real no Post Mortem, foi planejado um teste com 2 ou 3 pessoas no domingo.
 - **Verificação:** compilação e construtor rodados em modo batch, sem erros. O construtor gera os mesmos objetos de antes (as diferenças no git são só IDs internos dos assets recriados).
 - **Como testar:** abrir o projeto no Unity, rodar **Coletor de Cristais → Construir Projeto Completo**, jogar do menu até o fim e conferir o nome em Créditos.
+
+## 2026-11-26 — Fase 1: fases em texto, progresso salvo e opções
+
+- **O que mudou:**
+  - **Fases em arquivos de texto** (`Assets/_Project/Levels/LevelNN.txt`): cada caractere é uma célula de 2 m (`#` parede, `C` cristal, `S` espinho, `P` jogador, `X` portal, letras = rota dos vigias, `?` placa de dica). O construtor gera uma cena por arquivo. Formato documentado em `Levels/LEIA-ME.md`.
+  - **Geometria otimizada:** paredes e piso viram uma malha cada. As células vizinhas são juntadas em retângulos maiores (algoritmo guloso), e a textura usa coordenadas de mundo para não esticar.
+  - **Mínimo de cristais:** o portal abre com o mínimo da fase; os extras contam para estrela.
+  - **3 estrelas por fase:** concluir, pegar todos os cristais e terminar abaixo do tempo-meta. A tela de vitória mostra cada critério com ✔/✘, e as estrelas aparecem uma a uma.
+  - **Progresso salvo** (`SaveSystem`, PlayerPrefs com prefixo `cdc.v2.`): fases liberadas, estrelas e melhor tempo por fase.
+  - **Menu:** seleção de fases com cartões (nome, estrelas, melhor tempo, bloqueio), total de estrelas, versão do jogo e botão Opções.
+  - **Opções** (menu e pausa): volume da música e dos efeitos, tela cheia, resolução, qualidade gráfica e "Apagar progresso" (pede confirmação com um segundo clique).
+  - **Pausa:** novos botões Reiniciar fase e Opções.
+  - **`Balance.cs`:** todos os números do jogo num arquivo só. **`GameEvents.cs`:** eventos globais (cristal coletado, portal liberado, dano, inimigo alertou, fim de fase).
+  - **Placas de dica (`?`)** mostram um texto no HUD quando o jogador se aproxima.
+  - O espinho agora ocupa uma célula (2 m), e espinhos vizinhos sobem em "onda".
+  - Duas fases provisórias: a arena antiga convertida (Level01) e uma fase pequena de teste (Level02). Os mapas definitivos ficam para a Fase 4.
+- **Por quê:** fases em texto permitem criar e ajustar fases rápido, sem mexer em cenas à mão (regra do projeto). O progresso e as estrelas dão vontade de repetir as fases (pilar 3 do plano).
+- **Problemas encontrados:**
+  - Compilar não garante que o jogo funciona: erros como referência nula só aparecem jogando, e o aluno não pode testar tudo a cada mudança.
+  - A regra "não vencer com o jogo pausado" só existia no `Portal`; outro código que chamasse `Win()` durante a pausa quebraria a regra.
+  - O limite fixo da arena antiga (±19 m) no inimigo não serve para fases de tamanhos diferentes.
+- **Como foram resolvidos:**
+  - **Teste automático** (`SmokeTest.cs` + `tools/unity.ps1 smoke`): roda o `.exe` real sem janela, percorre todas as fases (pausa, coleta, vitória, próxima fase), testa o Game Over e salva fotos das telas em `Logs/`. Só é ativado com o parâmetro `-smoketest`.
+  - `GameManager.Win()` agora ignora a chamada com o jogo pausado (o teste automático confere).
+  - O limite da arena foi removido: as paredes de cada fase seguram o inimigo.
+- **Decisão:** Vitória e Game Over continuam como cenas separadas (só ganharam "Próxima fase"); a troca por sobreposição foi para o bloco extra.
+- **Como testar:** ver a mensagem da sessão (menu → Jogar → fase 1 → vencer → Próxima fase).

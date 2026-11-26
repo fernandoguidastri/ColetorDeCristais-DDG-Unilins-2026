@@ -1,42 +1,48 @@
-using UnityEngine;
-
-/// <summary>Dados que atravessam as cenas (resultado da partida) e o recorde salvo no computador.</summary>
+/// <summary>
+/// Resultado da última partida, que atravessa a troca de cena (fase → tela de Vitória ou Game Over).
+/// O progresso salvo no computador fica no SaveSystem.
+/// </summary>
 public static class GameSession
 {
     public static bool Won;
-    public static int Crystals;
-    public static int CrystalsTotal = 10;
-    public static float TimeSeconds;
     public static string Reason = "";
+
+    // Fase jogada
+    public static int LevelNumber = 1;
+    public static string LevelName = "";
+    public static string Scene = "Level01";      // cena da fase (para "Jogar novamente")
+    public static string NextScene = "";         // próxima fase (vazio se era a última)
+
+    // Números da partida
+    public static int Crystals;
+    public static int CrystalsMin;
+    public static int CrystalsTotal;
+    public static float TimeSeconds;
+    public static float TargetTime;
+
+    // Estrelas: ★ concluir · ★ todos os cristais · ★ abaixo do tempo-meta
+    public static bool StarComplete;
+    public static bool StarAllCrystals;
+    public static bool StarTime;
     public static bool NewRecord;
 
-    const string BestTimeKey = "CC_BestTime";
-
-    /// <summary>Melhor tempo de vitória (segundos) ou -1 se ainda não houver.</summary>
-    public static float BestTime
+    public static int Stars
     {
-        get { return PlayerPrefs.GetFloat(BestTimeKey, -1f); }
-    }
-
-    /// <summary>Guarda o tempo se for o melhor até agora (apenas para vitórias).</summary>
-    public static void RegisterResult(bool won, float time)
-    {
-        NewRecord = false;
-        if (!won) return;
-
-        float best = BestTime;
-        if (best < 0f || time < best)
-        {
-            PlayerPrefs.SetFloat(BestTimeKey, time);
-            PlayerPrefs.Save();
-            NewRecord = true;
-        }
+        get { return (StarComplete ? 1 : 0) + (StarAllCrystals ? 1 : 0) + (StarTime ? 1 : 0); }
     }
 
     public static string FormatTime(float t)
     {
-        int minutes = Mathf.FloorToInt(t / 60f);
-        int seconds = Mathf.FloorToInt(t % 60f);
+        int minutes = UnityEngine.Mathf.FloorToInt(t / 60f);
+        int seconds = UnityEngine.Mathf.FloorToInt(t % 60f);
         return minutes.ToString("00") + ":" + seconds.ToString("00");
+    }
+
+    /// <summary>Texto de estrelas, por exemplo "★★☆".</summary>
+    public static string StarString(int stars)
+    {
+        string s = "";
+        for (int i = 0; i < 3; i++) s += i < stars ? "★" : "☆";
+        return s;
     }
 }

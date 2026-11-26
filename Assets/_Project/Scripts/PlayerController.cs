@@ -9,25 +9,14 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class PlayerController : MonoBehaviour
 {
-    [Header("Movimento")]
-    public float walkSpeed = 5f;
-    public float sprintSpeed = 8f;
-    public float turnSpeed = 12f;
-    public float gravity = -20f;
-
-    [Header("Energia")]
-    public float maxEnergy = 100f;
-    public float energyDrain = 30f;      // por segundo correndo
-    public float energyRegen = 20f;      // por segundo parado/andando
-    public float regenDelay = 0.8f;      // espera antes de recuperar
-    public float exhaustRecover = 25f;   // energia mínima para voltar a correr após exaustão
+    // Velocidades, energia etc. ficam em Balance.cs.
 
     [Header("Referências")]
     public Animator animator;
     public GameObject hitEffect;         // partículas ao levar dano
 
     public float Energy { get; private set; }
-    public float EnergyNormalized { get { return maxEnergy <= 0f ? 0f : Energy / maxEnergy; } }
+    public float EnergyNormalized { get { return Energy / Balance.MaxEnergy; } }
     public bool Exhausted { get; private set; }
     public bool InputEnabled = true;
 
@@ -48,7 +37,7 @@ public class PlayerController : MonoBehaviour
         health = GetComponent<Health>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
         renderers = GetComponentsInChildren<Renderer>();
-        Energy = maxEnergy;
+        Energy = Balance.MaxEnergy;
     }
 
     void OnEnable()
@@ -75,7 +64,7 @@ public class PlayerController : MonoBehaviour
             Destroy(fx, 3f);
         }
 
-        blinkUntil = Time.time + health.invulnerableTime;
+        blinkUntil = Time.time + health.InvulnerableTime;
     }
 
     void Update()
@@ -91,7 +80,7 @@ public class PlayerController : MonoBehaviour
 
         if (sprinting)
         {
-            Energy -= energyDrain * Time.deltaTime;
+            Energy -= Balance.EnergyDrain * Time.deltaTime;
             lastSprintTime = Time.time;
             if (Energy <= 0f)
             {
@@ -99,18 +88,18 @@ public class PlayerController : MonoBehaviour
                 Exhausted = true;
             }
         }
-        else if (Time.time - lastSprintTime > regenDelay)
+        else if (Time.time - lastSprintTime > Balance.EnergyRegenDelay)
         {
-            Energy = Mathf.Min(maxEnergy, Energy + energyRegen * Time.deltaTime);
-            if (Exhausted && Energy >= exhaustRecover) Exhausted = false;
+            Energy = Mathf.Min(Balance.MaxEnergy, Energy + Balance.EnergyRegen * Time.deltaTime);
+            if (Exhausted && Energy >= Balance.ExhaustRecover) Exhausted = false;
         }
 
         // --- Movimento ---
-        float speed = sprinting ? sprintSpeed : walkSpeed;
+        float speed = sprinting ? Balance.SprintSpeed : Balance.WalkSpeed;
         Vector3 velocity = dir * speed;
 
         if (cc.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-        verticalVelocity += gravity * Time.deltaTime;
+        verticalVelocity += Balance.Gravity * Time.deltaTime;
         velocity.y = verticalVelocity;
 
         cc.Move(velocity * Time.deltaTime);
@@ -118,7 +107,7 @@ public class PlayerController : MonoBehaviour
         if (moving)
         {
             Quaternion target = Quaternion.LookRotation(dir, Vector3.up);
-            transform.rotation = Quaternion.Slerp(transform.rotation, target, turnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, target, Balance.TurnSpeed * Time.deltaTime);
         }
 
         // --- Animator: 0 = Idle, 0.5 = Walk, 1 = Run ---

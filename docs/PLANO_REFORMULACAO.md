@@ -250,7 +250,7 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 ### Fase 0 — Preparação (sem mudar o jogo)
 
 - [x] [E] Verificar que `git` está disponível. Iniciar o repositório com o `.gitignore` fornecido e fazer o primeiro commit do estado atual (que funciona).
-- [ ] [E] Ler todo o código atual e confirmar que o construtor roda sem erros. *(O construtor roda sem erros em modo batch. A leitura do código é feita junto com a Fase 1.)*
+- [x] [E] Ler todo o código atual e confirmar que o construtor roda sem erros.
 - [x] [E] Criar `BatchTools.cs` e `tools/unity.ps1` e testar a compilação em modo batch (com o Unity fechado).
 - [x] [E] Confirmar com o aluno as decisões da seção 1 e o prazo, e propor o cronograma.
 - [x] [E] Dividir `ProjectBuilder.cs` em arquivos parciais: **substituído** por arquivos novos do construtor como `partial class`, sem refazer o código existente (seção 1.1).
@@ -259,12 +259,13 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 
 ### Fase 1 — Fundação: fases em texto, fluxo e salvamento
 
-- [ ] [E] Leitor de fases em texto e geração de cena por fase. Converter a arena atual em `Level01.txt` provisório, que precisa jogar como hoje.
-- [ ] [E] `LevelInfo`, um `GameManager` adaptado a várias fases e um "mínimo de cristais" no lugar de "todos os cristais".
-- [ ] [E] `SaveSystem`, desbloqueio de fases e seleção de fases no menu.
-- [ ] [E] Resultados e Game Over como sobreposições, com Próxima fase, Repetir e Menu. Retirar as cenas Victory e GameOver.
-- [ ] [E] Opções com volumes, tela cheia, resolução e qualidade, salvas.
-- [ ] [E] `GameEvents` e `Balance`.
+- [x] [E] Leitor de fases em texto e geração de cena por fase. Converter a arena atual em `Level01.txt` provisório, que precisa jogar como hoje.
+- [x] [E] `LevelInfo`, um `GameManager` adaptado a várias fases e um "mínimo de cristais" no lugar de "todos os cristais".
+- [x] [E] `SaveSystem`, desbloqueio de fases e seleção de fases no menu.
+- [x] [E] Resultados e Game Over com Próxima fase, Repetir e Menu. **Modificado:** continuam como cenas separadas (Victory e GameOver). A troca por sobreposição foi para o bloco extra (seção 1.1).
+- [x] [E] Opções com volumes, tela cheia, resolução e qualidade, salvas (e "Apagar progresso" com confirmação).
+- [x] [E] `GameEvents` e `Balance`.
+- [x] (extra) Teste automático no build (`tools/unity.ps1 smoke`): percorre todas as fases sozinho e tira fotos das telas.
 
 **Pronto quando:** dá para jogar duas fases de teste em sequência, o progresso fica salvo ao fechar o jogo e as opções funcionam.
 

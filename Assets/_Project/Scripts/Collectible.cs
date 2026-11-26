@@ -11,7 +11,6 @@ public enum CollectibleType
 public class Collectible : MonoBehaviour
 {
     public CollectibleType type = CollectibleType.Crystal;
-    public float healAmount = 25f;
     public GameObject collectEffect;   // explosão de partículas ao coletar
 
     void OnTriggerEnter(Collider other)
@@ -29,10 +28,10 @@ public class Collectible : MonoBehaviour
 
             case CollectibleType.HealthPack:
                 Health h = other.GetComponent<Health>();
-                if (h == null || h.Current >= h.maxHealth) return; // só coleta se precisar
-                h.Heal(healAmount);
+                if (h == null || h.Current >= h.MaxHealth) return; // só coleta se precisar
+                h.Heal(Balance.HealthPackHeal);
                 AudioManager.Play(Sfx.Heal);
-                if (gm.hud != null) gm.hud.Announce("+" + Mathf.RoundToInt(healAmount) + " de vida");
+                if (gm.hud != null) gm.hud.Announce("+" + Mathf.RoundToInt(Balance.HealthPackHeal) + " de vida");
                 break;
         }
 

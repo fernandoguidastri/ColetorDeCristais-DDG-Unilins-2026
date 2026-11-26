@@ -1,14 +1,14 @@
 using System;
 using UnityEngine;
 
-/// <summary>Sistema de vida e dano, com pequeno tempo de invulnerabilidade após cada golpe.</summary>
+/// <summary>Sistema de vida e dano, com pequeno tempo de invulnerabilidade após cada golpe (valores em Balance).</summary>
 public class Health : MonoBehaviour
 {
-    public float maxHealth = 100f;
-    public float invulnerableTime = 1f;
+    public float MaxHealth { get { return Balance.PlayerMaxHealth; } }
+    public float InvulnerableTime { get { return Balance.PlayerInvulnerableTime; } }
 
     public float Current { get; private set; }
-    public float Normalized { get { return maxHealth <= 0f ? 0f : Current / maxHealth; } }
+    public float Normalized { get { return MaxHealth <= 0f ? 0f : Current / MaxHealth; } }
     public bool IsDead { get { return Current <= 0f; } }
 
     public event Action<float> Damaged;
@@ -18,14 +18,14 @@ public class Health : MonoBehaviour
 
     void Awake()
     {
-        Current = maxHealth;
+        Current = MaxHealth;
     }
 
     public bool TakeDamage(float amount)
     {
         if (IsDead) return false;
         if (Time.timeScale <= 0f) return false;   // sem dano com o jogo pausado
-        if (Time.time - lastHitTime < invulnerableTime) return false;
+        if (Time.time - lastHitTime < InvulnerableTime) return false;
 
         lastHitTime = Time.time;
         Current = Mathf.Max(0f, Current - amount);
@@ -38,6 +38,6 @@ public class Health : MonoBehaviour
     public void Heal(float amount)
     {
         if (IsDead) return;
-        Current = Mathf.Min(maxHealth, Current + amount);
+        Current = Mathf.Min(MaxHealth, Current + amount);
     }
 }

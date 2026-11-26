@@ -1,0 +1,60 @@
+# Fases em texto — formato
+
+Cada fase é um arquivo `LevelNN.txt` nesta pasta (`Level01.txt`, `Level02.txt`...).
+O construtor (**Coletor de Cristais → Construir Projeto Completo**) lê os arquivos **em ordem alfabética** e gera uma cena por fase com o mesmo nome (`Level01`, `Level02`...). A ordem dos arquivos é a ordem da campanha: terminar uma fase libera a seguinte.
+
+Depois de editar um arquivo, rode o construtor de novo. Se houver erro no arquivo, o construtor para antes de apagar qualquer coisa e mostra o nome do arquivo, a linha e o problema.
+
+## Seções
+
+```
+// Linhas que começam com // são comentários (fora do [mapa]).
+
+[fase]
+nome = Galeria de Entrada      // nome mostrado no HUD, na seleção de fases e nos resultados
+paleta = azul                  // paleta de cores da fase (azul, ambar, roxo)
+cristais_minimos = 6           // cristais necessários para abrir o portal
+tempo_meta = 90                // segundos; terminar abaixo disso vale uma estrela
+
+[mapa]
+##########
+#P..a...C#
+#..##..b.#
+#C.?S...X#
+##########
+
+[inimigos]
+vigia: a b                     // um vigia que patrulha a → b → a ...
+
+[dicas]
+? = Texto da primeira placa    // uma linha por "?" do mapa, na ordem de leitura
+```
+
+## Legenda do mapa
+
+Cada caractere é uma célula de **2 m x 2 m** (`Balance.CellSize`). A primeira linha do mapa é o norte da fase.
+
+| Caractere | Significado |
+|---|---|
+| `#` | Parede (paredes vizinhas viram um bloco só) |
+| `.` | Chão |
+| espaço | Vazio (sem chão) |
+| `P` | Início do jogador (exatamente 1) |
+| `X` | Portal de saída (exatamente 1). Ocupa uns 4 m de largura: deixe espaço dos lados |
+| `C` | Cristal comum |
+| `H` | Kit de vida (+25) |
+| `S` | Espinhos. Espinhos vizinhos sobem em sequência ("onda") |
+| `?` | Placa de dica. O texto vem da seção `[dicas]`, na ordem de leitura (linha por linha, da esquerda para a direita) |
+| `a`–`z` | Pontos de rota dos inimigos (cada letra aparece uma vez) |
+
+## Inimigos
+
+- `vigia: a b c`: patrulha os pontos em ordem e volta ao primeiro. Nasce no primeiro ponto.
+- O caminho entre dois pontos seguidos deve ser livre de paredes (o vigia anda em linha reta e só desliza nas paredes).
+
+## Regras conferidas pelo construtor
+
+- Todas as linhas do mapa podem ter larguras diferentes (as curtas são completadas com vazio), mas o mais seguro é deixar o mapa retangular e cercado de `#`.
+- `cristais_minimos` não pode ser maior que o número de `C`.
+- O número de `?` precisa ser igual ao número de linhas em `[dicas]`.
+- Cada ponto de rota usado em `[inimigos]` precisa existir exatamente uma vez no mapa.

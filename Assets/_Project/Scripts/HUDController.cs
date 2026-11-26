@@ -19,6 +19,8 @@ public class HUDController : MonoBehaviour
     public Text objectiveText;
     public Text promptText;
     public Text announceText;
+    public Text hintText;
+    public GameObject hintBackground;
 
     [Header("Outros")]
     public Image damageOverlay;
@@ -30,11 +32,13 @@ public class HUDController : MonoBehaviour
     public float lowHealthThreshold = 0.3f;
 
     float announceTimer;
+    float hintTimer;
     float lastHealth = 1f;
 
     void Start()
     {
         HidePrompt();
+        if (hintBackground != null) hintBackground.SetActive(false);
         if (damageOverlay != null)
         {
             Color c = damageOverlay.color;
@@ -59,6 +63,12 @@ public class HUDController : MonoBehaviour
         {
             announceTimer -= dt;
             if (announceTimer <= 0f && announceText != null) announceText.text = "";
+        }
+
+        if (hintTimer > 0f)
+        {
+            hintTimer -= dt;
+            if (hintTimer <= 0f && hintBackground != null) hintBackground.SetActive(false);
         }
 
         // Barra de vida pisca quando a vida está baixa.
@@ -92,9 +102,22 @@ public class HUDController : MonoBehaviour
         if (energyFillImage != null) energyFillImage.color = exhausted ? exhaustedColor : energyColor;
     }
 
-    public void SetCrystals(int current, int total)
+    /// <summary>Mostra "Cristais: 3 / 6" (atual / mínimo para o portal) e o total da fase, se for maior.</summary>
+    public void SetCrystals(int current, int min, int total)
     {
-        if (crystalText != null) crystalText.text = "Cristais: " + current + " / " + total;
+        if (crystalText == null) return;
+        string s = "Cristais: " + current + " / " + min;
+        if (total > min) s += "  (de " + total + ")";
+        crystalText.text = s;
+    }
+
+    /// <summary>Dica do tutorial: fica na tela por alguns segundos.</summary>
+    public void ShowHint(string message, float seconds)
+    {
+        if (hintText == null) return;
+        hintText.text = message;
+        hintTimer = seconds;
+        if (hintBackground != null) hintBackground.SetActive(true);
     }
 
     public void SetTime(float seconds)

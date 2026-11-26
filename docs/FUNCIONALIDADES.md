@@ -38,3 +38,18 @@ Preenchida pelo Claude Code à medida que os itens do plano são concluídos ou 
 | Build para Windows por menu e por linha de comando (`BatchTools`, `tools/unity.ps1`) | Implementada | 26/11 | Ferramenta de desenvolvimento; copia a licença da fonte para o build |
 | Divisão do construtor em arquivos parciais | Modificada | 26/11 | Prazo de 4 dias: só os arquivos novos do construtor ficam separados (`partial class`); o código antigo não foi dividido |
 | Backup do projeto no GitHub (repositório privado) | Implementada | 26/11 | Resposta ao risco "perder o projeto de novo" |
+| Fases definidas em arquivos de texto, geradas pelo construtor | Implementada | 26/11 | `LevelParser`, `ProjectBuilder.Levels.cs`; formato em `Levels/LEIA-ME.md` |
+| Arena única (cena Game) | Retirada | 26/11 | Substituída pelas cenas `Level01`, `Level02`... geradas a partir dos `.txt` |
+| Portal liberado com todos os cristais | Modificada | 26/11 | Agora abre com o **mínimo** da fase; cristais extras valem estrela |
+| 3 estrelas por fase (concluir, todos os cristais, tempo-meta) | Implementada | 26/11 | Mostradas na vitória (animadas) e na seleção de fases |
+| Melhor tempo único | Modificada | 26/11 | Agora há melhor tempo **por fase**, salvo pelo `SaveSystem` |
+| Progresso salvo e desbloqueio de fases | Implementada | 26/11 | `SaveSystem` (PlayerPrefs, prefixo `cdc.v2.`) |
+| Seleção de fases no menu | Implementada | 26/11 | Cartões com estrelas, melhor tempo e bloqueio |
+| Tela de Vitória com "Próxima fase" e critérios das estrelas | Modificada | 26/11 | Continua como cena separada (sobreposição foi para o bloco extra) |
+| Opções (volumes, tela cheia, resolução, qualidade, apagar progresso) | Implementada | 26/11 | `OptionsMenu`; no menu e na pausa |
+| Pausa com Reiniciar fase e Opções | Modificada | 26/11 | |
+| Placas de dica do tutorial | Implementada | 26/11 | `HintZone`; o texto vem da seção `[dicas]` da fase |
+| Espinhos de 1 célula com efeito "onda" | Modificada | 26/11 | Antes ocupavam 4 m x 4 m e eram posicionados à mão |
+| Valores de jogo centralizados (`Balance`) e eventos globais (`GameEvents`) | Implementada | 26/11 | Arquitetura; facilita o balanceamento |
+| Versão do jogo no menu | Implementada | 26/11 | `Application.version` |
+| Teste automático no build | Implementada | 26/11 | Ferramenta de desenvolvimento (`SmokeTest`, `tools/unity.ps1 smoke`) |

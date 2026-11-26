@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Portal de saída. Só ativa quando todos os cristais foram coletados.
+/// Portal de saída. Só ativa quando o jogador tem o mínimo de cristais da fase.
 /// O jogador precisa chegar perto e pressionar E (sistema de interação).
 /// </summary>
 public class Portal : MonoBehaviour
@@ -29,7 +29,7 @@ public class Portal : MonoBehaviour
         GameManager gm = GameManager.Instance;
         if (gm == null || gm.hud == null || player == null || gm.Ended) return;
 
-        bool shouldBeActive = gm.AllCrystalsCollected;
+        bool shouldBeActive = gm.PortalUnlocked;
         if (shouldBeActive != IsActive) ApplyState(shouldBeActive);
 
         if (gm.Paused) return;   // sem interação com o jogo pausado
@@ -47,7 +47,7 @@ public class Portal : MonoBehaviour
             }
             else
             {
-                gm.hud.ShowPrompt("Portal bloqueado: colete todos os cristais (" + gm.Crystals + "/" + gm.totalCrystals + ")");
+                gm.hud.ShowPrompt("Portal bloqueado: colete ao menos " + gm.MinCrystals + " cristais (" + gm.Crystals + "/" + gm.MinCrystals + ")");
             }
             promptShown = true;
         }

@@ -14,11 +14,15 @@ using UnityEngine.UI;
 /// Construtor automático do projeto "Coletor de Cristais".
 /// Menu: Coletor de Cristais > Construir Projeto Completo
 /// Gera texturas, materiais, animações (Animator), áudio sintetizado, efeitos de partículas,
-/// prefabs e as 4 cenas do jogo (cada uma com transição suave e tela de créditos).
+/// prefabs e as cenas do jogo: menu, uma cena por fase (lida de Levels/LevelNN.txt), Vitória e Game Over.
+/// O código está dividido em arquivos parciais: este (recursos), ProjectBuilder.Levels.cs (fases)
+/// e ProjectBuilder.Screens.cs (menu, HUD e telas).
 /// </summary>
-public static class ProjectBuilder
+public static partial class ProjectBuilder
 {
     const string Root = "Assets/_Project";
+    const string MeshDir = Root + "/Meshes";
+    const string LevelDir = Root + "/Levels";
     const string TexDir = Root + "/Textures";
     const string MatDir = Root + "/Materials";
     const string AnimDir = Root + "/Animations";
@@ -64,6 +68,9 @@ public static class ProjectBuilder
         {
             tex.Clear(); mats.Clear(); prefabs.Clear(); clips.Clear();
 
+            // As fases são lidas primeiro: um erro num .txt para tudo antes de apagar qualquer coisa.
+            levels = LevelParser.LoadAll(Application.dataPath + "/_Project/Levels");
+
             EnsureFolders();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -75,9 +82,10 @@ public static class ProjectBuilder
             BuildPrefabs();
 
             BuildMenuScene();
-            BuildGameScene();
+            BuildLevelScenes();
             BuildEndScene("GameOver", "GAME OVER", new Color(0.12f, 0.02f, 0.03f), new Color(1f, 0.3f, 0.3f));
             BuildEndScene("Victory", "VITÓRIA!", new Color(0.02f, 0.1f, 0.08f), new Color(0.4f, 1f, 0.7f));
+            DeleteObsoleteAssets();
 
             SetBuildSettings();
 
@@ -89,7 +97,7 @@ public static class ProjectBuilder
             if (interactive)
             {
                 EditorUtility.DisplayDialog("Coletor de Cristais",
-                    "Projeto construído com sucesso!\n\nA cena MainMenu foi aberta. Aperte Play para testar.\n\nA tela de créditos fica no botão CRÉDITOS do menu.", "OK");
+                    "Projeto construído com sucesso! (" + levels.Count + " fases)\n\nA cena MainMenu foi aberta. Aperte Play para testar.", "OK");
             }
             return true;
         }
@@ -136,7 +144,7 @@ public static class ProjectBuilder
 
     static void EnsureFolders()
     {
-        string[] dirs = { "Textures", "Materials", "Animations", "Prefabs", "Scenes", "Audio", "Fonts" };
+        string[] dirs = { "Textures", "Materials", "Animations", "Prefabs", "Scenes", "Audio", "Fonts", "Meshes" };
         foreach (string d in dirs)
         {
             Directory.CreateDirectory(Application.dataPath + "/_Project/" + d);
@@ -146,10 +154,21 @@ public static class ProjectBuilder
 
     static void SetBuildSettings()
     {
-        string[] names = { "MainMenu", "Game", "GameOver", "Victory" };
+        List<string> names = new List<string> { "MainMenu" };
+        foreach (LevelData d in levels) names.Add(d.sceneName);
+        names.Add("GameOver");
+        names.Add("Victory");
+
         List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>();
         foreach (string n in names) list.Add(new EditorBuildSettingsScene(ScenePath(n), true));
         EditorBuildSettings.scenes = list.ToArray();
+    }
+
+    /// <summary>Remove assets gerados por versões anteriores do construtor que não existem mais.</summary>
+    static void DeleteObsoleteAssets()
+    {
+        // A cena "Game" (arena única) foi substituída pelas cenas LevelNN.
+        if (File.Exists(Application.dataPath + "/_Project/Scenes/Game.unity")) AssetDatabase.DeleteAsset(ScenePath("Game"));
     }
 
     // =====================================================================
@@ -311,7 +330,12 @@ public static class ProjectBuilder
         MakeMat("Mat_EnemyEye", new Color(1f, 0.9f, 0.2f), null, null, new Color(1f, 0.8f, 0.1f) * 1.5f, 0.8f);
         MakeMat("Mat_Horn", new Color(0.15f, 0.05f, 0.05f), null, null, null, 0.3f);
 
-        MakeMat("Mat_TrapPad", Color.white, tex["Tex_Hazard"], new Vector2(2f, 2f), null, 0.3f);
+        // Piso e paredes das fases: malhas com UV em coordenadas de mundo, então a textura não estica (tiling 1).
+        MakeMat("Mat_LevelFloor", Color.white, tex["Tex_Floor"], null, null, 0.2f);
+        MakeMat("Mat_LevelWall", Color.white, tex["Tex_Brick"], null, null, 0.1f);
+
+        MakeMat("Mat_TrapPad", Color.white, tex["Tex_Hazard"], null, null, 0.3f);
+        MakeMat("Mat_HintSign", new Color(1f, 0.85f, 0.3f), null, null, new Color(1f, 0.75f, 0.2f) * 1.2f, 0.6f);
         MakeMat("Mat_Spike", new Color(0.75f, 0.78f, 0.8f), null, null, null, 0.85f);
 
         MakeMat("Mat_PortalOff", new Color(0.3f, 0.3f, 0.36f), null, null, null, 0.3f);
@@ -767,10 +791,11 @@ public static class ProjectBuilder
         GameObject root = new GameObject("SpikeTrap");
         SpikeTrap trap = root.AddComponent<SpikeTrap>();
 
-        Prim(PrimitiveType.Cube, "Pad", root.transform, new Vector3(0f, 0.03f, 0f), new Vector3(4f, 0.06f, 4f), M("Mat_TrapPad"));
+        // Ocupa uma célula do mapa (2 m x 2 m).
+        Prim(PrimitiveType.Cube, "Pad", root.transform, new Vector3(0f, 0.03f, 0f), new Vector3(1.9f, 0.06f, 1.9f), M("Mat_TrapPad"));
 
         Transform spikes = Empty("Spikes", root.transform, new Vector3(0f, trap.hiddenY, 0f));
-        float[] offsets = { -1.2f, 0f, 1.2f };
+        float[] offsets = { -0.6f, 0f, 0.6f };
         foreach (float x in offsets)
         {
             foreach (float z in offsets)
@@ -1026,257 +1051,5 @@ public static class ProjectBuilder
 
         bg.gameObject.SetActive(false);
         return credits;
-    }
-
-    // =====================================================================
-    //  CENA: TELA INICIAL
-    // =====================================================================
-    static void BuildMenuScene()
-    {
-        UnityEngine.SceneManagement.Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-        Camera cam = SetupEnvironment(new Color(0.55f, 0.6f, 0.75f), new Color(0.04f, 0.05f, 0.12f), true);
-        cam.transform.position = new Vector3(0f, 2.5f, -8f);
-        cam.transform.rotation = Quaternion.identity;
-
-        GameObject crystal = (GameObject)PrefabUtility.InstantiatePrefab(prefabs["Crystal"]);
-        crystal.name = "Crystal_Menu";
-        crystal.transform.position = new Vector3(3.8f, 0f, 0f);
-        crystal.transform.localScale = new Vector3(2.5f, 2.5f, 2.5f);
-
-        Canvas canvas = CreateCanvas("MenuCanvas");
-        MakeText("Title", canvas.transform, "COLETOR DE CRISTAIS", 96, TextAnchor.MiddleLeft, new Color(0.4f, 0.95f, 1f),
-            new Vector2(0f, 0.5f), new Vector2(120f, 230f), new Vector2(1500f, 130f), true);
-        MakeText("Subtitle", canvas.transform, "Colete todos os cristais, fuja dos inimigos e escape pelo portal.", 34,
-            TextAnchor.MiddleLeft, Color.white, new Vector2(0f, 0.5f), new Vector2(124f, 140f), new Vector2(1200f, 50f));
-
-        Button play = MakeButton("PlayButton", canvas.transform, "JOGAR", new Vector2(0f, 0.5f), new Vector2(120f, 20f), new Vector2(380f, 90f));
-        Button creditsBtn = MakeButton("CreditsButton", canvas.transform, "CRÉDITOS", new Vector2(0f, 0.5f), new Vector2(120f, -90f), new Vector2(380f, 90f));
-        Button quit = MakeButton("QuitButton", canvas.transform, "SAIR", new Vector2(0f, 0.5f), new Vector2(120f, -200f), new Vector2(380f, 90f));
-
-        Text bestTime = MakeText("BestTime", canvas.transform, "", 30, TextAnchor.MiddleLeft, new Color(1f, 0.92f, 0.3f),
-            new Vector2(0f, 0.5f), new Vector2(124f, 90f), new Vector2(900f, 40f));
-
-        MakeText("Controls", canvas.transform,
-            "WASD / Setas  -  mover\nShift  -  correr (gasta energia)\nE  -  interagir com o portal\nEsc ou P  -  pausar",
-            30, TextAnchor.LowerLeft, new Color(0.85f, 0.9f, 1f), new Vector2(0f, 0f), new Vector2(124f, 60f), new Vector2(900f, 180f));
-
-        GameObject controller = new GameObject("MenuController");
-        MainMenu menu = controller.AddComponent<MainMenu>();
-        menu.bestTimeText = bestTime;
-        UnityEventTools.AddPersistentListener(play.onClick, new UnityAction(menu.Play));
-        UnityEventTools.AddPersistentListener(quit.onClick, new UnityAction(menu.Quit));
-
-        CreditsPanel credits = MakeCreditsPanel(canvas.transform, false);
-        UnityEventTools.AddPersistentListener(creditsBtn.onClick, new UnityAction(credits.Open));
-
-        MakeAudioManager("Music_Menu", 0.3f);
-        MakeFader();
-
-        CreateEventSystem();
-        EditorSceneManager.SaveScene(scene, ScenePath("MainMenu"));
-    }
-
-    // =====================================================================
-    //  CENA: JOGO
-    // =====================================================================
-    static void BuildGameScene()
-    {
-        UnityEngine.SceneManagement.Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-        Camera cam = SetupEnvironment(new Color(0.5f, 0.55f, 0.65f), new Color(0.05f, 0.07f, 0.12f), true);
-
-        // ---------- Arena ----------
-        Transform arena = new GameObject("Arena").transform;
-        Prim(PrimitiveType.Cube, "Floor", arena, new Vector3(0f, -0.5f, 0f), new Vector3(40f, 1f, 40f), M("Mat_Floor"), true);
-        Prim(PrimitiveType.Cube, "Wall_N", arena, new Vector3(0f, 1.5f, 20.5f), new Vector3(42f, 3f, 1f), M("Mat_Wall"), true);
-        Prim(PrimitiveType.Cube, "Wall_S", arena, new Vector3(0f, 1.5f, -20.5f), new Vector3(42f, 3f, 1f), M("Mat_Wall"), true);
-        Prim(PrimitiveType.Cube, "Wall_E", arena, new Vector3(20.5f, 1.5f, 0f), new Vector3(1f, 3f, 40f), M("Mat_Wall"), true);
-        Prim(PrimitiveType.Cube, "Wall_W", arena, new Vector3(-20.5f, 1.5f, 0f), new Vector3(1f, 3f, 40f), M("Mat_Wall"), true);
-
-        Vector2[] pillars = {
-            new Vector2(-6f, -6f), new Vector2(-8f, 6f), new Vector2(2f, 10f),
-            new Vector2(4f, -4f), new Vector2(10f, -2f), new Vector2(14f, 8f)
-        };
-        int pi = 1;
-        foreach (Vector2 p in pillars)
-        {
-            Prim(PrimitiveType.Cube, "Pillar_" + pi++, arena, new Vector3(p.x, 1.5f, p.y), new Vector3(2f, 3f, 2f), M("Mat_Pillar"), true);
-        }
-
-        // ---------- Jogador + câmera ----------
-        GameObject player = (GameObject)PrefabUtility.InstantiatePrefab(prefabs["Player"]);
-        player.transform.position = new Vector3(-17f, 0f, -17f);
-
-        CameraFollow follow = cam.gameObject.AddComponent<CameraFollow>();
-        follow.target = player.transform;
-        cam.transform.position = player.transform.position + follow.offset;
-        cam.transform.rotation = Quaternion.LookRotation(-follow.offset, Vector3.up);
-
-        // ---------- Coletáveis ----------
-        Transform items = new GameObject("Collectibles").transform;
-        Vector2[] crystals = {
-            new Vector2(-12f, -10f), new Vector2(-14f, 2f), new Vector2(-9f, 12f), new Vector2(-2f, 6f),
-            new Vector2(0f, -6f), new Vector2(6f, -14f), new Vector2(8f, 4f), new Vector2(14f, -8f),
-            new Vector2(12f, 14f), new Vector2(-4f, 16f)
-        };
-        int ci = 1;
-        foreach (Vector2 c in crystals)
-        {
-            GameObject g = (GameObject)PrefabUtility.InstantiatePrefab(prefabs["Crystal"]);
-            g.name = "Crystal_" + ci++;
-            g.transform.SetParent(items, false);
-            g.transform.position = new Vector3(c.x, 0f, c.y);
-        }
-
-        Vector2[] packs = { new Vector2(-10f, 1f), new Vector2(12f, -14f) };
-        int hi = 1;
-        foreach (Vector2 p in packs)
-        {
-            GameObject g = (GameObject)PrefabUtility.InstantiatePrefab(prefabs["HealthPack"]);
-            g.name = "HealthPack_" + hi++;
-            g.transform.SetParent(items, false);
-            g.transform.position = new Vector3(p.x, 0f, p.y);
-        }
-
-        // ---------- Armadilhas ----------
-        Transform traps = new GameObject("Traps").transform;
-        Vector2[] trapPos = { new Vector2(-3f, -2f), new Vector2(8f, -9f), new Vector2(10f, 10f) };
-        float[] trapDelay = { 0f, 0.7f, 1.4f };
-        for (int i = 0; i < trapPos.Length; i++)
-        {
-            GameObject g = (GameObject)PrefabUtility.InstantiatePrefab(prefabs["SpikeTrap"]);
-            g.name = "SpikeTrap_" + (i + 1);
-            g.transform.SetParent(traps, false);
-            g.transform.position = new Vector3(trapPos[i].x, 0f, trapPos[i].y);
-            SpikeTrap st = g.GetComponent<SpikeTrap>();
-            st.startDelay = trapDelay[i];
-            PrefabUtility.RecordPrefabInstancePropertyModifications(st);
-        }
-
-        // ---------- Inimigos ----------
-        Transform enemies = new GameObject("Enemies").transform;
-        Vector3[][] routes = {
-            new[] { new Vector3(-10f, 0f, -4f), new Vector3(-14f, 0f, 4f), new Vector3(-6f, 0f, -12f) },
-            new[] { new Vector3(0f, 0f, 16f), new Vector3(8f, 0f, 16f), new Vector3(8f, 0f, 8f), new Vector3(0f, 0f, 8f) },
-            new[] { new Vector3(16f, 0f, -14f), new Vector3(16f, 0f, -2f), new Vector3(10f, 0f, -8f) }
-        };
-        for (int i = 0; i < routes.Length; i++)
-        {
-            GameObject g = (GameObject)PrefabUtility.InstantiatePrefab(prefabs["Enemy"]);
-            g.name = "Enemy_" + (i + 1);
-            g.transform.SetParent(enemies, false);
-            g.transform.position = routes[i][0];
-            EnemyPatrol ep = g.GetComponent<EnemyPatrol>();
-            ep.waypoints = routes[i];
-            PrefabUtility.RecordPrefabInstancePropertyModifications(ep);
-        }
-
-        // ---------- Portal ----------
-        GameObject portal = (GameObject)PrefabUtility.InstantiatePrefab(prefabs["Portal"]);
-        portal.transform.position = new Vector3(16f, 0f, 16f);
-        portal.transform.rotation = Quaternion.Euler(0f, 45f, 0f);
-
-        // ---------- HUD ----------
-        Canvas canvas = CreateCanvas("HUD");
-        HUDController hud = canvas.gameObject.AddComponent<HUDController>();
-
-        RectTransform healthFill, energyFill;
-        Image healthImg, energyImg;
-        MakeBar(canvas.transform, "VIDA", new Vector2(30f, -30f), new Color(0.85f, 0.15f, 0.2f), out healthFill, out healthImg);
-        MakeBar(canvas.transform, "ENERGIA", new Vector2(30f, -85f), new Color(0.2f, 0.8f, 1f), out energyFill, out energyImg);
-
-        hud.healthFill = healthFill;
-        hud.healthFillImage = healthImg;
-        hud.energyFill = energyFill;
-        hud.energyFillImage = energyImg;
-
-        hud.crystalText = MakeText("CrystalText", canvas.transform, "Cristais: 0 / " + crystals.Length, 40,
-            TextAnchor.MiddleRight, new Color(0.5f, 0.95f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -30f), new Vector2(600f, 50f));
-        hud.timeText = MakeText("TimeText", canvas.transform, "Tempo: 00:00", 34,
-            TextAnchor.MiddleRight, Color.white, new Vector2(1f, 1f), new Vector2(-30f, -85f), new Vector2(600f, 50f));
-        hud.objectiveText = MakeText("ObjectiveText", canvas.transform, "", 34, TextAnchor.MiddleCenter,
-            new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1000f, 50f), true);
-        hud.promptText = MakeText("PromptText", canvas.transform, "", 40,
-            TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(1500f, 60f));
-        hud.announceText = MakeText("AnnounceText", canvas.transform, "", 38,
-            TextAnchor.MiddleCenter, Color.white, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(1500f, 60f));
-        MakeText("ControlsHint", canvas.transform, "WASD mover   |   Shift correr   |   E interagir   |   Esc pausar", 24,
-            TextAnchor.MiddleLeft, new Color(0.8f, 0.8f, 0.85f, 0.8f), new Vector2(0f, 0f), new Vector2(30f, 20f), new Vector2(1000f, 36f));
-
-        Image overlay = MakeImage("DamageOverlay", canvas.transform, new Color(1f, 0f, 0f, 0f));
-        Stretch(overlay.rectTransform);
-        overlay.raycastTarget = false;
-        hud.damageOverlay = overlay;
-
-        // Painel de pausa
-        Image pausePanel = MakeImage("PausePanel", canvas.transform, new Color(0f, 0f, 0f, 0.75f));
-        Stretch(pausePanel.rectTransform);
-        MakeText("PauseTitle", pausePanel.transform, "PAUSADO", 100, TextAnchor.MiddleCenter, Color.white,
-            new Vector2(0.5f, 0.5f), new Vector2(0f, 230f), new Vector2(1000f, 130f), true);
-        Button resumeBtn = MakeButton("ResumeButton", pausePanel.transform, "CONTINUAR", new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(460f, 90f));
-        Button pauseCreditsBtn = MakeButton("CreditsButton", pausePanel.transform, "CRÉDITOS", new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(460f, 90f));
-        Button menuBtn = MakeButton("MenuButton", pausePanel.transform, "MENU PRINCIPAL", new Vector2(0.5f, 0.5f), new Vector2(0f, -130f), new Vector2(460f, 90f));
-        MakeText("PauseHint", pausePanel.transform, "Esc ou P para continuar", 28, TextAnchor.MiddleCenter, new Color(0.8f, 0.85f, 0.95f),
-            new Vector2(0.5f, 0.5f), new Vector2(0f, -230f), new Vector2(800f, 40f));
-        hud.pausePanel = pausePanel.gameObject;
-
-        // Créditos: criado depois do painel de pausa para aparecer por cima dele
-        CreditsPanel credits = MakeCreditsPanel(canvas.transform, true);
-        UnityEventTools.AddPersistentListener(pauseCreditsBtn.onClick, new UnityAction(credits.Open));
-
-        // ---------- GameManager ----------
-        GameObject gmGo = new GameObject("GameManager");
-        GameManager gm = gmGo.AddComponent<GameManager>();
-        gm.player = player.GetComponent<PlayerController>();
-        gm.hud = hud;
-        gm.totalCrystals = crystals.Length;
-
-        UnityEventTools.AddPersistentListener(resumeBtn.onClick, new UnityAction(gm.Resume));
-        UnityEventTools.AddPersistentListener(menuBtn.onClick, new UnityAction(gm.QuitToMenu));
-
-        pausePanel.gameObject.SetActive(false);
-
-        MakeAudioManager("Music_Game", 0.28f);
-        MakeFader();
-
-        CreateEventSystem();
-        EditorSceneManager.SaveScene(scene, ScenePath("Game"));
-    }
-
-    // =====================================================================
-    //  CENAS: GAME OVER / VITÓRIA
-    // =====================================================================
-    static void BuildEndScene(string sceneName, string title, Color background, Color titleColor)
-    {
-        UnityEngine.SceneManagement.Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-        SetupEnvironment(new Color(0.5f, 0.5f, 0.5f), background, false);
-
-        Canvas canvas = CreateCanvas(sceneName + "Canvas");
-        MakeText("Title", canvas.transform, title, 130, TextAnchor.MiddleCenter, titleColor,
-            new Vector2(0.5f, 0.5f), new Vector2(0f, 300f), new Vector2(1500f, 170f), true);
-        Text detail = MakeText("Detail", canvas.transform, "", 44, TextAnchor.MiddleCenter, Color.white,
-            new Vector2(0.5f, 0.5f), new Vector2(0f, 110f), new Vector2(1500f, 320f));
-
-        Button retry = MakeButton("RetryButton", canvas.transform, "JOGAR NOVAMENTE", new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(520f, 90f));
-        Button creditsBtn = MakeButton("CreditsButton", canvas.transform, "CRÉDITOS", new Vector2(0.5f, 0.5f), new Vector2(0f, -260f), new Vector2(520f, 90f));
-        Button menu = MakeButton("MenuButton", canvas.transform, "MENU PRINCIPAL", new Vector2(0.5f, 0.5f), new Vector2(0f, -370f), new Vector2(520f, 90f));
-
-        GameObject controller = new GameObject("EndScreenController");
-        EndScreen end = controller.AddComponent<EndScreen>();
-        end.detailText = detail;
-        end.victory = sceneName == "Victory";
-        UnityEventTools.AddPersistentListener(retry.onClick, new UnityAction(end.Retry));
-        UnityEventTools.AddPersistentListener(menu.onClick, new UnityAction(end.BackToMenu));
-
-        CreditsPanel credits = MakeCreditsPanel(canvas.transform, false);
-        UnityEventTools.AddPersistentListener(creditsBtn.onClick, new UnityAction(credits.Open));
-
-        MakeAudioManager(null, 0f);
-        MakeFader();
-
-        CreateEventSystem();
-        EditorSceneManager.SaveScene(scene, ScenePath(sceneName));
     }
 }

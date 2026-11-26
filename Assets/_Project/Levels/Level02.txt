@@ -1,0 +1,27 @@
+// Fase 2 (PROVISÓRIA): mapa pequeno para testar a sequência entre fases.
+// O mapa definitivo das Minas Abandonadas é feito na Fase 4 do plano.
+
+[fase]
+nome = Minas Abandonadas
+paleta = ambar
+cristais_minimos = 4
+tempo_meta = 90
+
+[mapa]
+##################
+#P...#......C....#
+#....#.....a..S..#
+#.C..#....#...S..#
+#....?....#......#
+#.........#...C..#
+######.####......#
+#C...........b.H.#
+#...S...C...#.X..#
+#..S....#...#..C.#
+##################
+
+[inimigos]
+vigia: a b
+
+[dicas]
+? = O portal abre com o mínimo de cristais. Pegue TODOS para ganhar uma estrela!
