@@ -1,0 +1,330 @@
+# Plano de reformulação — Coletor de Cristais (entrega final)
+
+Documento de trabalho do Claude Code e do aluno. Ele descreve o jogo que queremos ao final do semestre e o caminho para chegar lá, em fases que sempre terminam com o jogo jogável.
+
+## 0. Como usar este plano
+
+- **Prioridades:** **[E]** Essencial (o jogo não fica "completo" sem isso) · **[I]** Importante (deixa o jogo bom) · **[S]** Se der tempo (polimento extra).
+- **Ordem:** fases em sequência. Dentro de cada fase, primeiro os [E], depois os [I] e por último os [S]. Os [S] podem ficar para depois que todas as fases tiverem os seus [E] e [I].
+- **Fim de fase:** o jogo compila, o construtor roda, dá para jogar do menu ao fim, há commit e entrada no diário, e o checklist da seção 6 passa.
+- **Prazo da entrega final:** `__/__/____` *(preencher)*.
+  > Claude: se o prazo estiver vazio, pergunte ao aluno. Com o prazo em mãos, proponha um cronograma por fase e reserve **pelo menos 5 dias no fim** para a Fase 6 (build, testes, vídeo, documentos).
+- **Se o prazo apertar, corte nesta ordem:** todos os [S] → [I] da Fase 5 → [I] da Fase 3 → [I] das Fases 2 e 4. Os [E] não saem sem conversar com o aluno.
+  > Cada corte é registrado em `FUNCIONALIDADES.md` como "retirada", com o motivo. O DGD e o Post Mortem pedem isso.
+
+## 1. Decisões a confirmar com o aluno antes da Fase 1
+
+1. **Direção de arte.**
+   - **A (padrão):** "caverna escura com cristais neon", tudo gerado por código: malhas procedurais, iluminação forte e pós-processamento. As licenças continuam simples.
+   - **B:** incluir pacotes CC0 (por exemplo Kenney ou Quaternius) para personagens e cenário. O visual fica mais rico, mas cada pacote precisa ser baixado pelo aluno, importado, configurado e registrado nos créditos, e o PDF de licenças precisa ser refeito.
+2. **Fases:** 3 fases, com o tutorial embutido na primeira (padrão), ou 4, com um tutorial separado.
+3. **Gamepad:** suportar ou não. Exige o Active Input Handling em "Input System Package (New)" ou "Both" e ajuste no `GameInput`.
+4. **Nome do aluno** na constante `CreditsData.Autor`, caso ainda esteja vazia.
+5. **Feedback recebido** na Mostra de Games e em testes (seção 9). Melhorias ligadas a feedback ganham prioridade.
+
+## 2. Visão do jogo reformulado
+
+- **Pitch:** com uma lanterna presa ao traje, o jogador explora cavernas escuras atrás de cristais luminosos. Guardiões da mina patrulham os túneis, armadilhas protegem os veios mais ricos e um portal é a única saída.
+- **Gênero:** ação e furtividade em 3D, câmera de cima em ângulo (estilo isométrico), partidas de 3 a 6 minutos por fase.
+- **Plataforma:** PC (Windows), teclado (gamepad opcional).
+- **Público-alvo (proposta):** jogadores casuais a partir de 10 anos que gostam de exploração e desafios leves de furtividade.
+- **Pilares:**
+  1. **Exploração com tensão:** escuridão, a lanterna e o brilho dos cristais guiam o caminho.
+  2. **Furtividade legível:** o jogador sempre entende o que o inimigo vê e por que foi descoberto (cones de visão, "?" e "!", cores).
+  3. **Vontade de repetir:** estrelas, melhores tempos e cristais raros escondidos.
+- **Loop de uma fase:** entrar → explorar → coletar o mínimo de cristais para abrir o portal (extras rendem estrelas) → evitar ou atordoar guardiões, superar armadilhas e portas → atravessar o portal → tela de resultados → próxima fase.
+
+## 3. Conteúdo do jogo
+
+### 3.1 Controles
+
+| Ação | Teclado | Gamepad [S] |
+|---|---|---|
+| Mover | WASD / setas | Analógico esquerdo |
+| Correr (gasta energia, faz barulho) | Shift | Gatilho esquerdo |
+| Dash | Espaço | A |
+| Pulso de cristal | Q | X |
+| Interagir (portal, alavanca) | E | B |
+| Pausar | Esc | Start |
+| Captura de tela | F12 | — |
+
+### 3.2 Jogador
+
+Os valores são o ponto de partida para o ajuste fino. Centralize-os numa classe `Balance` (constantes).
+
+- **[E] Vida 100** e **energia 100**, como hoje. A energia é gasta ao correr e no dash e se regenera ao andar ou ficar parado.
+- **[E] Dash:** cerca de 6 m em 0,2 s, custo de 30 de energia, recarga de 0,8 s e invulnerável durante o dash. Faíscas e som.
+- **[E] Pulso de cristal:** gasta 1 carga e atordoa por 3 s os inimigos num raio de 5 m. O jogador começa cada fase com 1 carga e ganha mais 1 a cada 4 cristais (máximo de 3, mostrado no HUD). Efeito de anel se expandindo e som. Isso dá ao jogador uma resposta ativa às ameaças.
+- **[I] Lanterna:** luz spot com sombra apontando para frente do jogador. Ela é a principal fonte de luz da fase.
+- **[I] Barulho:** correr emite um "raio de ruído" de 6 m, o dash um de 8 m, e andar não faz barulho. Inimigos que ouvem vão investigar.
+- **[I] Feedback:** tremor de câmera e tela vermelha ao levar dano (já existe), poeira nos passos, som de passos e "pitch" subindo ao coletar cristais em sequência rápida.
+
+### 3.3 Inimigos
+
+Todos compartilham uma base (`EnemyBase`) com máquina de estados, um componente de visão (cone + raycast, bloqueado por paredes) e, se aprovado, `NavMeshAgent` (pacote AI Navigation). Olhos emissivos mudam de cor conforme o estado: verde na patrulha, amarelo na suspeita, vermelho na perseguição e azul quando atordoado.
+
+- **[E] Vigia** (evolução do inimigo atual):
+  - Patrulha por pontos.
+  - Visão em cone de 9 m e 60°, desenhado no chão como uma malha semitransparente.
+  - Estados: Patrulha → Suspeita (exibe "?", vira para o ponto, 0,6 s) → Perseguição ("!") → Procura (vai ao último ponto visto) → Retorno à rota.
+  - Dano 20. Mantém a carência inicial e o recuo após acertar.
+- **[I] Caçador:**
+  - Fica parado ou "dormindo" até ouvir barulho ou ver o jogador de perto (5 m).
+  - Rápido (velocidade 5, contra 8 do jogador correndo) e desiste após 4 s sem ver o jogador.
+  - Dano 25.
+- **[I] Sentinela:**
+  - Torre fixa que gira um feixe de visão de 12 m.
+  - Ao ver o jogador, toca um alarme e chama ao local os inimigos num raio de 15 m.
+  - Não causa dano e pode ser atordoada pelo pulso.
+- **[S] Guardião:** vigia grande da fuga final (3.6). Persegue em velocidade um pouco menor que a corrida, ignora o pulso e é desviado por obstáculos.
+
+### 3.4 Armadilhas e obstáculos
+
+- **[E] Espinhos** (já existem): mantenha o ciclo escondido → aviso → ativo, com defasagem entre armadilhas vizinhas.
+- **[E] Portas e alavancas:** a alavanca (E) abre uma porta ligada a ela. Serve para criar caminhos e pequenos quebra-cabeças.
+- **[I] Lasers:** feixe intermitente entre dois postes, com dano 20. Um zumbido 3D indica que está ativo.
+- **[S] Piso rachado:** desaba 0,8 s depois de pisado e volta após alguns segundos.
+- **[S] Placa de pressão:** mantém uma porta aberta por um tempo limitado.
+
+### 3.5 Coletáveis
+
+- **[E] Cristal comum:** soma na contagem e gera cargas de pulso.
+- **[E] Kit de vida:** +25 (já existe).
+- **[I] Cristal raro:** 1 por fase, escondido. Aparece na seleção de fases.
+- **[S] Power-ups** (escolha no máximo 2): Botas (velocidade +40% por 8 s), Escudo (bloqueia 1 dano) e Manto (invisível para os inimigos por 5 s).
+
+### 3.6 Fases
+
+O tamanho é medido em células de 2 m. Cada fase tem uma paleta própria (luz ambiente, neblina, cor dos cristais e grading).
+
+1. **[E] Galeria de Entrada** (tutorial embutido, cerca de 20x14 células, paleta azul/ciano):
+   - Placas de dica ativadas por área: mover, correr, coletar, dash, pulso, alavanca e portal.
+   - 2 vigias, espinhos, 1 porta com alavanca, 8 cristais (mínimo 6).
+2. **[E] Minas Abandonadas** (cerca de 30x20, paleta âmbar/verde):
+   - Corredores e salas, com caçadores e lasers como novidades, além de vigias e 2 portas.
+   - Cristal raro atrás de um caminho opcional. 12 cristais (mínimo 9).
+3. **[E] Coração de Cristal** (cerca de 34x24, paleta roxa/magenta, mais escura):
+   - Sentinelas como novidade, junto com vigias e caçadores. 14 cristais (mínimo 10) e o **Núcleo de Cristal**.
+   - **[I] Fuga final:** ao pegar o Núcleo, o portal muda de lugar e começa uma contagem regressiva de 60 s. Pedras caem (círculos de aviso antes), a música muda e, [S], o Guardião aparece.
+
+Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase traz no máximo 2 elementos novos e os combina com os anteriores.
+
+### 3.7 Pontuação e progressão
+
+- **[E] 3 estrelas por fase:** ★ concluir · ★ coletar todos os cristais comuns · ★ terminar abaixo do tempo-meta.
+- **[E] Salvamento (PlayerPrefs, com chaves versionadas):** fases desbloqueadas, estrelas, melhor tempo e cristal raro por fase, além das opções. Inclua a opção "Apagar progresso" (com confirmação) nas Opções.
+- **[E] Desbloqueio:** concluir uma fase libera a próxima.
+- **[I]** O menu mostra o total de estrelas e o progresso de cristais raros.
+
+### 3.8 Interface
+
+- **[E] Menu principal:**
+  - Botões: Jogar (seleção de fases), Opções, Como jogar, Créditos e Sair.
+  - Mostra a versão do jogo no canto (ex.: `v1.0`).
+  - Fundo animado com um cristal e partículas.
+- **[E] Seleção de fases:** um cartão por fase com nome, estrelas, melhor tempo, cristal raro e um cadeado quando bloqueada.
+- **[E] HUD:**
+  - Vida, energia e cargas de pulso.
+  - Cristais (x/mínimo e total), tempo e objetivo atual.
+  - Dicas do tutorial.
+  - Indicador de perigo quando um inimigo está em perseguição.
+- **[E] Pausa:** Continuar, Reiniciar fase, Opções, Créditos e Menu principal.
+- **[E] Resultados** (sobreposição na própria cena): tempo, cristais, estrelas ganhas (animadas), "Novo recorde!" e os botões Próxima fase, Repetir e Menu.
+- **[E] Game Over** (sobreposição): Tentar de novo e Menu. Isso substitui as cenas separadas Victory e GameOver; registre como "modificada".
+- **[E] Opções:**
+  - Volume de música e de efeitos.
+  - Tela cheia, resolução e qualidade gráfica (`QualitySettings`).
+  - [S] Liga/desliga o tremor de câmera.
+- **[I] Final do jogo:** depois da fase 3, tela de agradecimento com créditos rolando e total de estrelas.
+- **[S] Minimapa:** câmera ortográfica numa RenderTexture no canto da tela, com ícones.
+
+### 3.9 Áudio (tudo sintetizado pelo `AudioSynth`, autoria própria)
+
+- **[E] Novos efeitos:** passos, dash, pulso, atordoado, "?" (suspeita), "!" (alerta), porta, alavanca, estrela, hover de botão e tique da contagem.
+- **[I] Efeitos 3D** (`spatialBlend = 1`): zumbido do laser, passos dos inimigos e alarme da sentinela. Eles dão informação de furtividade.
+- **[I] Música dinâmica:**
+  - Uma trilha de exploração por paleta de fase e uma camada de perseguição.
+  - O `AudioManager` faz crossfade quando algum inimigo está perseguindo.
+  - Trilha própria na fuga final.
+- **[E]** Volumes ligados às Opções.
+
+### 3.10 Visual e atmosfera (direção A)
+
+- **[E] Pós-processamento URP:**
+  - Volume global com Bloom (brilho dos emissivos), Vignette, Tonemapping (ACES) e Color Adjustments.
+  - Um perfil por paleta de fase.
+- **[E] Iluminação:**
+  - Ambiente escuro com neblina exponencial e a lanterna do jogador.
+  - Luzes pontuais sem sombra nos cristais e no portal.
+  - Só a lanterna projeta sombra (desempenho).
+- **[E] Leitura da câmera:**
+  - Ângulo de cerca de 55° a 60° e paredes mais baixas (cerca de 2 m), para o jogador nunca sumir atrás delas.
+  - [I] Paredes entre a câmera e o jogador ficam semitransparentes.
+- **[I] Malhas procedurais:** cristal facetado (prisma hexagonal com pontas, sombreamento plano), aglomerados de cristais decorativos, rochas (icosfera deformada com ruído), estalactites e portal em anel (toro).
+- **[I] Personagens:** jogador com proporções melhores, visor emissivo, mochila e lanterna. Inimigos com silhuetas diferentes por tipo e olhos emissivos por estado.
+- **[I] Partículas:** poeira no ar, faíscas do dash, anel do pulso, brilho do portal e pedras da fuga.
+- **[S] Câmera:** leve antecipação na direção do movimento e zoom curto em momentos importantes (portal liberado, fuga).
+
+## 4. Arquitetura técnica (alvo)
+
+- **Pastas de scripts:** `Scripts/Core` (GameManager, SaveSystem, GameEvents, Balance, GameInput), `Scripts/Player`, `Scripts/Enemies`, `Scripts/Level` (portas, alavancas, armadilhas, portal, coletáveis), `Scripts/UI`, `Scripts/Audio` e `Scripts/Editor/Builder`. Ao mover arquivos, mova os `.meta` junto.
+- **Construtor modular:** divida `ProjectBuilder.cs` em `partial class ProjectBuilder` por área (Textures, Materials, Meshes, Audio, Animations, Prefabs, UI, Levels, PostFX). Mantenha os nomes dos menus.
+- **Fases em texto:** um arquivo `.txt` por fase em `Assets/_Project/Levels/`. O construtor lê cada arquivo e gera uma cena (`Level01`, `Level02`, `Level03`). Ao gerar as paredes, junte células vizinhas em blocos maiores para reduzir o número de objetos. Documente o formato final em `Assets/_Project/Levels/LEIA-ME.md`. Sugestão de formato (pode ser ajustado):
+
+  ```
+  [fase]
+  nome = Galeria de Entrada
+  paleta = azul
+  cristais_minimos = 6
+  tempo_meta = 90
+
+  [mapa]
+  ####################
+  #P...a......#....C.#
+  #....##..S..D..H...#
+  #C...##.b...#......#
+  #....K....?.#....X.#
+  ####################
+
+  [inimigos]
+  vigia: a b
+
+  [dicas]
+  ? = Aperte ESPAÇO para dar um dash
+  ```
+
+  Legenda sugerida:
+  - `#` parede · `.` chão · `P` início · `X` portal
+  - `C` cristal · `R` cristal raro · `N` núcleo · `H` kit de vida
+  - `S` espinhos · `L` poste de laser (dois `L` alinhados formam um laser)
+  - `D` porta · `K` alavanca: a n-ésima `K` abre a n-ésima `D`, na ordem de leitura
+  - `?` placa de dica (na ordem da seção `[dicas]`) · `a`–`z` pontos de rota
+  - `G` caçador · `T` sentinela (inimigos de posição única)
+- **Fluxo de cenas:** `MainMenu` → seleção de fases (painel no menu) → `LevelNN` (resultados e game over como sobreposições) → próxima fase ou menu → após a última fase, a tela final. O `GameManager` de cada fase lê seus dados (nome, mínimo de cristais, tempo-meta) de um componente `LevelInfo` criado pelo construtor.
+- **Desacoplamento:** uma classe estática `GameEvents` com eventos (cristal coletado, inimigo alertou, jogador atingido, portal liberado), para que HUD, áudio e câmera reajam sem referências cruzadas.
+- **Salvamento:** `SaveSystem` envolvendo PlayerPrefs, com prefixo versionado (ex.: `cdc.v2.`).
+- **Ferramentas:** `BatchTools.cs` (BuildProject e BuildWindows para o modo batch) e `tools/unity.ps1` (atalho para compilar, construir e gerar o build e mostrar os erros do log).
+- **[S] Testes automáticos:** testes EditMode (Unity Test Framework) para o leitor de fases.
+
+## 5. Roteiro por fases
+
+### Fase 0 — Preparação (sem mudar o jogo)
+
+- [ ] [E] Verificar que `git` está disponível. Iniciar o repositório com o `.gitignore` fornecido e fazer o primeiro commit do estado atual (que funciona).
+- [ ] [E] Ler todo o código atual e confirmar que o construtor roda sem erros.
+- [ ] [E] Criar `BatchTools.cs` e `tools/unity.ps1` e testar a compilação em modo batch (com o Unity fechado).
+- [ ] [E] Confirmar com o aluno as decisões da seção 1 e o prazo, e propor o cronograma.
+- [ ] [E] Dividir `ProjectBuilder.cs` em arquivos parciais **sem mudar o resultado**: construir antes e depois e comparar se as cenas têm os mesmos objetos.
+
+**Pronto quando:** o jogo está igual ao de hoje, tudo está versionado e dá para compilar e construir pela linha de comando.
+
+### Fase 1 — Fundação: fases em texto, fluxo e salvamento
+
+- [ ] [E] Leitor de fases em texto e geração de cena por fase. Converter a arena atual em `Level01.txt` provisório, que precisa jogar como hoje.
+- [ ] [E] `LevelInfo`, um `GameManager` adaptado a várias fases e um "mínimo de cristais" no lugar de "todos os cristais".
+- [ ] [E] `SaveSystem`, desbloqueio de fases e seleção de fases no menu.
+- [ ] [E] Resultados e Game Over como sobreposições, com Próxima fase, Repetir e Menu. Retirar as cenas Victory e GameOver.
+- [ ] [E] Opções com volumes, tela cheia, resolução e qualidade, salvas.
+- [ ] [E] `GameEvents` e `Balance`.
+
+**Pronto quando:** dá para jogar duas fases de teste em sequência, o progresso fica salvo ao fechar o jogo e as opções funcionam.
+
+### Fase 2 — Jogabilidade central
+
+- [ ] [E] Dash com energia, recarga e invulnerabilidade.
+- [ ] [E] Pulso de cristal com cargas, atordoamento e HUD.
+- [ ] [E] Vigia refeito: estados, visão em cone com raycast, cone desenhado no chão, "?" e "!", olhos por estado. Decidir NavMesh com o aluno (pacote AI Navigation) ou manter o desvio atual melhorado.
+- [ ] [E] Portas e alavancas.
+- [ ] [I] Sistema de barulho (correr e dash) e Caçador.
+- [ ] [I] Sentinela com alarme.
+- [ ] [I] Lasers.
+- [ ] [S] Piso rachado, placa de pressão e power-ups.
+
+**Pronto quando:** numa fase de teste, todos os elementos [E] e [I] funcionam juntos, sem erros no Console, e as correções da lista do `CLAUDE.md` continuam valendo.
+
+### Fase 3 — Visual e atmosfera
+
+- [ ] [E] Tecla F12 que salva capturas em `Capturas/` (no build, ao lado do executável; no editor, na raiz do projeto).
+- [ ] [E] Pós-processamento (Volume e perfil por paleta) e câmera com `renderPostProcessing`.
+- [ ] [E] Iluminação escura, neblina e lanterna do jogador. Ajustar o ângulo da câmera e a altura das paredes.
+- [ ] [I] Malhas procedurais (cristal facetado, rochas, aglomerados, estalactites, portal em anel).
+- [ ] [I] Personagens redesenhados (jogador e um visual por tipo de inimigo).
+- [ ] [I] Partículas de ambiente e de habilidades. Paredes semitransparentes entre câmera e jogador.
+- [ ] [S] Antecipação e zoom de câmera.
+
+**Pronto quando:** as capturas de tela das três paletas parecem de um jogo acabado, e o jogo roda a 60 fps em 1080p num PC comum (conferir com Stats e Profiler).
+
+### Fase 4 — Conteúdo: as três fases
+
+- [ ] [E] Galeria de Entrada com tutorial (placas de dica).
+- [ ] [E] Minas Abandonadas.
+- [ ] [E] Coração de Cristal.
+- [ ] [I] Fuga final (Núcleo, contagem, pedras, música).
+- [ ] [I] Cristais raros escondidos e tempos-meta ajustados (jogar cada fase e registrar o tempo de uma partida boa + cerca de 20%).
+- [ ] [S] Guardião.
+- [ ] [E] Rodada de balanceamento: o aluno joga as três fases e o Claude ajusta `Balance` a partir do que ele relatar.
+
+**Pronto quando:** dá para jogar a campanha completa do início ao fim, com dificuldade crescente e sem bloqueios (toda fase pode ser concluída).
+
+### Fase 5 — Interface, áudio e polimento
+
+- [ ] [E] Menu principal, seleção de fases, HUD e pausa com o visual final, além da tela "Como jogar".
+- [ ] [E] Novos efeitos sonoros.
+- [ ] [I] Efeitos 3D e música dinâmica (crossfade de perseguição, trilha da fuga).
+- [ ] [I] Tela final com créditos rolando.
+- [ ] [I] Revisar todos os textos (ortografia, acentos, clareza).
+- [ ] [S] Gamepad, minimapa e liga/desliga do tremor de câmera.
+
+**Pronto quando:** um jogador que nunca viu o jogo entende o que fazer só pelo tutorial e pelo HUD.
+
+### Fase 6 — Fechamento e entrega (reservar pelo menos 5 dias)
+
+- [ ] [E] Player Settings, com confirmação do aluno: Product Name "Coletor de Cristais", Company Name, versão `1.0`, janela 1920x1080 por padrão e ícone gerado por código.
+- [ ] [E] Menu **Coletor de Cristais → Gerar Build Windows** (e versão batch):
+  - Gera em `Build_Windows/` (fora de `Assets`).
+  - Copia `LICENSE_DejaVu.txt` e um `LEIA-ME.txt` com controles e créditos para a pasta.
+- [ ] [E] Teste completo no **build** (não só no editor), com o checklist da seção 6.
+- [ ] [E] Atualizar `CreditsData.cs`, `docs/ASSETS_E_LICENCAS.md`, `docs/FUNCIONALIDADES.md` e o diário.
+- [ ] [E] Rascunhar `docs/ITCH_PAGINA.md` (descrição, objetivo, controles, como jogar, créditos) e `docs/ROTEIRO_VIDEO.md` (o que mostrar em 1–3 min e em que ordem).
+- [ ] [E] Lembrar o aluno dos itens que ele produz fora do Unity: DGD, Post Mortem, slides, vídeo, página do itch.io e ZIPs na estrutura do enunciado.
+
+**Pronto quando:** o build abre em outro PC, o jogo pode ser jogado do início ao fim e todos os itens do checklist do enunciado estão prontos.
+
+## 6. Checklist de testes (rodar ao fim de cada fase)
+
+- [ ] Console sem erros ao compilar, ao construir e durante o jogo.
+- [ ] Menu → seleção de fases → jogar → resultados → próxima fase → … → tela final.
+- [ ] Pausa: congela inimigos, armadilhas, tempo e áudio. Continuar, Reiniciar, Opções, Créditos e Menu funcionam. Sair pela pausa não descongela a partida durante o fade.
+- [ ] Nenhuma vitória, dano ou interação acontece com o jogo pausado.
+- [ ] Inimigos não atravessam paredes nem portas fechadas. A carência inicial e o recuo após acertar continuam funcionando.
+- [ ] Game Over → Tentar de novo reinicia a fase do zero.
+- [ ] Progresso e opções continuam após fechar e abrir o jogo. "Apagar progresso" funciona.
+- [ ] Todas as fases podem ser concluídas e nenhuma área deixa o jogador preso.
+- [ ] Créditos completos e corretos, com o nome do aluno.
+- [ ] Desempenho: cerca de 60 fps em 1080p no PC do aluno.
+
+## 7. Riscos
+
+| Risco | Como evitar |
+|---|---|
+| Escopo grande demais para o prazo | Prioridades [E]/[I]/[S], fases sempre jogáveis, cortes na ordem da seção 0 |
+| Construtor monolítico difícil de manter | Divisão em arquivos parciais na Fase 0 |
+| Pacote AI Navigation ou pós-processamento com configuração diferente da esperada | Testar numa cena de teste antes de integrar; registrar no diário |
+| Câmera escondendo o jogador atrás de paredes | Paredes baixas + ângulo alto (E) e transparência (I) |
+| Muitas luzes deixando o jogo lento | Só a lanterna com sombra; luzes de cristal sem sombra e com alcance curto |
+| Perder o projeto de novo | Git com commits frequentes + cópia do repositório ou ZIP na nuvem ao fim de cada fase |
+
+## 8. Material para a entrega final (produzir ao longo do caminho)
+
+- `docs/DIARIO_DE_DESENVOLVIMENTO.md`: dificuldades e soluções (Post Mortem).
+- `docs/FUNCIONALIDADES.md`: o que foi implementado, modificado e retirado em relação à proposta inicial (DGD e Post Mortem).
+- Capturas com F12 ao fim das Fases 3, 4 e 5 (para o DGD, os slides, o itch.io e o item de capturas).
+- `docs/ITCH_PAGINA.md` e `docs/ROTEIRO_VIDEO.md` (Fase 6).
+
+## 9. Feedback da Mostra de Games e de testes *(preencher)*
+
+| Origem (Mostra / teste / professor) | Feedback recebido | Melhoria planejada (item do plano) | Status |
+|---|---|---|---|
+| | | | |
+
+> Claude: no começo da Fase 0, pergunte ao aluno quais feedbacks ele recebeu e preencha esta tabela. Melhorias ligadas a feedback sobem de prioridade, e o Post Mortem precisa citar essa relação.

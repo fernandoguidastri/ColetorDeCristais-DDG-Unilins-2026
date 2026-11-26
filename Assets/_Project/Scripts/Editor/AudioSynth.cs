@@ -1,0 +1,304 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+/// <summary>
+/// Sintetizador de áudio do projeto: gera os efeitos sonoros e as trilhas como arquivos WAV
+/// (16 bits, mono, 22050 Hz) usando apenas ondas senoidal, triangular, quadrada e ruído.
+/// Todo o áudio do jogo é de autoria própria, sem arquivos de terceiros.
+/// Usado pelo ProjectBuilder (menu Coletor de Cristais > Construir Projeto Completo).
+/// </summary>
+public static class AudioSynth
+{
+    public const int Rate = 22050;
+
+    public enum Wave { Sine, Tri, Square, Noise }
+
+    // ------------------------------------------------------------------
+    //  Utilidades
+    // ------------------------------------------------------------------
+    public static float Hz(int midi)
+    {
+        return 440f * Mathf.Pow(2f, (midi - 69) / 12f);
+    }
+
+    static float Osc(Wave wave, double phase)
+    {
+        double p = phase - Math.Floor(phase);
+        switch (wave)
+        {
+            case Wave.Sine: return (float)Math.Sin(p * 2.0 * Math.PI);
+            case Wave.Tri: return (float)(4.0 * Math.Abs(p - 0.5) - 1.0);
+            case Wave.Square: return p < 0.5 ? 0.6f : -0.6f;
+            default: return 0f;
+        }
+    }
+
+    static float[] Buffer(float seconds)
+    {
+        return new float[Mathf.Max(1, (int)(seconds * Rate))];
+    }
+
+    /// <summary>
+    /// Soma uma nota ao buffer. f0 -> f1 faz uma varredura de frequência; decay controla a queda do volume.
+    /// Com wrap = true, o final da nota continua no começo do buffer (loops sem emendas).
+    /// </summary>
+    static void Tone(float[] buf, float start, float dur, float f0, float f1, float amp,
+        Wave wave, float decay, bool wrap = false, float attack = 0.004f)
+    {
+        int s0 = (int)(start * Rate);
+        int n = (int)(dur * Rate);
+        double phase = 0.0;
+        System.Random rng = new System.Random(s0 + 17);
+        float tailSamples = 0.01f * Rate;
+
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Rate;
+            float k = n > 1 ? (float)i / (n - 1) : 0f;
+            double f = f0 + (f1 - f0) * k;
+            phase += f / Rate;
+
+            float env = Mathf.Min(1f, t / Mathf.Max(0.0001f, attack)) * Mathf.Exp(-decay * t);
+            float fadeOut = Mathf.Clamp01((n - i) / tailSamples);
+            float v = wave == Wave.Noise ? (float)(rng.NextDouble() * 2.0 - 1.0) : Osc(wave, phase);
+
+            int idx = s0 + i;
+            if (idx >= buf.Length)
+            {
+                if (!wrap) break;
+                idx %= buf.Length;
+            }
+            buf[idx] += v * amp * env * fadeOut;
+        }
+    }
+
+    static void Note(float[] buf, float start, float dur, int midi, float amp, Wave wave, float decay,
+        bool wrap = false, float attack = 0.004f)
+    {
+        float f = Hz(midi);
+        Tone(buf, start, dur, f, f, amp, wave, decay, wrap, attack);
+    }
+
+    /// <summary>Normaliza o volume de pico e grava um WAV de 16 bits.</summary>
+    static void Save(string path, float[] buf, float peak)
+    {
+        float max = 0.0001f;
+        for (int i = 0; i < buf.Length; i++) max = Mathf.Max(max, Mathf.Abs(buf[i]));
+        float gain = peak / max;
+
+        using (FileStream fs = new FileStream(path, FileMode.Create))
+        using (BinaryWriter w = new BinaryWriter(fs))
+        {
+            int dataBytes = buf.Length * 2;
+            w.Write(new char[] { 'R', 'I', 'F', 'F' });
+            w.Write(36 + dataBytes);
+            w.Write(new char[] { 'W', 'A', 'V', 'E' });
+            w.Write(new char[] { 'f', 'm', 't', ' ' });
+            w.Write(16);                 // tamanho do bloco fmt
+            w.Write((short)1);           // PCM
+            w.Write((short)1);           // mono
+            w.Write(Rate);               // taxa de amostragem
+            w.Write(Rate * 2);           // bytes por segundo
+            w.Write((short)2);           // bytes por amostra
+            w.Write((short)16);          // bits por amostra
+            w.Write(new char[] { 'd', 'a', 't', 'a' });
+            w.Write(dataBytes);
+            for (int i = 0; i < buf.Length; i++)
+            {
+                int s = Mathf.RoundToInt(buf[i] * gain * 32767f);
+                w.Write((short)Mathf.Clamp(s, -32768, 32767));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Efeitos sonoros
+    // ------------------------------------------------------------------
+    static float[] SfxCollect()
+    {
+        float[] b = Buffer(0.5f);
+        Note(b, 0.00f, 0.18f, 88, 0.6f, Wave.Sine, 9f);   // E6
+        Note(b, 0.07f, 0.30f, 95, 0.6f, Wave.Sine, 8f);   // B6
+        Note(b, 0.07f, 0.30f, 83, 0.25f, Wave.Tri, 8f);   // B5 (corpo)
+        return b;
+    }
+
+    static float[] SfxHeal()
+    {
+        float[] b = Buffer(0.7f);
+        Note(b, 0.00f, 0.25f, 72, 0.5f, Wave.Tri, 6f);    // C5
+        Note(b, 0.09f, 0.25f, 76, 0.5f, Wave.Tri, 6f);    // E5
+        Note(b, 0.18f, 0.40f, 79, 0.5f, Wave.Tri, 5f);    // G5
+        Note(b, 0.18f, 0.40f, 84, 0.3f, Wave.Sine, 5f);   // C6
+        return b;
+    }
+
+    static float[] SfxHurt()
+    {
+        float[] b = Buffer(0.45f);
+        Tone(b, 0f, 0.12f, 1, 1, 0.5f, Wave.Noise, 22f);
+        Tone(b, 0f, 0.35f, 220f, 70f, 0.7f, Wave.Square, 7f);
+        return b;
+    }
+
+    static float[] SfxSpike()
+    {
+        float[] b = Buffer(0.3f);
+        Tone(b, 0f, 0.08f, 1, 1, 0.6f, Wave.Noise, 40f);
+        Tone(b, 0f, 0.20f, 140f, 60f, 0.7f, Wave.Sine, 14f);
+        return b;
+    }
+
+    static float[] SfxAlert()
+    {
+        float[] b = Buffer(0.5f);
+        Note(b, 0.00f, 0.16f, 69, 0.5f, Wave.Square, 3f);   // A4
+        Note(b, 0.17f, 0.22f, 76, 0.5f, Wave.Square, 4f);   // E5
+        return b;
+    }
+
+    static float[] SfxPortalReady()
+    {
+        float[] b = Buffer(1.3f);
+        Tone(b, 0.00f, 0.70f, 300f, 1100f, 0.5f, Wave.Sine, 1.5f, false, 0.05f);
+        Note(b, 0.45f, 0.80f, 72, 0.35f, Wave.Tri, 3f);    // C5
+        Note(b, 0.45f, 0.80f, 79, 0.30f, Wave.Tri, 3f);    // G5
+        Note(b, 0.45f, 0.80f, 84, 0.30f, Wave.Sine, 3f);   // C6
+        return b;
+    }
+
+    static float[] SfxWin()
+    {
+        float[] b = Buffer(1.8f);
+        int[] notes = { 72, 76, 79, 84 };                     // C5 E5 G5 C6
+        for (int i = 0; i < notes.Length; i++)
+            Note(b, i * 0.16f, 0.5f, notes[i], 0.45f, Wave.Tri, 4f);
+        Note(b, 0.64f, 1.1f, 84, 0.35f, Wave.Sine, 2.5f);
+        Note(b, 0.64f, 1.1f, 88, 0.25f, Wave.Sine, 2.5f);
+        Note(b, 0.64f, 1.1f, 91, 0.25f, Wave.Sine, 2.5f);
+        return b;
+    }
+
+    static float[] SfxLose()
+    {
+        float[] b = Buffer(1.5f);
+        int[] notes = { 69, 65, 62, 57 };                     // A4 F4 D4 A3
+        for (int i = 0; i < notes.Length; i++)
+            Note(b, i * 0.22f, 0.7f, notes[i], 0.5f, Wave.Tri, 3f);
+        Note(b, 0.88f, 0.6f, 45, 0.5f, Wave.Sine, 3f);        // A2
+        return b;
+    }
+
+    static float[] SfxClick()
+    {
+        float[] b = Buffer(0.12f);
+        Note(b, 0f, 0.08f, 84, 0.6f, Wave.Sine, 30f);
+        return b;
+    }
+
+    // ------------------------------------------------------------------
+    //  Trilhas (loops sem emendas)
+    // ------------------------------------------------------------------
+    // Acordes (notas MIDI): Am, F, C, G
+    static readonly int[][] Chords =
+    {
+        new[] { 57, 60, 64 },   // Am
+        new[] { 53, 57, 60 },   // F
+        new[] { 60, 64, 67 },   // C
+        new[] { 55, 59, 62 }    // G
+    };
+
+    static int[] Progression(bool variation)
+    {
+        // 8 compassos: Am F C G | Am F G Am (ou Am F C G | Am F C G no menu)
+        return variation
+            ? new[] { 0, 1, 2, 3, 0, 1, 3, 0 }
+            : new[] { 0, 1, 2, 3, 0, 1, 2, 3 };
+    }
+
+    static float[] MusicGame()
+    {
+        const int bpm = 108;
+        float beat = 60f / bpm;
+        int bars = 8;
+        float[] b = Buffer(bars * 4 * beat);
+        int[] prog = Progression(true);
+        int[] arp = { 0, 1, 2, 1, 0, 1, 2, 1 };               // 8 colcheias por compasso
+
+        for (int bar = 0; bar < bars; bar++)
+        {
+            int[] chord = Chords[prog[bar]];
+            float barStart = bar * 4 * beat;
+
+            // Acompanhamento suave (pad)
+            for (int c = 0; c < 3; c++)
+                Note(b, barStart, 4 * beat, chord[c], 0.05f, Wave.Sine, 0.4f, true, 0.25f);
+
+            // Arpejo em colcheias
+            for (int s = 0; s < 8; s++)
+                Note(b, barStart + s * beat * 0.5f, beat * 0.6f, chord[arp[s]] + 12, 0.16f, Wave.Tri, 7f, true);
+
+            // Baixo nos tempos 1 e 3
+            Note(b, barStart, beat * 1.8f, chord[0] - 24, 0.38f, Wave.Sine, 2.2f, true);
+            Note(b, barStart + 2 * beat, beat * 1.8f, chord[0] - 24, 0.32f, Wave.Sine, 2.2f, true);
+
+            // Bumbo em cada tempo e chimbal nos contratempos
+            for (int t = 0; t < 4; t++)
+            {
+                Tone(b, barStart + t * beat, 0.14f, 130f, 48f, 0.34f, Wave.Sine, 14f, true);
+                Tone(b, barStart + t * beat + beat * 0.5f, 0.04f, 1, 1, 0.05f, Wave.Noise, 70f, true);
+            }
+        }
+        return b;
+    }
+
+    static float[] MusicMenu()
+    {
+        const int bpm = 72;
+        float beat = 60f / bpm;
+        int bars = 8;
+        float[] b = Buffer(bars * 4 * beat);
+        int[] prog = Progression(false);
+
+        for (int bar = 0; bar < bars; bar++)
+        {
+            int[] chord = Chords[prog[bar]];
+            float barStart = bar * 4 * beat;
+
+            // Pad longo
+            for (int c = 0; c < 3; c++)
+                Note(b, barStart, 4.4f * beat, chord[c], 0.08f, Wave.Sine, 0.3f, true, 0.4f);
+
+            // Notas de "sino" nos tempos (acorde subindo)
+            for (int s = 0; s < 4; s++)
+                Note(b, barStart + s * beat, beat * 1.6f, chord[s % 3] + 24, 0.16f, Wave.Sine, 3.2f, true);
+
+            // Baixo longo
+            Note(b, barStart, beat * 3.8f, chord[0] - 24, 0.34f, Wave.Sine, 0.8f, true, 0.05f);
+        }
+        return b;
+    }
+
+    // ------------------------------------------------------------------
+    //  Geração de todos os arquivos
+    // ------------------------------------------------------------------
+    /// <summary>Gera todos os WAV na pasta indicada (caminho de arquivo do sistema).</summary>
+    public static void RenderAll(string directory)
+    {
+        Directory.CreateDirectory(directory);
+
+        Save(Path.Combine(directory, "Sfx_Collect.wav"), SfxCollect(), 0.8f);
+        Save(Path.Combine(directory, "Sfx_Heal.wav"), SfxHeal(), 0.8f);
+        Save(Path.Combine(directory, "Sfx_Hurt.wav"), SfxHurt(), 0.9f);
+        Save(Path.Combine(directory, "Sfx_Spike.wav"), SfxSpike(), 0.8f);
+        Save(Path.Combine(directory, "Sfx_Alert.wav"), SfxAlert(), 0.7f);
+        Save(Path.Combine(directory, "Sfx_PortalReady.wav"), SfxPortalReady(), 0.8f);
+        Save(Path.Combine(directory, "Sfx_Win.wav"), SfxWin(), 0.8f);
+        Save(Path.Combine(directory, "Sfx_Lose.wav"), SfxLose(), 0.8f);
+        Save(Path.Combine(directory, "Sfx_Click.wav"), SfxClick(), 0.7f);
+
+        Save(Path.Combine(directory, "Music_Game.wav"), MusicGame(), 0.85f);
+        Save(Path.Combine(directory, "Music_Menu.wav"), MusicMenu(), 0.85f);
+    }
+}

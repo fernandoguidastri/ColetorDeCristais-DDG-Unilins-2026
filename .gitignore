@@ -1,0 +1,48 @@
+# Unity — pastas geradas pelo editor (não versionar)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Builds e capturas de tela
+/[Bb]uild/
+/[Bb]uilds/
+/Build_Windows/
+/Capturas/
+
+# Arquivos gerados pelo IDE (VS Code / Visual Studio / Rider)
+.vs/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Pacotes exportados e builds de outras plataformas
+*.unitypackage
+*.apk
+*.aab
+*.app
+
+# Relatórios de crash e arquivos do sistema
+sysinfo.txt
+crashlytics-buildid.txt
+.DS_Store
+Thumbs.db
+
+# ZIPs de entrega (ficam fora do repositório)
+*.zip
