@@ -7,7 +7,7 @@ public static class CreditsData
 {
     // >>> Escreva aqui o seu nome (ele aparece no topo da tela de créditos). <<<
     // Enquanto estiver vazio, a linha de autoria não é exibida.
-    public const string Autor = "";
+    public const string Autor = "Fernando Guidastri Oliveira";
 
     const string TitleColor = "#66F2FF";
 
@@ -53,7 +53,7 @@ public static class CreditsData
         s += "\n";
 
         s += Categoria("OUTROS RECURSOS");
-        s += Entrada("Unity 6 (6000.6.5f1)  –  Unity Technologies  –  unity.com  –  Licença: termos de uso do Unity");
+        s += Entrada("Unity 6 (6000.6.11f1)  –  Unity Technologies  –  unity.com  –  Licença: termos de uso do Unity");
         s += Entrada("Pacotes Universal RP, Input System e UGUI  –  Unity Technologies  –  Unity Package Manager  –  Licença: Unity Companion License");
         s += Entrada("Programação e desenvolvimento assistidos por IA  –  Claude (Anthropic)  –  claude.ai");
 

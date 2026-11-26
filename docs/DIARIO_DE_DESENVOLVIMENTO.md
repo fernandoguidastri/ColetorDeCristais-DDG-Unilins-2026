@@ -66,3 +66,25 @@ Modelo de entrada:
 
 - **Avaliação:** a versão atual cumpre a entrega anterior, mas é "crua" para a entrega final: uma única arena, um tipo de inimigo, poucas ações do jogador e visual simples.
 - **Decisão:** reformular o jogo com o Claude Code no VS Code, editando direto na pasta do projeto, seguindo `docs/PLANO_REFORMULACAO.md` (fases sempre jogáveis e prioridades Essencial, Importante e Se der tempo).
+
+## 2026-11-26 — Fase 0: preparação, decisões e plano enxuto
+
+- **O que mudou:**
+  - Repositório git criado, com o primeiro commit do estado que funcionava. O `.gitignore` agora também ignora o `.slnx` gerado pela IDE.
+  - `BatchTools.cs`: roda o construtor e gera o build para Windows sem abrir o Unity (modo batch), terminando com código 0 ou 1.
+  - Novo menu **Coletor de Cristais → Gerar Build Windows**: gera em `Build_Windows/` e copia `LICENSE_DejaVu.txt` para a pasta.
+  - `tools/unity.ps1`: atalho de linha de comando (`compile`, `build`, `windows`, `all`) que mostra só os erros importantes do log.
+  - O construtor ganhou `RunBuild()`, que retorna sucesso ou erro e não abre janelas em modo batch.
+  - Nome do aluno nos créditos (`CreditsData.Autor`).
+  - Versão do Unity corrigida nos documentos e nos créditos para **6000.6.11f1** (a versão real do projeto).
+- **Decisões do aluno:** direção de arte A (tudo por código), 3 fases com tutorial na primeira, gamepad e NavMesh só se sobrar tempo.
+- **Problema:** a entrega final é em **30/11**, só 4 dias depois do início. O plano completo previa semanas, com 5 dias só para o fechamento.
+- **Solução:** um **plano enxuto** (seção 1.1 do plano), que prioriza o que mais muda o jogo:
+  - Várias fases com progresso salvo.
+  - Atmosfera escura com lanterna.
+  - Dash, pulso, vigia com cone de visão, portas e alavancas.
+  - Desenvolvimento até domingo e documentos na segunda.
+  - Os outros itens foram cortados ou adiados por prazo.
+- **Feedback:** o aluno não apresentou na Mostra de Games. Para ter feedback real no Post Mortem, foi planejado um teste com 2 ou 3 pessoas no domingo.
+- **Verificação:** compilação e construtor rodados em modo batch, sem erros. O construtor gera os mesmos objetos de antes (as diferenças no git são só IDs internos dos assets recriados).
+- **Como testar:** abrir o projeto no Unity, rodar **Coletor de Cristais → Construir Projeto Completo**, jogar do menu até o fim e conferir o nome em Créditos.

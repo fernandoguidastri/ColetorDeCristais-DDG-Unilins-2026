@@ -1,0 +1,84 @@
+﻿# Atalho para compilar, construir e gerar o build do Coletor de Cristais pela linha de comando.
+# O Unity precisa estar FECHADO neste projeto (ele trava a pasta).
+#
+# Uso (no PowerShell, na pasta do projeto):
+#   .\tools\unity.ps1 compile    → só compila os scripts
+#   .\tools\unity.ps1 build      → roda o construtor (Coletor de Cristais > Construir Projeto Completo)
+#   .\tools\unity.ps1 windows    → gera o build para Windows em Build_Windows\
+#   .\tools\unity.ps1 all        → construtor + build para Windows
+#
+# Se o Unity estiver em outro lugar, defina a variável UNITY_EXE antes:
+#   $env:UNITY_EXE = "C:\caminho\Unity.exe"
+
+param(
+    [ValidateSet("compile", "build", "windows", "all")]
+    [string]$Action = "compile"
+)
+
+$ErrorActionPreference = "Stop"
+$project = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+
+# Versão do editor lida do próprio projeto (ProjectSettings/ProjectVersion.txt).
+$versionLine = Get-Content (Join-Path $project "ProjectSettings\ProjectVersion.txt") | Where-Object { $_ -like "m_EditorVersion:*" }
+$version = ($versionLine -split ":")[1].Trim()
+
+$unity = $env:UNITY_EXE
+if (-not $unity) { $unity = "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe" }
+if (-not (Test-Path $unity)) {
+    Write-Host "Unity.exe não encontrado em: $unity" -ForegroundColor Red
+    Write-Host "Defina `$env:UNITY_EXE com o caminho correto."
+    exit 2
+}
+
+# O Unity aberto neste projeto impede o modo batch.
+$running = Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -and $_.CommandLine.ToLower().Contains($project.ToLower()) }
+if ($running) {
+    Write-Host "O Unity está aberto neste projeto. Feche-o e rode de novo." -ForegroundColor Yellow
+    exit 3
+}
+
+function Invoke-Unity([string]$method, [string]$logName) {
+    $log = Join-Path $project "Logs\$logName"
+    New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
+    $unityArgs = "-batchmode -nographics -quit -projectPath `"$project`" -logFile `"$log`""
+    if ($method) { $unityArgs += " -executeMethod $method" }
+
+    $label = $method
+    if (-not $label) { $label = "compilação" }
+    Write-Host "==> Unity $version : $label (log: Logs\$logName)" -ForegroundColor Cyan
+    $start = Get-Date
+    $proc = Start-Process -FilePath $unity -ArgumentList $unityArgs -Wait -PassThru -WindowStyle Hidden
+    $secs = [int]((Get-Date) - $start).TotalSeconds
+
+    # Mostra só as linhas que interessam: erros de compilação, exceções e mensagens das nossas ferramentas.
+    if (Test-Path $log) {
+        $lines = Select-String -Path $log -Pattern "error CS", "Compilation failed", "Exception", "\[BatchTools\]", "\[ProjectBuilder\]", "Scripts have compiler errors" |
+            ForEach-Object { $_.Line.Trim() } |
+            Where-Object { $_ -notmatch "^\d+(\.\d+)? (kb|mb)\s" } |   # relatório de tamanho do build
+            Select-Object -Unique | Select-Object -First 60
+        foreach ($l in $lines) {
+            if ($l -match "error|Exception|FALHOU|failed") { Write-Host "   $l" -ForegroundColor Red }
+            else { Write-Host "   $l" }
+        }
+    }
+
+    if ($proc.ExitCode -eq 0) {
+        Write-Host "OK ($secs s)" -ForegroundColor Green
+    } else {
+        Write-Host "FALHOU com código $($proc.ExitCode) ($secs s). Veja Logs\$logName" -ForegroundColor Red
+    }
+    return $proc.ExitCode
+}
+
+$code = 0
+switch ($Action) {
+    "compile" { $code = Invoke-Unity "" "batch_compile.log" }
+    "build"   { $code = Invoke-Unity "BatchTools.BuildProject" "batch_build.log" }
+    "windows" { $code = Invoke-Unity "BatchTools.BuildWindows" "batch_windows.log" }
+    "all" {
+        $code = Invoke-Unity "BatchTools.BuildProject" "batch_build.log"
+        if ($code -eq 0) { $code = Invoke-Unity "BatchTools.BuildWindows" "batch_windows.log" }
+    }
+}
+exit $code

@@ -34,4 +34,6 @@ Preenchida pelo Claude Code à medida que os itens do plano são concluídos ou 
 
 | Funcionalidade | Situação | Quando | Observação (motivo, feedback relacionado) |
 |---|---|---|---|
-| | | | |
+| Nome do autor na tela de créditos | Implementada | 26/11 | `CreditsData.Autor` |
+| Build para Windows por menu e por linha de comando (`BatchTools`, `tools/unity.ps1`) | Implementada | 26/11 | Ferramenta de desenvolvimento; copia a licença da fonte para o build |
+| Divisão do construtor em arquivos parciais | Retirada | 26/11 | Prazo de 4 dias; não altera o jogo |

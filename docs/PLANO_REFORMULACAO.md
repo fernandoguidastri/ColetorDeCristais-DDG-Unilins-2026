@@ -7,8 +7,7 @@ Documento de trabalho do Claude Code e do aluno. Ele descreve o jogo que queremo
 - **Prioridades:** **[E]** Essencial (o jogo não fica "completo" sem isso) · **[I]** Importante (deixa o jogo bom) · **[S]** Se der tempo (polimento extra).
 - **Ordem:** fases em sequência. Dentro de cada fase, primeiro os [E], depois os [I] e por último os [S]. Os [S] podem ficar para depois que todas as fases tiverem os seus [E] e [I].
 - **Fim de fase:** o jogo compila, o construtor roda, dá para jogar do menu ao fim, há commit e entrada no diário, e o checklist da seção 6 passa.
-- **Prazo da entrega final:** `__/__/____` *(preencher)*.
-  > Claude: se o prazo estiver vazio, pergunte ao aluno. Com o prazo em mãos, proponha um cronograma por fase e reserve **pelo menos 5 dias no fim** para a Fase 6 (build, testes, vídeo, documentos).
+- **Prazo da entrega final:** `30/11/2026` (segunda-feira, à noite). Ver o **plano enxuto** na seção 1.1: com 4 dias, não há como reservar 5 dias para a Fase 6.
 - **Se o prazo apertar, corte nesta ordem:** todos os [S] → [I] da Fase 5 → [I] da Fase 3 → [I] das Fases 2 e 4. Os [E] não saem sem conversar com o aluno.
   > Cada corte é registrado em `FUNCIONALIDADES.md` como "retirada", com o motivo. O DGD e o Post Mortem pedem isso.
 
@@ -21,6 +20,42 @@ Documento de trabalho do Claude Code e do aluno. Ele descreve o jogo que queremo
 3. **Gamepad:** suportar ou não. Exige o Active Input Handling em "Input System Package (New)" ou "Both" e ajuste no `GameInput`.
 4. **Nome do aluno** na constante `CreditsData.Autor`, caso ainda esteja vazia.
 5. **Feedback recebido** na Mostra de Games e em testes (seção 9). Melhorias ligadas a feedback ganham prioridade.
+
+**Respostas do aluno (26/11/2026):**
+
+1. Direção de arte **A** (tudo gerado por código).
+2. **3 fases**, com o tutorial embutido na primeira.
+3. Gamepad: **não é prioridade**, só se sobrar tempo (continua [S]).
+4. Nome: **Fernando Guidastri Oliveira** (já em `CreditsData.Autor`).
+5. O aluno **não apresentou na Mostra de Games**, então não há feedback de lá. Plano: teste com 2 ou 3 pessoas no domingo (seção 9).
+6. NavMesh (pacote AI Navigation): só se sobrar tempo. Fica o desvio de obstáculos atual, melhorado onde for preciso.
+7. A proposta inicial (DGD original) está defasada e não guia a implementação. Ela só será resumida no Post Mortem.
+
+## 1.1 Plano enxuto (prazo de 4 dias)
+
+O plano completo (seções 2 a 5) continua sendo a visão do jogo. Com o prazo de 30/11, o escopo foi reduzido ao que mais muda o jogo por hora de trabalho. O aluno faz build, vídeo, itch.io e documentos na segunda-feira. Por isso o desenvolvimento vai até domingo à noite.
+
+| Dia | Trabalho |
+|---|---|
+| Qui 26/11 | Fase 0 (git, `BatchTools`, `tools/unity.ps1`, nome nos créditos) e início do leitor de fases em texto |
+| Sex 27/11 | Fase 1: fases em texto, `GameManager` com várias fases, seleção de fases, salvamento (desbloqueio, estrelas, melhor tempo), "Próxima fase". Fase 3 [E]: escuridão, neblina, lanterna, pós-processamento, câmera, F12 |
+| Sáb 28/11 | Fase 2 [E]: dash, pulso de cristal, vigia com cone de visão e "?"/"!", portas e alavancas, placas de dica. **À noite: build de teste no Windows** |
+| Dom 29/11 | Fase 4: as 3 fases e o balanceamento. Se sobrar tempo, 1 item [I] (caçador ou lasers). À tarde, teste com 2 ou 3 pessoas. **A partir de ~20h, só correções**, depois build final e capturas |
+| Seg 30/11 | Aluno: build final testado, vídeo, itch.io, DGD, Post Mortem, slides, ZIPs e envio. Claude: deixa prontos antes os rascunhos de `ITCH_PAGINA.md`, `ROTEIRO_VIDEO.md`, `LEIA-ME.txt` e esboços do DGD e do Post Mortem |
+
+**Cortes por prazo** (registrados em `FUNCIONALIDADES.md` como "retirada" quando confirmados):
+
+- [E] simplificados:
+  - Divisão do `ProjectBuilder` em arquivos parciais: não muda nada para o jogador.
+  - Resultados e Game Over continuam como cenas separadas, só com o botão "Próxima fase".
+  - Opções sem resolução e qualidade, só volumes e tela cheia.
+  - `GameEvents` e `Balance` só no que for necessário.
+- [I] e [S] fora, a menos que sobre tempo:
+  - Caçador, sentinela e lasers.
+  - Fuga final e cristal raro.
+  - Malhas procedurais e personagens redesenhados.
+  - Música dinâmica e tela final.
+  - Gamepad, NavMesh e minimapa.
 
 ## 2. Visão do jogo reformulado
 
@@ -210,11 +245,11 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 
 ### Fase 0 — Preparação (sem mudar o jogo)
 
-- [ ] [E] Verificar que `git` está disponível. Iniciar o repositório com o `.gitignore` fornecido e fazer o primeiro commit do estado atual (que funciona).
-- [ ] [E] Ler todo o código atual e confirmar que o construtor roda sem erros.
-- [ ] [E] Criar `BatchTools.cs` e `tools/unity.ps1` e testar a compilação em modo batch (com o Unity fechado).
-- [ ] [E] Confirmar com o aluno as decisões da seção 1 e o prazo, e propor o cronograma.
-- [ ] [E] Dividir `ProjectBuilder.cs` em arquivos parciais **sem mudar o resultado**: construir antes e depois e comparar se as cenas têm os mesmos objetos.
+- [x] [E] Verificar que `git` está disponível. Iniciar o repositório com o `.gitignore` fornecido e fazer o primeiro commit do estado atual (que funciona).
+- [ ] [E] Ler todo o código atual e confirmar que o construtor roda sem erros. *(O construtor roda sem erros em modo batch. A leitura do código é feita junto com a Fase 1.)*
+- [x] [E] Criar `BatchTools.cs` e `tools/unity.ps1` e testar a compilação em modo batch (com o Unity fechado).
+- [x] [E] Confirmar com o aluno as decisões da seção 1 e o prazo, e propor o cronograma.
+- [ ] ~~[E] Dividir `ProjectBuilder.cs` em arquivos parciais~~: **cortado por prazo** (seção 1.1).
 
 **Pronto quando:** o jogo está igual ao de hoje, tudo está versionado e dá para compilar e construir pela linha de comando.
 
@@ -325,6 +360,7 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 
 | Origem (Mostra / teste / professor) | Feedback recebido | Melhoria planejada (item do plano) | Status |
 |---|---|---|---|
-| | | | |
+| Mostra de Games | Nenhum: o aluno não apresentou o jogo na Mostra | — | — |
+| Teste (domingo, 29/11) | *(preencher após o teste com 2 ou 3 pessoas)* | | Planejado |
 
-> Claude: no começo da Fase 0, pergunte ao aluno quais feedbacks ele recebeu e preencha esta tabela. Melhorias ligadas a feedback sobem de prioridade, e o Post Mortem precisa citar essa relação.
+> O Post Mortem pergunta pelos feedbacks da Mostra e dos testes posteriores. Como não houve Mostra, o teste de domingo é a fonte de feedback. Anote o que as pessoas disserem e onde travaram, sem explicar o jogo antes.

@@ -48,7 +48,17 @@ public static class ProjectBuilder
     [MenuItem("Coletor de Cristais/Construir Projeto Completo")]
     public static void BuildAll()
     {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        RunBuild();
+    }
+
+    /// <summary>
+    /// Constrói o projeto inteiro. Retorna true se deu certo.
+    /// Em modo batch (linha de comando) não abre janelas de diálogo: quem chama é o BatchTools.
+    /// </summary>
+    public static bool RunBuild()
+    {
+        bool interactive = !Application.isBatchMode;
+        if (interactive && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
 
         try
         {
@@ -75,13 +85,22 @@ public static class ProjectBuilder
             AssetDatabase.Refresh();
             EditorSceneManager.OpenScene(ScenePath("MainMenu"));
 
-            EditorUtility.DisplayDialog("Coletor de Cristais",
-                "Projeto construído com sucesso! (pacote v2)\n\nA cena MainMenu foi aberta. Aperte Play para testar.\n\nA tela de créditos fica no botão CRÉDITOS do menu.", "OK");
+            Debug.Log("[ProjectBuilder] Projeto construído com sucesso.");
+            if (interactive)
+            {
+                EditorUtility.DisplayDialog("Coletor de Cristais",
+                    "Projeto construído com sucesso!\n\nA cena MainMenu foi aberta. Aperte Play para testar.\n\nA tela de créditos fica no botão CRÉDITOS do menu.", "OK");
+            }
+            return true;
         }
         catch (System.Exception e)
         {
             Debug.LogError("Erro ao construir o projeto: " + e);
-            EditorUtility.DisplayDialog("Erro ao construir", e.Message + "\n\nVeja o Console para detalhes.", "OK");
+            if (interactive)
+            {
+                EditorUtility.DisplayDialog("Erro ao construir", e.Message + "\n\nVeja o Console para detalhes.", "OK");
+            }
+            return false;
         }
     }
 

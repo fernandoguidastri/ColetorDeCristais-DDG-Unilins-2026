@@ -5,7 +5,7 @@ Instruções para o Claude Code neste projeto. Leia este arquivo inteiro antes d
 ## Sobre o projeto
 
 - Jogo 3D **individual** da disciplina de Desenvolvimento de Games: o jogador coleta cristais, evita inimigos e armadilhas e escapa por um portal.
-- **Unity 6 (6000.6.5f1)**, template **Universal 3D** (URP), alvo **PC Windows**.
+- **Unity 6 (6000.6.11f1)**, template **Universal 3D** (URP), alvo **PC Windows**.
 - **Idioma:** responda sempre em **português do Brasil**. Comentários e textos do jogo em português; nomes de classes, métodos e variáveis em inglês (padrão atual do código).
 - **Objetivo atual:** reformular o jogo para a **entrega final do semestre**, deixando-o bem mais completo.
   - Plano e roteiro: `docs/PLANO_REFORMULACAO.md` (leia antes de começar qualquer item).
@@ -53,9 +53,10 @@ Scripts de jogo (sem namespace, sem asmdef):
 **Unity fechado (modo batch):** com o Unity fechado neste projeto (ele trava a pasta), dá para compilar e construir pela linha de comando. Confirme o caminho do executável (padrão do Unity Hub abaixo; se não existir, pergunte ao aluno):
 
 ```
-"C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "<pasta do projeto>" -logFile "<pasta do projeto>\Logs\batch.log"
+"C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "<pasta do projeto>" -logFile "<pasta do projeto>\Logs\batch.log"
 ```
 
+- **Atalho pronto:** `.\tools\unity.ps1 compile|build|windows|all` (lê a versão de `ProjectVersion.txt`, recusa rodar com o Unity aberto e mostra só as linhas importantes do log). Chame com `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\unity.ps1 <ação>`.
 - Só compilar: o comando acima.
 - Construir o projeto: acrescente `-executeMethod BatchTools.BuildProject`. Gerar o build para Windows: `-executeMethod BatchTools.BuildWindows`. A classe `BatchTools` é criada na Fase 0 do plano. Ela chama o construtor sem janelas de diálogo e termina com `EditorApplication.Exit(0)` em caso de sucesso, ou `Exit(1)` em caso de erro.
 - Sempre leia o log depois e procure `error CS`, `Exception` e `Compilation failed`.

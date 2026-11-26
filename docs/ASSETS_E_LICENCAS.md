@@ -1,6 +1,6 @@
 # Assets e licenças — Coletor de Cristais
 
-Unity 6 (6000.6.5f1), template Universal 3D.
+Unity 6 (6000.6.11f1), template Universal 3D.
 
 | Categoria | Recurso | Autor / criador | Fonte | Licença |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@ Unity 6 (6000.6.5f1), template Universal 3D.
 | Fontes | DejaVu Sans e DejaVu Sans Bold, versão 2.37 (arquivos oficiais, sem modificação) | Bitstream, Inc. (Vera); Tavmjong Bah (glifos Arev); DejaVu Fonts Team | https://dejavu-fonts.github.io (pacote dejavu-fonts-ttf-2.37) | Bitstream Vera Fonts License e Arev Fonts License; alterações do DejaVu em domínio público (ver Assets/_Project/Fonts/LICENSE_DejaVu.txt) |
 | Scripts | Scripts C# do jogo | Autoria própria, com auxílio de IA (Claude, Anthropic) | Assets/_Project/Scripts | Sem recurso de terceiros |
 | Pacotes | Universal RP, Input System, UGUI | Unity Technologies | Unity Package Manager | Unity Companion License |
-| Engine | Unity 6 (6000.6.5f1) | Unity Technologies | https://unity.com | Termos de uso do Unity |
+| Engine | Unity 6 (6000.6.11f1) | Unity Technologies | https://unity.com | Termos de uso do Unity |
 
 ## Substituições e remoções
 
