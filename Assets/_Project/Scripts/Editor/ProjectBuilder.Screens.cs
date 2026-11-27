@@ -21,14 +21,36 @@ public static partial class ProjectBuilder
     {
         UnityEngine.SceneManagement.Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        Camera cam = SetupEnvironment(new Color(0.55f, 0.6f, 0.75f), new Color(0.04f, 0.05f, 0.12f), true);
+        Palette pal = GetPalette("azul");
+        Camera cam = SetupEnvironment(pal.ambient, new Color(0.015f, 0.025f, 0.06f), true);
         cam.transform.position = new Vector3(0f, 2.5f, -8f);
         cam.transform.rotation = Quaternion.identity;
+        RenderSettings.sun.intensity = 0.35f;
+        RenderSettings.sun.color = pal.sun;
+        AddPostProcessing(cam, pal);
 
+        // Fundo animado: cristal girando, aglomerados de cristais, rochas e poeira brilhante.
         GameObject crystal = (GameObject)PrefabUtility.InstantiatePrefab(prefabs["Crystal"]);
         crystal.name = "Crystal_Menu";
-        crystal.transform.position = new Vector3(3.8f, 0f, 0f);
+        crystal.transform.position = new Vector3(3.8f, -0.5f, 0f);
         crystal.transform.localScale = new Vector3(2.5f, 2.5f, 2.5f);
+
+        Transform scenery = new GameObject("MenuScenery").transform;
+        MeshObject("ClusterA", scenery, "Mesh_Cluster_0", M("Mat_Decor_azul"), new Vector3(1.6f, -0.6f, 2.5f), Vector3.one * 1.8f, new Vector3(0f, 30f, -15f));
+        MeshObject("ClusterB", scenery, "Mesh_Cluster_1", M("Mat_Decor_azul"), new Vector3(6.4f, -0.6f, 2f), Vector3.one * 2.2f, new Vector3(0f, 200f, 12f));
+        MeshObject("ClusterC", scenery, "Mesh_Cluster_2", M("Mat_Crystal"), new Vector3(4.5f, -0.6f, 4.5f), Vector3.one * 1.5f, new Vector3(0f, 90f, 0f));
+        MeshObject("RockA", scenery, "Mesh_Rock_0", M("Mat_Rock"), new Vector3(2.4f, -0.7f, 1f), Vector3.one * 1.6f, new Vector3(0f, 40f, 0f));
+        MeshObject("RockB", scenery, "Mesh_Rock_2", M("Mat_Rock"), new Vector3(5.6f, -0.7f, 0.6f), Vector3.one * 1.3f, new Vector3(0f, 120f, 0f));
+        BuildDustParticles(scenery);
+        scenery.Find("Dust").position = new Vector3(3.8f, 1.5f, 1f);
+
+        GameObject menuLight = new GameObject("CrystalLight");
+        menuLight.transform.position = new Vector3(3.8f, 2f, -1.5f);
+        Light ml = menuLight.AddComponent<Light>();
+        ml.type = LightType.Point;
+        ml.color = new Color(0.35f, 0.85f, 1f);
+        ml.range = 10f;
+        ml.intensity = 8f;
 
         Canvas canvas = CreateCanvas("MenuCanvas");
         Vector2 left = new Vector2(0f, 0.5f);

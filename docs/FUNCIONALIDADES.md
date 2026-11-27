@@ -53,3 +53,15 @@ Preenchida pelo Claude Code à medida que os itens do plano são concluídos ou 
 | Valores de jogo centralizados (`Balance`) e eventos globais (`GameEvents`) | Implementada | 26/11 | Arquitetura; facilita o balanceamento |
 | Versão do jogo no menu | Implementada | 26/11 | `Application.version` |
 | Teste automático no build | Implementada | 26/11 | Ferramenta de desenvolvimento (`SmokeTest`, `tools/unity.ps1 smoke`) |
+| Nenhum dano depois de entrar no portal (inimigos param) | Modificada | 27/11 | Correção de bug relatado pelo aluno |
+| Atmosfera de caverna: paletas por fase, neblina, luz escura | Implementada | 27/11 | Feedback "jogo cru"; `ProjectBuilder.Visuals.cs` |
+| Pós-processamento (bloom, vinheta, ACES, cor) | Implementada | 27/11 | Um perfil por paleta |
+| Lanterna no capacete do jogador | Implementada | 27/11 | Única luz com sombra |
+| Câmera mais alta (~58°) | Modificada | 27/11 | Substitui as paredes semitransparentes do plano |
+| Cristal facetado, rochas, aglomerados e portal em anel (malhas procedurais) | Implementada | 27/11 | Antes eram cubos e cilindros |
+| Visual novo do jogador (explorador) e do guardião | Modificada | 27/11 | |
+| Decoração automática das fases (rochas e cristais nas paredes) | Implementada | 27/11 | Gerada a partir do mapa |
+| Partículas de ambiente (poeira) e faíscas do portal | Implementada | 27/11 | |
+| Texturas de tijolo e piso xadrez | Retirada | 27/11 | Substituídas por rocha e piso de pedra |
+| Captura de tela com F12 | Implementada | 27/11 | `ScreenshotCapture`; para o DGD, os slides e o itch.io |
+| Estalactites | Retirada | 27/11 | A câmera de cima não as mostraria |

@@ -284,12 +284,12 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 
 ### Fase 3 — Visual e atmosfera
 
-- [ ] [E] Tecla F12 que salva capturas em `Capturas/` (no build, ao lado do executável; no editor, na raiz do projeto).
-- [ ] [E] Pós-processamento (Volume e perfil por paleta) e câmera com `renderPostProcessing`.
-- [ ] [E] Iluminação escura, neblina e lanterna do jogador. Ajustar o ângulo da câmera e a altura das paredes.
-- [ ] [I] Malhas procedurais (cristal facetado, rochas, aglomerados, estalactites, portal em anel).
-- [ ] [I] Personagens redesenhados (jogador e um visual por tipo de inimigo).
-- [ ] [I] Partículas de ambiente e de habilidades. Paredes semitransparentes entre câmera e jogador.
+- [x] [E] Tecla F12 que salva capturas em `Capturas/` (no build, ao lado do executável; no editor, na raiz do projeto).
+- [x] [E] Pós-processamento (Volume e perfil por paleta) e câmera com `renderPostProcessing`.
+- [x] [E] Iluminação escura, neblina e lanterna do jogador. Ajustar o ângulo da câmera e a altura das paredes.
+- [x] [I] Malhas procedurais (cristal facetado, rochas, aglomerados, portal em anel). **Modificado:** sem estalactites, porque a câmera de cima não as mostraria.
+- [x] [I] Personagens redesenhados: explorador e guardião. Os inimigos novos da Fase 2 ganham visual próprio quando forem criados.
+- [x] [I] Partículas de ambiente (poeira e faíscas do portal). As de habilidades entram com o dash e o pulso. **Modificado:** em vez de paredes semitransparentes, a câmera ficou mais alta (~58°), e o jogador não some atrás das paredes.
 - [ ] [S] Antecipação e zoom de câmera.
 
 **Pronto quando:** as capturas de tela das três paletas parecem de um jogo acabado, e o jogo roda a 60 fps em 1080p num PC comum (conferir com Stats e Profiler).
@@ -366,6 +366,8 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 | Origem (Mostra / teste / professor) | Feedback recebido | Melhoria planejada (item do plano) | Status |
 |---|---|---|---|
 | Mostra de Games | Nenhum: o aluno não apresentou o jogo na Mostra | — | — |
+| Aluno (teste da Fase 1, 27/11) | O jogo parece "cru" perto dos jogos dos colegas (modelos, mecânicas e menus mais polidos; ex.: um jogo de cristais numa floresta "infinita") | Fase 3 inteira antecipada para 27/11 (atmosfera, luz, modelos); mecânicas na Fase 2 e menus na Fase 5 | Visual feito; resto planejado |
+| Aluno (teste da Fase 1, 27/11) | Depois de apertar E no portal, os inimigos ainda acertavam durante a espera pela tela de vitória | Nada fere o jogador depois do fim da fase; os inimigos param | Corrigido (teste automático confere) |
 | Teste (domingo, 29/11) | *(preencher após o teste com 2 ou 3 pessoas)* | | Planejado |
 
 > O Post Mortem pergunta pelos feedbacks da Mostra e dos testes posteriores. Como não houve Mostra, o teste de domingo é a fonte de feedback. Anote o que as pessoas disserem e onde travaram, sem explicar o jogo antes.

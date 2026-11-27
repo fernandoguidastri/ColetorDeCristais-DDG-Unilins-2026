@@ -20,6 +20,7 @@ Instruções para o Claude Code neste projeto. Leia este arquivo inteiro antes d
 - `ProjectBuilder.cs`: texturas (ruído Perlin), materiais URP, animações e Animator Controllers, áudio (sintetizado por `AudioSynth.cs`) e prefabs.
 - `ProjectBuilder.Levels.cs`: uma cena por arquivo `Levels/LevelNN.txt` (lido por `LevelParser.cs`). Piso e paredes viram malhas em `Meshes/`.
 - `ProjectBuilder.Screens.cs`: menu (seleção de fases, opções), HUD e pausa, Vitória e Game Over.
+- `ProjectBuilder.Visuals.cs`: paletas por fase (`paleta:` no `.txt`: azul, ambar, roxo), perfis de pós-processamento (`PostFX/`), neblina e luz, malhas procedurais (cristal, rochas, aglomerados, anel do portal), partículas de ambiente e decoração automática das paredes. **Ajustes visuais:** confira nas fotos do `smoke` (paredes e chão precisam se distinguir; nada emissivo pode estourar para branco).
 
 Ao rodar, ele **apaga e recria** os assets gerados. Arquivos novos do construtor também nascem como `partial class`.
 
@@ -27,7 +28,7 @@ Ao rodar, ele **apaga e recria** os assets gerados. Arquivos novos do construtor
 |---|---|---|
 | Fonte de verdade | `Assets/_Project/Scripts/**`, `Assets/_Project/Levels/**` (fases em texto; formato em `Levels/LEIA-ME.md`) | Editar aqui |
 | Fonte e licença | `Assets/_Project/Fonts/**` (arquivos oficiais da DejaVu 2.37 + `LICENSE_DejaVu.txt`) | Não alterar |
-| Gerado pelo construtor | `Textures`, `Materials`, `Animations`, `Audio`, `Prefabs`, `Scenes`, `Meshes` (em `Assets/_Project`) | **Nunca editar à mão** (nem os YAML `.unity`, `.prefab`, `.mat`, `.controller`, `.anim`, `.asset`). Toda mudança vai para o construtor |
+| Gerado pelo construtor | `Textures`, `Materials`, `Animations`, `Audio`, `Prefabs`, `Scenes`, `Meshes`, `PostFX` (em `Assets/_Project`) | **Nunca editar à mão** (nem os YAML `.unity`, `.prefab`, `.mat`, `.controller`, `.anim`, `.asset`). Toda mudança vai para o construtor |
 | Template / Unity | `Assets/Settings` (URP), `InputSystem_Actions`, `Packages`, `ProjectSettings` | Não mexer sem pedir ao aluno |
 
 Scripts de jogo (sem namespace, sem asmdef):
@@ -40,6 +41,7 @@ Scripts de jogo (sem namespace, sem asmdef):
 - `Collectible`: cristal e kit de vida. `Portal`: liberado com o mínimo de cristais, ativado com E. `HintZone`: placa de dica.
 - `GameInput`: **única porta de entrada** do teclado (funciona com o Input Manager antigo e com o Input System).
 - Interface: `HUDController`, `MainMenu`, `LevelSelect`, `OptionsMenu`, `EndScreen`, `CreditsPanel` + `CreditsData` (texto dos créditos), `ScreenFader` (transições com tempo unscaled). `AudioManager` (enum `Sfx`, música, pausa do áudio, volumes do `SaveSystem`), `CameraFollow` (seguir e tremer).
+- `ScreenshotCapture`: F12 salva capturas em `Capturas/` (criado sozinho ao carregar a primeira cena, sobrevive às trocas de cena).
 - `SmokeTest`: teste automático, ativo só com o parâmetro `-smoketest`. **Ao criar uma tela ou um sistema novo, inclua um passo no teste.**
 
 ## Regras de trabalho
@@ -59,7 +61,7 @@ Scripts de jogo (sem namespace, sem asmdef):
 **Unity aberto (modo normal):** o Unity recompila quando a janela dele ganha foco. Peça ao aluno para voltar ao Unity, esperar a compilação e rodar o menu do construtor. Para ver erros sem depender de cópia, leia o log do editor:
 `%LOCALAPPDATA%\Unity\Editor\Editor.log` (no PowerShell: `$env:LOCALAPPDATA\Unity\Editor\Editor.log`). Procure `error CS`, `Exception` e `Compilation failed`, de baixo para cima.
 
-**Unity fechado (modo batch):** com o Unity fechado neste projeto (ele trava a pasta), dá para compilar e construir pela linha de comando. Confirme o caminho do executável (padrão do Unity Hub abaixo; se não existir, pergunte ao aluno):
+**Unity fechado (modo batch):** com o Unity fechado neste projeto (ele trava a pasta), dá para compilar e construir pela linha de comando. **O Unity Hub precisa estar aberto e logado**; sem ele, o batch falha com "No valid Unity Editor license found" (código 198). Confirme o caminho do executável (padrão do Unity Hub abaixo; se não existir, pergunte ao aluno):
 
 ```
 "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "<pasta do projeto>" -logFile "<pasta do projeto>\Logs\batch.log"
@@ -96,6 +98,7 @@ Scripts de jogo (sem namespace, sem asmdef):
   - Os inimigos só enxergam o jogador 2,5 s após o início.
   - O inimigo recua 1,3 s depois de acertar.
   - Sair para o menu pela pausa mantém a partida congelada durante o fade.
+  - Depois do fim da fase (`GameManager.Ended`), nada fere o jogador e os inimigos param.
 
 ## Créditos e licenças
 

@@ -36,11 +36,14 @@ public static partial class ProjectBuilder
     {
         UnityEngine.SceneManagement.Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        Camera cam = SetupEnvironment(new Color(0.5f, 0.55f, 0.65f), new Color(0.05f, 0.07f, 0.12f), true);
+        Palette palette = GetPalette(d.palette);
+        Camera cam = SetupEnvironment(palette.ambient, palette.fog, true);
+        ApplyAtmosphere(cam, palette);
 
-        // ---------- Piso e paredes ----------
+        // ---------- Piso, paredes e decoração ----------
         Transform geometry = new GameObject("Level").transform;
-        BuildLevelGeometry(d, geometry);
+        BuildLevelGeometry(d, geometry, palette);
+        DecorateLevel(d, palette, geometry);
 
         // ---------- Objetos do mapa ----------
         Transform items = new GameObject("Collectibles").transform;
@@ -178,7 +181,7 @@ public static partial class ProjectBuilder
     // =====================================================================
     //  GEOMETRIA: piso e paredes em malhas únicas
     // =====================================================================
-    static void BuildLevelGeometry(LevelData d, Transform parent)
+    static void BuildLevelGeometry(LevelData d, Transform parent, Palette palette)
     {
         bool[,] floorCells = new bool[d.Width, d.Height];
         bool[,] wallCells = new bool[d.Width, d.Height];
@@ -195,8 +198,8 @@ public static partial class ProjectBuilder
         List<RectInt> floorRects = MergeCells(floorCells, d.Width, d.Height);
         List<RectInt> wallRects = MergeCells(wallCells, d.Width, d.Height);
 
-        MakeBlockObject(d, parent, "Floor", floorRects, -1f, 0f, 2f, 2f, M("Mat_LevelFloor"));
-        MakeBlockObject(d, parent, "Walls", wallRects, 0f, Balance.WallHeight, 3f, Balance.WallHeight, M("Mat_LevelWall"));
+        MakeBlockObject(d, parent, "Floor", floorRects, -1f, 0f, 3f, 3f, M("Mat_Floor_" + palette.name));
+        MakeBlockObject(d, parent, "Walls", wallRects, 0f, Balance.WallHeight, 3f, 3f, M("Mat_Wall_" + palette.name));
     }
 
     /// <summary>

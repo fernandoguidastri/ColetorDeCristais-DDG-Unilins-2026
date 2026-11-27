@@ -9,7 +9,8 @@ public class CameraFollow : MonoBehaviour
     public static CameraFollow Instance { get; private set; }
 
     public Transform target;
-    public Vector3 offset = new Vector3(0f, 10f, -8f);
+    // Ângulo de ~58° (bem de cima): com paredes baixas, o jogador nunca some atrás delas.
+    public Vector3 offset = new Vector3(0f, 13f, -8f);
     public float smooth = 6f;
 
     float shakeTimer;

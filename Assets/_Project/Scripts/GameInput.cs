@@ -60,6 +60,21 @@ public static class GameInput
         }
     }
 
+    public static bool ScreenshotPressed
+    {
+        get
+        {
+#if ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.F12);
+#elif ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            return k != null && k.f12Key.wasPressedThisFrame;
+#else
+            return false;
+#endif
+        }
+    }
+
     public static bool PausePressed
     {
         get

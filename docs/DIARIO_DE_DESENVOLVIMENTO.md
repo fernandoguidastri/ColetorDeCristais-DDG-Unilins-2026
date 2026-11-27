@@ -115,3 +115,34 @@ Modelo de entrada:
   - O limite da arena foi removido: as paredes de cada fase seguram o inimigo.
 - **Decisão:** Vitória e Game Over continuam como cenas separadas (só ganharam "Próxima fase"); a troca por sobreposição foi para o bloco extra.
 - **Como testar:** ver a mensagem da sessão (menu → Jogar → fase 1 → vencer → Próxima fase).
+
+## 2026-11-27 — Correção do portal e Fase 3: visual e atmosfera
+
+- **Feedback do aluno (teste da Fase 1):**
+  - O jogo ainda parece "cru" perto dos jogos dos colegas (modelos melhores, mecânicas e menus mais polidos).
+  - **Bug:** depois de apertar E no portal, os inimigos ainda acertavam durante a espera pela tela de vitória.
+- **Correção do bug:** quando a fase termina (`GameManager.Ended`), `Health.TakeDamage` ignora o dano e o `EnemyPatrol` para de andar. O teste automático tenta matar o jogador logo depois da vitória e falha se conseguir.
+- **Decisão:** a Fase 3 (visual) foi antecipada para hoje, antes da Fase 2 (mecânicas), porque a impressão de "jogo cru" vem primeiro do visual.
+- **O que mudou (tudo gerado por código, novo arquivo `ProjectBuilder.Visuals.cs`):**
+  - **Paletas por fase** (azul, âmbar, roxo): luz ambiente, neblina, cor das paredes e do chão e cor dos cristais de decoração. Cada fase escolhe a sua no `.txt` (`paleta:`).
+  - **Pós-processamento URP:** um perfil por paleta (pasta `PostFX`) com brilho neon (Bloom), vinheta, tonemapping ACES e ajuste de cor, mais antisserrilhado SMAA.
+  - **Iluminação:** caverna escura com neblina. A luz principal é a **lanterna no capacete** do jogador (a única luz com sombra), mais uma luz fraca em volta dele.
+  - **Câmera mais alta (~58°):** com isso, o jogador nunca some atrás das paredes. Substituiu as "paredes semitransparentes" do plano, que davam mais trabalho.
+  - **Malhas procedurais:** cristal facetado (6 lados), aglomerados de cristais, rochas (icosfera deformada com ruído) e anel do portal (toro).
+  - **Modelos novos:**
+    - O jogador virou um explorador (capacete com lanterna, mochila com cristal, faixa luminosa).
+    - O guardião ganhou espinhos de cristal vermelhos.
+    - O portal é um anel de pedra com um campo em espiral que gira e solta faíscas.
+  - **Decoração automática:** rochas nos topos das paredes, aglomerados de cristais e rochas nas bordas, e luzes coloridas em alguns aglomerados. A posição vem de um "hash" da célula, então é sempre a mesma para o mesmo mapa e não precisa de posicionamento manual.
+  - **Partículas:** poeira brilhante flutuando em volta do jogador e faíscas no portal aberto.
+  - **Texturas novas:** rocha com rachaduras, piso de pedras e espiral do portal (ruído Perlin).
+  - **Menu** com o mesmo clima: cristais, rochas, poeira e pós-processamento.
+  - **F12** salva capturas em `Capturas/` (ao lado do `.exe` no build; na raiz do projeto no editor), com aviso na tela.
+  - O teste automático agora também fotografa o portal aberto e um inimigo.
+- **Problemas encontrados:**
+  - O modo batch falhou com "No valid Unity Editor license found" (código 198), porque o Unity Hub estava fechado.
+  - Na primeira versão, as fases ficaram escuras demais (não dava para distinguir parede de chão), os cristais do menu estouravam para branco e o portal aberto virava um borrão branco.
+- **Como foram resolvidos:**
+  - **Licença:** com o Unity Hub aberto e logado, o batch volta a funcionar. A regra foi anotada no `CLAUDE.md`.
+  - **Visual:** três rodadas de ajuste olhando as fotos do teste automático. Mais luz ambiente, chão mais escuro que o topo das paredes, lanterna mirando mais longe, menos emissão nos cristais e um material próprio para o campo do portal (espiral com emissão moderada); a base do portal deixou de acender.
+- **Como testar:** abrir o Unity, rodar **Coletor de Cristais → Construir Projeto Completo** e jogar as duas fases (paletas azul e âmbar). Conferir a lanterna, o portal abrindo e o F12.

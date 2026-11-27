@@ -16,9 +16,11 @@ public class Portal : MonoBehaviour
 
     Transform player;
     bool promptShown;
+    Transform fieldDisc;
 
     void Start()
     {
+        if (field != null) fieldDisc = field.transform.Find("Mesh");
         GameObject p = GameObject.FindWithTag("Player");
         if (p != null) player = p.transform;
         ApplyState(false);
@@ -26,6 +28,9 @@ public class Portal : MonoBehaviour
 
     void Update()
     {
+        // A espiral do campo gira (o disco "Mesh" está deitado, então o eixo Y local aponta para a frente).
+        if (IsActive && fieldDisc != null) fieldDisc.Rotate(0f, 90f * Time.deltaTime, 0f, Space.Self);
+
         GameManager gm = GameManager.Instance;
         if (gm == null || gm.hud == null || player == null || gm.Ended) return;
 

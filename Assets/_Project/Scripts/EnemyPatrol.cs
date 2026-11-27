@@ -56,6 +56,15 @@ public class EnemyPatrol : MonoBehaviour
     {
         if (waypoints == null || waypoints.Length == 0) return;
 
+        // Fase terminada (vitória ou derrota): o inimigo para onde está.
+        GameManager gm = GameManager.Instance;
+        if (gm != null && gm.Ended)
+        {
+            if (chasing && animator != null) animator.SetBool(ChasingHash, false);
+            chasing = false;
+            return;
+        }
+
         float distToPlayer = float.MaxValue;
         bool playerAlive = player != null && playerHealth != null && !playerHealth.IsDead;
         bool inGrace = Time.time - spawnTime < graceTime;

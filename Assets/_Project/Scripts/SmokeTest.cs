@@ -62,8 +62,26 @@ public class SmokeTest : MonoBehaviour
             if (!gm.PortalUnlocked || !gm.AllCrystalsCollected) Fail("cristais não liberaram o portal em " + scene);
             Log(scene + ": " + gm.Crystals + "/" + gm.TotalCrystals + " cristais (mínimo " + gm.MinCrystals + ")");
 
+            // Fotos do portal aberto e de um inimigo (conferência visual).
+            Portal portal = FindAnyObjectByType<Portal>();
+            if (portal != null)
+            {
+                yield return Teleport(gm.player, portal.transform.position + new Vector3(0f, 0f, -3f));
+                yield return Shot(scene + "_Portal");
+            }
+            EnemyPatrol enemy = FindAnyObjectByType<EnemyPatrol>();
+            if (enemy != null && scene == "Level01")
+            {
+                yield return Teleport(gm.player, enemy.transform.position + new Vector3(0f, 0f, -3f));
+                yield return Shot(scene + "_Enemy");
+            }
+
             yield return new WaitForSecondsRealtime(0.5f);
             gm.Win();
+            // Depois de entrar no portal, nada mais pode ferir o jogador.
+            Health ph = gm.player.GetComponent<Health>();
+            ph.TakeDamage(9999f);
+            if (ph.IsDead) Fail("jogador levou dano depois da vitória em " + scene);
             yield return WaitScene("Victory", 10f);
             yield return new WaitForSecondsRealtime(2f);
             yield return Shot("Victory_" + scene);
@@ -86,6 +104,16 @@ public class SmokeTest : MonoBehaviour
         SaveSystem.ResetProgress();
         Log("FIM");
         Application.Quit(0);
+    }
+
+    /// <summary>Move o jogador (o CharacterController precisa estar desligado) e espera a câmera alcançá-lo.</summary>
+    IEnumerator Teleport(PlayerController player, Vector3 pos)
+    {
+        CharacterController cc = player.GetComponent<CharacterController>();
+        cc.enabled = false;
+        player.transform.position = pos;
+        cc.enabled = true;
+        yield return new WaitForSecondsRealtime(1.2f);
     }
 
     IEnumerator WaitScene(string name, float timeout)

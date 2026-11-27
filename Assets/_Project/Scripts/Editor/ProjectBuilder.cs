@@ -76,7 +76,11 @@ public static partial class ProjectBuilder
 
             LoadFonts();
             BuildTextures();
+            BuildCaveTextures();
             BuildMaterials();
+            BuildPaletteMaterials();
+            BuildProceduralMeshes();
+            BuildPostProfiles();
             BuildAnimations();
             BuildAudio();
             BuildPrefabs();
@@ -144,7 +148,7 @@ public static partial class ProjectBuilder
 
     static void EnsureFolders()
     {
-        string[] dirs = { "Textures", "Materials", "Animations", "Prefabs", "Scenes", "Audio", "Fonts", "Meshes" };
+        string[] dirs = { "Textures", "Materials", "Animations", "Prefabs", "Scenes", "Audio", "Fonts", "Meshes", "PostFX" };
         foreach (string d in dirs)
         {
             Directory.CreateDirectory(Application.dataPath + "/_Project/" + d);
@@ -318,16 +322,19 @@ public static partial class ProjectBuilder
         MakeMat("Mat_Wall", Color.white, tex["Tex_Brick"], new Vector2(10f, 1f), null, 0.1f);
         MakeMat("Mat_Pillar", Color.white, tex["Tex_Brick"], new Vector2(1f, 1.5f), null, 0.1f);
 
-        MakeMat("Mat_Crystal", Color.white, tex["Tex_Crystal"], null, new Color(0.1f, 0.7f, 0.9f) * 1.3f, 0.9f);
+        MakeMat("Mat_Crystal", Color.white, tex["Tex_Crystal"], null, new Color(0.1f, 0.7f, 0.9f) * 2.6f, 0.9f);
         MakeMat("Mat_HealthPack", new Color(0.2f, 0.9f, 0.4f), null, null, new Color(0.1f, 0.6f, 0.2f), 0.6f);
 
         MakeMat("Mat_Suit", Color.white, tex["Tex_Suit"], null, null, 0.3f);
         MakeMat("Mat_Limb", new Color(0.1f, 0.12f, 0.22f), null, null, null, 0.2f);
         MakeMat("Mat_Skin", new Color(0.95f, 0.8f, 0.65f), null, null, null, 0.3f);
-        MakeMat("Mat_Visor", new Color(0.3f, 0.9f, 1f), null, null, new Color(0.2f, 0.8f, 1f), 0.9f);
+        MakeMat("Mat_Visor", new Color(0.3f, 0.9f, 1f), null, null, new Color(0.2f, 0.8f, 1f) * 2.5f, 0.9f);
+        MakeMat("Mat_Helmet", new Color(1f, 0.72f, 0.15f), null, null, null, 0.55f);
+        MakeMat("Mat_Lamp", new Color(1f, 0.97f, 0.85f), null, null, new Color(1f, 0.95f, 0.8f) * 4f, 0.9f);
+        MakeMat("Mat_EnemySpike", new Color(0.9f, 0.15f, 0.2f), null, null, new Color(1f, 0.1f, 0.2f) * 2f, 0.9f);
 
         MakeMat("Mat_Enemy", Color.white, tex["Tex_Enemy"], null, null, 0.4f);
-        MakeMat("Mat_EnemyEye", new Color(1f, 0.9f, 0.2f), null, null, new Color(1f, 0.8f, 0.1f) * 1.5f, 0.8f);
+        MakeMat("Mat_EnemyEye", new Color(1f, 0.9f, 0.2f), null, null, new Color(1f, 0.8f, 0.1f) * 3f, 0.8f);
         MakeMat("Mat_Horn", new Color(0.15f, 0.05f, 0.05f), null, null, null, 0.3f);
 
         // Piso e paredes das fases: malhas com UV em coordenadas de mundo, então a textura não estica (tiling 1).
@@ -335,11 +342,11 @@ public static partial class ProjectBuilder
         MakeMat("Mat_LevelWall", Color.white, tex["Tex_Brick"], null, null, 0.1f);
 
         MakeMat("Mat_TrapPad", Color.white, tex["Tex_Hazard"], null, null, 0.3f);
-        MakeMat("Mat_HintSign", new Color(1f, 0.85f, 0.3f), null, null, new Color(1f, 0.75f, 0.2f) * 1.2f, 0.6f);
+        MakeMat("Mat_HintSign", new Color(1f, 0.85f, 0.3f), null, null, new Color(1f, 0.75f, 0.2f) * 2f, 0.6f);
         MakeMat("Mat_Spike", new Color(0.75f, 0.78f, 0.8f), null, null, null, 0.85f);
 
         MakeMat("Mat_PortalOff", new Color(0.3f, 0.3f, 0.36f), null, null, null, 0.3f);
-        MakeMat("Mat_PortalOn", new Color(0.3f, 0.9f, 1f), null, null, new Color(0.2f, 0.8f, 1f) * 1.4f, 0.8f);
+        MakeMat("Mat_PortalOn", new Color(0.3f, 0.9f, 1f), null, null, new Color(0.2f, 0.8f, 1f) * 1.8f, 0.8f);
 
         MakeMat("Mat_HitSpark", new Color(1f, 0.35f, 0.15f), null, null, new Color(1f, 0.3f, 0.1f) * 1.6f, 0.5f);
     }
@@ -704,9 +711,46 @@ public static partial class ProjectBuilder
 
         Transform model = Empty("Model", root.transform, Vector3.zero);
 
-        Prim(PrimitiveType.Capsule, "Body", model, new Vector3(0f, 1.0f, 0f), new Vector3(0.8f, 0.45f, 0.5f), M("Mat_Suit"));
-        Prim(PrimitiveType.Sphere, "Head", model, new Vector3(0f, 1.7f, 0f), new Vector3(0.5f, 0.5f, 0.5f), M("Mat_Skin"));
-        Prim(PrimitiveType.Cube, "Visor", model, new Vector3(0f, 1.72f, 0.2f), new Vector3(0.36f, 0.12f, 0.12f), M("Mat_Visor"));
+        // Explorador de mineração: traje, cinto, faixa luminosa, capacete com lanterna e mochila com um cristal.
+        Prim(PrimitiveType.Capsule, "Body", model, new Vector3(0f, 1.05f, 0f), new Vector3(0.72f, 0.45f, 0.5f), M("Mat_Suit"));
+        Prim(PrimitiveType.Cube, "Belt", model, new Vector3(0f, 0.84f, 0f), new Vector3(0.64f, 0.1f, 0.44f), M("Mat_Limb"));
+        Prim(PrimitiveType.Cube, "ChestLight", model, new Vector3(0f, 1.22f, 0.245f), new Vector3(0.32f, 0.05f, 0.03f), M("Mat_Visor"));
+        Prim(PrimitiveType.Sphere, "Head", model, new Vector3(0f, 1.66f, 0f), new Vector3(0.46f, 0.46f, 0.46f), M("Mat_Skin"));
+        Prim(PrimitiveType.Sphere, "Helmet", model, new Vector3(0f, 1.74f, -0.02f), new Vector3(0.56f, 0.4f, 0.58f), M("Mat_Helmet"));
+        Prim(PrimitiveType.Cube, "Visor", model, new Vector3(0f, 1.64f, 0.2f), new Vector3(0.4f, 0.13f, 0.1f), M("Mat_Visor"));
+        Prim(PrimitiveType.Cylinder, "HelmetLamp", model, new Vector3(0f, 1.86f, 0.25f), new Vector3(0.14f, 0.04f, 0.14f), M("Mat_Lamp"), false, new Vector3(90f, 0f, 0f));
+        Prim(PrimitiveType.Cube, "Backpack", model, new Vector3(0f, 1.12f, -0.33f), new Vector3(0.5f, 0.56f, 0.24f), M("Mat_Limb"));
+        GameObject cell = MeshObject("BackpackCrystal", model, "Mesh_Crystal", M("Mat_Crystal"), new Vector3(0f, 1.2f, -0.47f),
+            new Vector3(0.45f, 0.45f, 0.45f), Vector3.zero);
+        cell.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+        // Lanterna: a principal fonte de luz da fase (a única com sombra). Fica fora do "Model" para não balançar.
+        GameObject lamp = new GameObject("Flashlight");
+        lamp.transform.SetParent(root.transform, false);
+        lamp.transform.localPosition = new Vector3(0f, 1.9f, 0.35f);
+        lamp.transform.localRotation = Quaternion.Euler(22f, 0f, 0f);   // ilumina ~5 m à frente
+        Light spot = lamp.AddComponent<Light>();
+        spot.type = LightType.Spot;
+        spot.range = 24f;
+        spot.spotAngle = 95f;
+        spot.innerSpotAngle = 50f;
+        spot.intensity = 55f;
+        spot.color = new Color(1f, 0.94f, 0.82f);
+        spot.shadows = LightShadows.Soft;
+        spot.shadowStrength = 0.85f;
+
+        // Luz fraca ao redor do jogador: ele nunca some no escuro.
+        GameObject fill = new GameObject("FillLight");
+        fill.transform.SetParent(root.transform, false);
+        fill.transform.localPosition = new Vector3(0f, 2.6f, -0.6f);
+        Light fl = fill.AddComponent<Light>();
+        fl.type = LightType.Point;
+        fl.range = 9f;
+        fl.intensity = 5f;
+        fl.color = new Color(0.55f, 0.75f, 1f);
+        fl.shadows = LightShadows.None;
+
+        BuildDustParticles(root.transform);
 
         // Braços (pivô no ombro)
         Transform armL = Empty("ArmL", model, new Vector3(-0.55f, 1.4f, 0f));
@@ -740,8 +784,10 @@ public static partial class ProjectBuilder
 
         if (type == CollectibleType.Crystal)
         {
-            Prim(PrimitiveType.Cube, "GemA", mesh, Vector3.zero, new Vector3(0.45f, 0.45f, 0.45f), M(matName), false, new Vector3(35f, 0f, 45f));
-            Prim(PrimitiveType.Cube, "GemB", mesh, Vector3.zero, new Vector3(0.38f, 0.38f, 0.38f), M(matName), false, new Vector3(45f, 45f, 0f));
+            // Cristal facetado (malha procedural) com dois cristais menores na base.
+            MeshObject("Gem", mesh, "Mesh_Crystal", M(matName), Vector3.zero, Vector3.one, Vector3.zero);
+            MeshObject("GemSmallA", mesh, "Mesh_Crystal", M(matName), new Vector3(0.2f, -0.22f, 0.05f), Vector3.one * 0.45f, new Vector3(0f, 20f, -32f));
+            MeshObject("GemSmallB", mesh, "Mesh_Crystal", M(matName), new Vector3(-0.18f, -0.25f, -0.06f), Vector3.one * 0.4f, new Vector3(25f, 60f, 28f));
         }
         else
         {
@@ -755,8 +801,8 @@ public static partial class ProjectBuilder
         glow.transform.localPosition = new Vector3(0f, 1f, 0f);
         Light glowLight = glow.AddComponent<Light>();
         glowLight.type = LightType.Point;
-        glowLight.range = 4f;
-        glowLight.intensity = 1.4f;
+        glowLight.range = 5f;
+        glowLight.intensity = 3f;
         glowLight.color = type == CollectibleType.Crystal ? new Color(0.3f, 0.85f, 1f) : new Color(0.3f, 1f, 0.5f);
         glowLight.shadows = LightShadows.None;
 
@@ -782,6 +828,10 @@ public static partial class ProjectBuilder
         Prim(PrimitiveType.Sphere, "EyeR", model, new Vector3(0.25f, 0.95f, 0.5f), new Vector3(0.22f, 0.22f, 0.22f), M("Mat_EnemyEye"));
         Prim(PrimitiveType.Cube, "HornL", model, new Vector3(-0.32f, 1.45f, 0f), new Vector3(0.14f, 0.45f, 0.14f), M("Mat_Horn"), false, new Vector3(0f, 0f, 20f));
         Prim(PrimitiveType.Cube, "HornR", model, new Vector3(0.32f, 1.45f, 0f), new Vector3(0.14f, 0.45f, 0.14f), M("Mat_Horn"), false, new Vector3(0f, 0f, -20f));
+        // Cristais vermelhos nas costas: o guardião é "contaminado" pelos cristais da mina e fica visível no escuro.
+        MeshObject("SpikeA", model, "Mesh_Crystal", M("Mat_EnemySpike"), new Vector3(0f, 1.25f, -0.4f), Vector3.one * 0.7f, new Vector3(-40f, 0f, 0f));
+        MeshObject("SpikeB", model, "Mesh_Crystal", M("Mat_EnemySpike"), new Vector3(-0.3f, 1.05f, -0.45f), Vector3.one * 0.5f, new Vector3(-45f, 0f, 30f));
+        MeshObject("SpikeC", model, "Mesh_Crystal", M("Mat_EnemySpike"), new Vector3(0.3f, 1.05f, -0.45f), Vector3.one * 0.5f, new Vector3(-45f, 0f, -30f));
 
         SavePrefab(root, "Enemy");
     }
@@ -815,13 +865,17 @@ public static partial class ProjectBuilder
         Portal portal = root.AddComponent<Portal>();
 
         List<Renderer> frame = new List<Renderer>();
-        frame.Add(Prim(PrimitiveType.Cylinder, "Base", root.transform, new Vector3(0f, 0.05f, 0f), new Vector3(4.2f, 0.05f, 4.2f), M("Mat_PortalOff")).GetComponent<Renderer>());
-        frame.Add(Prim(PrimitiveType.Cube, "PillarL", root.transform, new Vector3(-1.4f, 1.6f, 0f), new Vector3(0.5f, 3.2f, 0.5f), M("Mat_PortalOff")).GetComponent<Renderer>());
-        frame.Add(Prim(PrimitiveType.Cube, "PillarR", root.transform, new Vector3(1.4f, 1.6f, 0f), new Vector3(0.5f, 3.2f, 0.5f), M("Mat_PortalOff")).GetComponent<Renderer>());
-        frame.Add(Prim(PrimitiveType.Cube, "Beam", root.transform, new Vector3(0f, 3.3f, 0f), new Vector3(3.3f, 0.5f, 0.5f), M("Mat_PortalOff")).GetComponent<Renderer>());
+        // Anel (toro procedural) em pé sobre uma base redonda, com rochas de apoio.
+        // A base fica sempre escura (se acendesse, viraria um disco branco visto de cima).
+        Prim(PrimitiveType.Cylinder, "Base", root.transform, new Vector3(0f, 0.05f, 0f), new Vector3(3.6f, 0.05f, 3.6f), M("Mat_PortalOff"));
+        frame.Add(MeshObject("Ring", root.transform, "Mesh_PortalRing", M("Mat_PortalOff"), new Vector3(0f, 1.75f, 0f), Vector3.one, Vector3.zero).GetComponent<Renderer>());
+        MeshObject("RockL", root.transform, "Mesh_Rock_0", M("Mat_Rock"), new Vector3(-1.25f, 0.15f, 0f), Vector3.one * 0.9f, new Vector3(0f, 30f, 0f));
+        MeshObject("RockR", root.transform, "Mesh_Rock_1", M("Mat_Rock"), new Vector3(1.25f, 0.15f, 0f), Vector3.one * 0.9f, new Vector3(0f, 200f, 0f));
 
-        Transform field = Empty("Field", root.transform, new Vector3(0f, 1.6f, 0f));
-        Prim(PrimitiveType.Cube, "Mesh", field, Vector3.zero, new Vector3(2.3f, 3.0f, 0.12f), M("Mat_PortalOn"));
+        // Campo de energia: disco dentro do anel (a animação pulsa a escala de "Field").
+        Transform field = Empty("Field", root.transform, new Vector3(0f, 1.75f, 0f));
+        Prim(PrimitiveType.Cylinder, "Mesh", field, Vector3.zero, new Vector3(2.6f, 0.02f, 2.6f), M("Mat_PortalField"), false, new Vector3(90f, 0f, 0f));
+        BuildPortalSparks(field);
 
         // Luz do portal (só aparece quando o campo está ativo)
         GameObject portalLightGo = new GameObject("PortalLight");

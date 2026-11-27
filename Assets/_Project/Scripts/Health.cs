@@ -25,6 +25,8 @@ public class Health : MonoBehaviour
     {
         if (IsDead) return false;
         if (Time.timeScale <= 0f) return false;   // sem dano com o jogo pausado
+        GameManager gm = GameManager.Instance;
+        if (gm != null && gm.Ended) return false; // sem dano depois que a fase terminou (ex.: entrando no portal)
         if (Time.time - lastHitTime < InvulnerableTime) return false;
 
         lastHitTime = Time.time;
