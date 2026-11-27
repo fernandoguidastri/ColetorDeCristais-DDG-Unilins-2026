@@ -15,6 +15,7 @@ public static class SaveSystem
 
     static string StarsKey(int level) { return Prefix + "L" + level + ".stars"; }
     static string TimeKey(int level) { return Prefix + "L" + level + ".time"; }
+    static string RareKey(int level) { return Prefix + "L" + level + ".rare"; }
 
     // ---------------- Progresso ----------------
 
@@ -36,11 +37,22 @@ public static class SaveSystem
         return total;
     }
 
-    /// <summary>Registra uma vitória: guarda estrelas e tempo (se forem melhores) e libera a próxima fase.
-    /// Retorna true se o tempo foi um novo recorde.</summary>
-    public static bool RecordWin(int level, int stars, float time)
+    /// <summary>O cristal raro da fase já foi levado numa vitória.</summary>
+    public static bool GetRare(int level) { return PlayerPrefs.GetInt(RareKey(level), 0) == 1; }
+
+    public static int TotalRares(int levelCount)
+    {
+        int total = 0;
+        for (int i = 1; i <= levelCount; i++) if (GetRare(i)) total++;
+        return total;
+    }
+
+    /// <summary>Registra uma vitória: guarda estrelas e tempo (se forem melhores), o cristal raro
+    /// (se foi pego) e libera a próxima fase. Retorna true se o tempo foi um novo recorde.</summary>
+    public static bool RecordWin(int level, int stars, float time, bool rare)
     {
         if (stars > GetStars(level)) PlayerPrefs.SetInt(StarsKey(level), stars);
+        if (rare) PlayerPrefs.SetInt(RareKey(level), 1);
 
         bool newRecord = false;
         float best = GetBestTime(level);
@@ -63,6 +75,7 @@ public static class SaveSystem
         {
             PlayerPrefs.DeleteKey(StarsKey(i));
             PlayerPrefs.DeleteKey(TimeKey(i));
+            PlayerPrefs.DeleteKey(RareKey(i));
         }
         PlayerPrefs.Save();
     }

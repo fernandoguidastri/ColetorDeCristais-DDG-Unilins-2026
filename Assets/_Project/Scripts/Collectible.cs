@@ -3,7 +3,8 @@ using UnityEngine;
 public enum CollectibleType
 {
     Crystal,
-    HealthPack
+    HealthPack,
+    RareCrystal      // 1 por fase, escondido: não conta para o portal nem para as estrelas
 }
 
 /// <summary>Objeto coletável (cristal ou kit de vida). Coletado ao tocar no jogador.</summary>
@@ -32,6 +33,10 @@ public class Collectible : MonoBehaviour
                 h.Heal(Balance.HealthPackHeal);
                 AudioManager.Play(Sfx.Heal);
                 if (gm.hud != null) gm.hud.Announce("+" + Mathf.RoundToInt(Balance.HealthPackHeal) + " de vida");
+                break;
+
+            case CollectibleType.RareCrystal:
+                gm.CollectRare();
                 break;
         }
 

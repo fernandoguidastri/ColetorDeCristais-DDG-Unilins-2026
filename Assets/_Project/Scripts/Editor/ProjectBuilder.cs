@@ -640,12 +640,15 @@ public static partial class ProjectBuilder
         BuildEffectPrefab("CollectBurst", "Mat_Crystal", 16, 0.10f, 0.22f);
         BuildEffectPrefab("HealBurst", "Mat_HealthPack", 14, 0.10f, 0.22f);
         BuildEffectPrefab("HitBurst", "Mat_HitSpark", 20, 0.08f, 0.20f);
+        BuildEffectPrefab("RareBurst", "Mat_RareCrystal", 30, 0.10f, 0.26f);
 
         BuildPulseRingPrefab();
         BuildPlayerPrefab();
         BuildCollectiblePrefab("Crystal", CollectibleType.Crystal, "Mat_Crystal");
         BuildCollectiblePrefab("HealthPack", CollectibleType.HealthPack, "Mat_HealthPack");
+        BuildCollectiblePrefab("RareCrystal", CollectibleType.RareCrystal, "Mat_RareCrystal");
         BuildEnemyPrefab();
+        BuildHunterPrefab();
         BuildTrapPrefab();
         BuildPortalPrefab();
         AssetDatabase.SaveAssets();
@@ -785,16 +788,32 @@ public static partial class ProjectBuilder
 
         Collectible c = root.AddComponent<Collectible>();
         c.type = type;
-        c.collectEffect = prefabs[type == CollectibleType.Crystal ? "CollectBurst" : "HealBurst"];
+        bool rare = type == CollectibleType.RareCrystal;
+        c.collectEffect = prefabs[type == CollectibleType.Crystal ? "CollectBurst" : rare ? "RareBurst" : "HealBurst"];
 
         Transform mesh = Empty("Mesh", root.transform, new Vector3(0f, 1f, 0f));
 
-        if (type == CollectibleType.Crystal)
+        if (type == CollectibleType.Crystal || rare)
         {
-            // Cristal facetado (malha procedural) com dois cristais menores na base.
-            MeshObject("Gem", mesh, "Mesh_Crystal", M(matName), Vector3.zero, Vector3.one, Vector3.zero);
-            MeshObject("GemSmallA", mesh, "Mesh_Crystal", M(matName), new Vector3(0.2f, -0.22f, 0.05f), Vector3.one * 0.45f, new Vector3(0f, 20f, -32f));
-            MeshObject("GemSmallB", mesh, "Mesh_Crystal", M(matName), new Vector3(-0.18f, -0.25f, -0.06f), Vector3.one * 0.4f, new Vector3(25f, 60f, 28f));
+            // Cristal facetado (malha procedural) com dois cristais menores na base. O raro é maior e dourado.
+            float s = rare ? 1.5f : 1f;
+            MeshObject("Gem", mesh, "Mesh_Crystal", M(matName), Vector3.zero, Vector3.one * s, Vector3.zero);
+            MeshObject("GemSmallA", mesh, "Mesh_Crystal", M(matName), new Vector3(0.2f, -0.22f, 0.05f) * s, Vector3.one * 0.45f * s, new Vector3(0f, 20f, -32f));
+            MeshObject("GemSmallB", mesh, "Mesh_Crystal", M(matName), new Vector3(-0.18f, -0.25f, -0.06f) * s, Vector3.one * 0.4f * s, new Vector3(25f, 60f, 28f));
+            if (rare)
+            {
+                // Brilhinhos em volta: chama a atenção de quem passa perto do esconderijo.
+                ParticleSystem sparkle = LoopParticles("Sparkle", root.transform, new Vector3(0f, 1f, 0f), M(matName));
+                ParticleSystem.MainModule main = sparkle.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.4f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.1f, 0.4f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.09f);
+                ParticleSystem.EmissionModule em = sparkle.emission;
+                em.rateOverTime = 10f;
+                ParticleSystem.ShapeModule shape = sparkle.shape;
+                shape.shapeType = ParticleSystemShapeType.Sphere;
+                shape.radius = 0.7f;
+            }
         }
         else
         {
@@ -810,7 +829,8 @@ public static partial class ProjectBuilder
         glowLight.type = LightType.Point;
         glowLight.range = 5f;
         glowLight.intensity = 3f;
-        glowLight.color = type == CollectibleType.Crystal ? new Color(0.3f, 0.85f, 1f) : new Color(0.3f, 1f, 0.5f);
+        glowLight.color = type == CollectibleType.Crystal ? new Color(0.3f, 0.85f, 1f) : rare ? new Color(1f, 0.7f, 0.25f) : new Color(0.3f, 1f, 0.5f);
+        if (rare) { glowLight.range = 6f; glowLight.intensity = 4f; }
         glowLight.shadows = LightShadows.None;
 
         Animator animator = root.AddComponent<Animator>();

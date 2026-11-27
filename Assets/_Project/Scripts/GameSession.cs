@@ -26,6 +26,10 @@ public static class GameSession
     public static bool StarTime;
     public static bool NewRecord;
 
+    // Cristal raro (1 por fase, escondido)
+    public static bool HasRare;
+    public static bool RareFound;
+
     public static int Stars
     {
         get { return (StarComplete ? 1 : 0) + (StarAllCrystals ? 1 : 0) + (StarTime ? 1 : 0); }

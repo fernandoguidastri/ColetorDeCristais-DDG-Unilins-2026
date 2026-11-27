@@ -161,7 +161,11 @@ public abstract class EnemyBase : MonoBehaviour
                 default: icon.Hide(); break;
             }
         }
+        OnStateChanged(s);
     }
+
+    /// <summary>Depois das cores e do ícone padrão: cada inimigo pode personalizar (ex.: caçador dormindo).</summary>
+    protected virtual void OnStateChanged(State s) { }
 
     /// <summary>Atordoa o inimigo (pulso de cristal): ele para, fica azul e balança.</summary>
     public void Stun(float seconds)
@@ -183,7 +187,7 @@ public abstract class EnemyBase : MonoBehaviour
         OnHeardNoise(position);
     }
 
-    void SetEyeColor(Color c)
+    protected void SetEyeColor(Color c)
     {
         if (eyes == null) return;
         eyeBlock.SetColor(BaseColorId, c);

@@ -58,6 +58,24 @@ public static class Balance
     public const float EnemyGraceTime = 2.5f;       // inimigos não enxergam o jogador no início da fase
     public const float EnemyAttackCooldown = 1.3f;  // tempo recuando depois de acertar o jogador
 
+    // ---------------- Caçador (dorme até ouvir ou perceber o jogador) ----------------
+    public const float HunterSenseRadius = 5f;    // percebe o jogador por perto (círculo desenhado no chão)
+    public const float HunterWakeTime = 0.5f;     // "!" parado antes de sair correndo (dá tempo de reagir)
+    public const float HunterChaseSpeed = 5f;     // mais rápido que andar (5 = empata), mais lento que correr (8)
+    public const float HunterWalkSpeed = 2.5f;    // indo investigar barulho ou voltando para a toca
+    public const float HunterChaseSight = 14f;    // durante a perseguição, enxerga longe (sem cone)
+    public const float HunterGiveUpTime = 4f;     // desiste depois de 4 s sem ver o jogador
+    public const float HunterHitRadius = 1.3f;
+    public const float HunterDamage = 25f;
+
+    // ---------------- Lasers ----------------
+    public const float LaserOnTime = 2f;          // feixe ligado
+    public const float LaserOffTime = 1.6f;       // feixe desligado (inclui o aviso)
+    public const float LaserWarnTime = 0.5f;      // pisca fininho antes de ligar
+    public const float LaserDamage = 20f;
+    public const float LaserHitWidth = 0.45f;     // distância do feixe que já machuca
+    public const float LaserPhaseStep = 0.6f;     // [construtor] defasagem entre lasers diferentes
+
     // ---------------- Portas e alavancas ----------------
     public const float LeverRadius = 1.8f;      // distância para puxar a alavanca com E
     public const float DoorOpenTime = 0.7f;     // segundos para a porta descer

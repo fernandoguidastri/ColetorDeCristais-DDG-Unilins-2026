@@ -52,6 +52,7 @@ public static partial class ProjectBuilder
         Dictionary<char, Vector3> waypoints = new Dictionary<char, Vector3>();
         List<Door> doors = new List<Door>();
         List<Vector3> leverCells = new List<Vector3>();
+        List<Vector3> hunterCells = new List<Vector3>();
         Transform mechanisms = new GameObject("Mechanisms").transform;
         GameObject player = null;
         int crystalCount = 0, packCount = 0, trapCount = 0, hintCount = 0;
@@ -117,8 +118,24 @@ public static partial class ProjectBuilder
                     case 'K':
                         leverCells.Add(pos);
                         break;
+
+                    case 'R':
+                        Spawn("RareCrystal", "RareCrystal", items, pos);
+                        break;
+
+                    case 'G':
+                        hunterCells.Add(pos);
+                        break;
                 }
             }
+        }
+
+        // Lasers: os pares de 'L' já vêm do leitor. Lasers diferentes ficam fora de sincronia.
+        float laserCycle = Balance.LaserOnTime + Balance.LaserOffTime;
+        for (int i = 0; i < d.laserPairs.Count; i++)
+        {
+            Vector2Int a = d.laserPairs[i][0], b = d.laserPairs[i][1];
+            MakeLaser(mechanisms, CellToWorld(d, a.x, a.y), CellToWorld(d, b.x, b.y), (i * Balance.LaserPhaseStep) % laserCycle, i + 1);
         }
 
         // A n-ésima alavanca (ordem de leitura do mapa) abre a n-ésima porta.
@@ -136,6 +153,14 @@ public static partial class ProjectBuilder
             EnemyPatrol ep = g.GetComponent<EnemyPatrol>();
             ep.waypoints = points;
             PrefabUtility.RecordPrefabInstancePropertyModifications(ep);
+        }
+        for (int i = 0; i < hunterCells.Count; i++)
+        {
+            GameObject g = Spawn("Hunter", "Hunter_" + (i + 1), enemies, hunterCells[i]);
+            // Dorme virado para o centro do mapa (de onde o jogador costuma vir).
+            Vector3 toCenter = -hunterCells[i];
+            toCenter.y = 0f;
+            if (toCenter.sqrMagnitude > 0.01f) g.transform.rotation = Quaternion.LookRotation(toCenter.normalized, Vector3.up);
         }
 
         // ---------- Câmera ----------
@@ -155,6 +180,7 @@ public static partial class ProjectBuilder
         info.palette = d.palette;
         info.sceneName = d.sceneName;
         info.nextScene = nextScene;
+        info.hasRare = d.Count('R') > 0;
 
         GameManager gm = gmGo.AddComponent<GameManager>();
         gm.player = player.GetComponent<PlayerController>();

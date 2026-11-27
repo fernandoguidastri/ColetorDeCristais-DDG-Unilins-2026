@@ -51,6 +51,12 @@ public class SmokeTest : MonoBehaviour
             yield return Shot(scene);
             if (scene == "Level01") yield return CheckQuality();
 
+            // Caçador começa dormindo; laser ligado machuca.
+            EnemyHunter hunter = FindAnyObjectByType<EnemyHunter>();
+            if (hunter != null && hunter.CurrentState != EnemyBase.State.Idle) Fail("caçador não começou dormindo em " + scene);
+            Laser laser = FindAnyObjectByType<Laser>();
+            if (laser != null) yield return CheckLaser(gm, laser, scene);
+
             gm.TogglePause();
             yield return new WaitForSecondsRealtime(0.3f);
             if (Time.timeScale != 0f) Fail("pausa não congelou o tempo em " + scene);
@@ -107,6 +113,34 @@ public class SmokeTest : MonoBehaviour
             }
             if (levers.Length > 0) Log(scene + ": " + levers.Length + " alavanca(s) abriram a(s) porta(s)");
 
+            // Caçador: com o jogador por perto, acorda ("!") e persegue.
+            Health health = pc.GetComponent<Health>();
+            if (hunter != null)
+            {
+                health.Heal(999f);
+                if (hunter.CurrentState == EnemyBase.State.Idle)
+                {
+                    // Foto do caçador dormindo, de fora do círculo de percepção.
+                    yield return Teleport(pc, ClearSpotInFront(hunter, Balance.HunterSenseRadius + 2f), 0.8f);
+                    yield return Shot(scene + "_HunterSleep");
+                }
+                Vector3 spot = ClearSpotInFront(hunter, 3f);
+                yield return Teleport(pc, spot, Balance.HunterWakeTime + 0.5f);
+                if (!hunter.IsChasing) Fail("caçador não acordou com o jogador por perto em " + scene + " (estado " + hunter.CurrentState + ")");
+                else Log(scene + ": caçador acordou e perseguiu");
+                yield return Shot(scene + "_Hunter");
+            }
+
+            // Cristal raro: pegar e, depois da vitória, conferir que ficou salvo.
+            Collectible rare = null;
+            foreach (Collectible c in FindObjectsByType<Collectible>()) if (c.type == CollectibleType.RareCrystal) rare = c;
+            if (rare != null)
+            {
+                health.Heal(999f);
+                yield return Teleport(pc, rare.transform.position, 0.6f);
+                if (!gm.RareFound) Fail("cristal raro não foi coletado em " + scene);
+            }
+
             yield return new WaitForSecondsRealtime(0.5f);
             gm.Win();
             // Depois de entrar no portal, nada mais pode ferir o jogador.
@@ -117,6 +151,11 @@ public class SmokeTest : MonoBehaviour
             yield return new WaitForSecondsRealtime(2f);
             yield return Shot("Victory_" + scene);
             Log(scene + ": vitória com " + GameSession.Stars + " estrela(s), próxima = '" + GameSession.NextScene + "'");
+            if (GameSession.HasRare)
+            {
+                if (!SaveSystem.GetRare(GameSession.LevelNumber)) Fail("cristal raro não ficou salvo em " + scene);
+                else Log(scene + ": cristal raro salvo");
+            }
             scene = GameSession.NextScene;
         }
 
@@ -160,6 +199,24 @@ public class SmokeTest : MonoBehaviour
             return enemy.transform.position + dir * distance;
         }
         return enemy.transform.position + enemy.transform.forward * distance;
+    }
+
+    /// <summary>Espera o laser ligar, coloca o jogador no feixe e confere o dano. Depois cura e volta ao início.</summary>
+    IEnumerator CheckLaser(GameManager gm, Laser laser, string scene)
+    {
+        Health h = gm.player.GetComponent<Health>();
+        Vector3 start = gm.player.transform.position;
+        float end = Time.realtimeSinceStartup + 6f;
+        while (!laser.IsOn && Time.realtimeSinceStartup < end) yield return null;
+
+        float before = h.Current;
+        yield return Teleport(gm.player, laser.Midpoint - Vector3.up * laser.Midpoint.y, 0.25f);
+        if (h.Current >= before) Fail("laser ligado não causou dano em " + scene);
+        else Log(scene + ": laser causou " + Mathf.RoundToInt(before - h.Current) + " de dano");
+        yield return Shot(scene + "_Laser");
+
+        yield return Teleport(gm.player, start, 0.1f);
+        h.Heal(999f);
     }
 
     /// <summary>Qualidade Baixa desliga pós-processamento e sombra; Alta volta tudo.</summary>

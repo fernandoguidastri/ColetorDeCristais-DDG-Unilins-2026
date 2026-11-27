@@ -173,3 +173,24 @@ Modelo de entrada:
   - **Medição real:** no PC do aluno (RTX 5060 Ti, Ryzen 5 7600) em 1080p, cerca de **1200 FPS** na Alta (1% pior acima de 780) e 1600 na Baixa. Isso deixa muita margem: mesmo um PC 15 a 30 vezes mais fraco fica perto ou acima de 60 FPS, e a qualidade Baixa ainda ajuda. No teste de domingo, pedir às pessoas para apertar F3 e anotar o FPS.
 - **Teste automático:** agora também confere o dash (gasta energia), o vigia perseguindo o jogador à sua frente, o pulso atordoando, a alavanca abrindo a porta e as qualidades Alta e Baixa.
 - **Como testar:** ver a mensagem da sessão.
+
+## 2026-11-27 (noite) — Bloco extra: lasers, cristal raro e Caçador
+
+- **O que mudou:**
+  - **Lasers** (`L L` no mapa): feixe entre dois postes que liga por 2 s e desliga por 1,6 s. Antes de ligar, pisca fininho por 0,5 s (aviso). Dano 20. O **dash atravessa sem dano** (invulnerável), o que liga as mecânicas entre si. Luz vermelha no chão e zumbido que fica mais alto perto do jogador. Lasers diferentes ficam fora de sincronia.
+  - **Cristal raro** (`R`, no máximo 1 por fase): maior, dourado, com brilhinhos. Não conta para o portal nem para as estrelas. Só fica salvo se o jogador **vencer** a fase. Aparece na tela de vitória ("◆ Cristal raro encontrado!" ou a dica de que existe um escondido), nos cartões da seleção de fases e no total do menu ("Cristais raros: x / y").
+  - **Caçador** (`G`): segundo tipo de inimigo, com silhueta diferente (baixo, comprido, roxo, espinhos laranja e patas).
+    - Dorme na toca com "zZ" e um **círculo azul no chão** que mostra o alcance em que percebe o jogador (5 m).
+    - Se o jogador entra no círculo à vista, ou faz barulho por perto (corrida, dash), acorda com "!" e um rosnado e espera meio segundo, para dar tempo de reagir.
+    - Persegue rápido: empata com o jogador andando, mas correndo dá para fugir. Desiste depois de 4 s sem ver o jogador e volta a dormir. O pulso o atordoa. Dano 25.
+  - 3 sons novos: cristal raro, zumbido do laser (loop sem emenda) e rosnado.
+- **Por quê:** itens 1 a 3 do bloco extra, na ordem combinada. Lasers e Caçador são as novidades previstas para a fase 2 (Minas Abandonadas); o cristal raro dá vontade de explorar e repetir (pilar 3).
+- **Decisões:**
+  - O caçador usa um círculo (360°) em vez de cone: ele "sente" o jogador por perto, e o círculo no chão deixa isso claro, seguindo a ideia de "furtividade legível".
+  - O zumbido do laser não usa som 3D do Unity: a câmera (onde fica o "ouvido") está a ~15 m do jogador, então o volume pela distância é calculado no próprio laser.
+- **Problemas encontrados:**
+  - O feixe do laser saiu fino e quase branco: emissão forte demais "lava" a cor no tonemapping ACES.
+  - O caçador ficou avermelhado (herdou a textura do vigia) e se confundia com ele.
+  - No teste automático apareceu "7/6 cristais" (o teste soma os cristais direto e depois o jogador encosta num cristal de verdade).
+- **Como foram resolvidos:** feixe mais grosso com emissão menor e vermelho mais puro; caçador roxo com textura de rocha; o `GameManager` nunca passa do total de cristais da fase.
+- **Teste automático:** agora confere que o laser ligado causa dano, que o caçador começa dormindo e acorda com o jogador por perto, e que o cristal raro é coletado e fica salvo depois da vitória.

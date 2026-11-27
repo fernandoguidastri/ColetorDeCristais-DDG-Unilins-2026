@@ -47,6 +47,9 @@ Cada caractere é uma célula de **2 m x 2 m** (`Balance.CellSize`). A primeira 
 | `?` | Placa de dica. O texto vem da seção `[dicas]`, na ordem de leitura (linha por linha, da esquerda para a direita) |
 | `D` | Porta de metal. Fecha o corredor (bloqueia o jogador, os inimigos e a visão deles). Coloque entre duas paredes |
 | `K` | Alavanca. A n-ésima `K` do mapa (ordem de leitura) abre a n-ésima `D`; as duas ganham a mesma cor de luz |
+| `L` | Poste de laser. Dois `L` formam um laser: cada `L` (em ordem de leitura) se liga ao próximo `L` à direita na mesma linha ou, se não houver, abaixo na mesma coluna, sem parede/porta no meio. O feixe liga e desliga (pisca antes de ligar) |
+| `R` | Cristal raro (no máximo 1 por fase). Não conta para o portal nem para as estrelas; fica salvo ao vencer e aparece na seleção de fases. Esconda-o fora do caminho principal |
+| `G` | Caçador (inimigo de posição única). Dorme ali; acorda se o jogador entrar no círculo dele (5 m) ou fizer barulho por perto |
 | `a`–`z` | Pontos de rota dos inimigos (cada letra aparece uma vez) |
 
 ## Inimigos
@@ -61,3 +64,4 @@ Cada caractere é uma célula de **2 m x 2 m** (`Balance.CellSize`). A primeira 
 - O número de `?` precisa ser igual ao número de linhas em `[dicas]`.
 - Cada ponto de rota usado em `[inimigos]` precisa existir exatamente uma vez no mapa.
 - O número de `D` precisa ser igual ao número de `K`.
+- Todo `L` precisa de par; no máximo 1 `R`.

@@ -20,6 +20,8 @@ public class GameManager : MonoBehaviour
     public float Elapsed { get; private set; }
     public bool Paused { get; private set; }
     public bool Ended { get; private set; }
+    /// <summary>A fase tem cristal raro e o jogador já o pegou (só fica salvo se vencer a fase).</summary>
+    public bool RareFound { get; private set; }
 
     /// <summary>O portal abre com o mínimo de cristais.</summary>
     public bool PortalUnlocked { get { return Crystals >= MinCrystals; } }
@@ -103,6 +105,7 @@ public class GameManager : MonoBehaviour
 
     public void AddCrystal()
     {
+        if (Crystals >= TotalCrystals) return;   // trava de segurança: nunca passa do total da fase
         bool wasUnlocked = PortalUnlocked;
         Crystals++;
 
@@ -126,6 +129,16 @@ public class GameManager : MonoBehaviour
         if (hud != null) hud.SetCrystals(Crystals, MinCrystals, TotalCrystals);
         GameEvents.RaiseCrystalCollected(Crystals, MinCrystals, TotalCrystals);
         UpdateObjective();
+    }
+
+    /// <summary>Cristal raro: não conta para o portal; aparece na seleção de fases depois de vencer.</summary>
+    public void CollectRare()
+    {
+        if (RareFound) return;
+        RareFound = true;
+        AudioManager.Play(Sfx.Rare);
+        if (hud != null) hud.Announce("CRISTAL RARO encontrado! Vença a fase para guardá-lo.");
+        if (CameraFollow.Instance != null) CameraFollow.Instance.Shake(0.2f, 0.1f);
     }
 
     void UpdateObjective()
@@ -212,7 +225,9 @@ public class GameManager : MonoBehaviour
         GameSession.StarComplete = won;
         GameSession.StarAllCrystals = won && AllCrystalsCollected;
         GameSession.StarTime = won && level != null && Elapsed <= level.targetTime;
-        GameSession.NewRecord = won && SaveSystem.RecordWin(GameSession.LevelNumber, GameSession.Stars, Elapsed);
+        GameSession.HasRare = level != null && level.hasRare;
+        GameSession.RareFound = won && RareFound;
+        GameSession.NewRecord = won && SaveSystem.RecordWin(GameSession.LevelNumber, GameSession.Stars, Elapsed, GameSession.RareFound);
 
         if (player != null) player.InputEnabled = false;
         if (hud != null) { hud.HidePrompt(); hud.SetDanger(false); }

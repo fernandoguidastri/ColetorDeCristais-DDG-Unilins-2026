@@ -33,6 +33,17 @@ public static partial class ProjectBuilder
             MakeMat("Mat_Link_" + i, LinkColors[i], null, null, LinkColors[i] * 2.2f, 0.6f);
 
         SaveMesh(AnnulusMesh("Mesh_PulseRing", 0.82f, 1f, 64));
+
+        // Laser: feixe vermelho bem acima de 1 (HDR) para o bloom; emissor nos postes.
+        MakeMat("Mat_Laser", new Color(1f, 0.1f, 0.08f), null, null, new Color(1f, 0.04f, 0.02f) * 2.6f, 0.9f);
+        // Cristal raro: dourado, diferente do cristal comum (ciano).
+        MakeMat("Mat_RareCrystal", new Color(1f, 0.8f, 0.3f), null, null, new Color(1f, 0.62f, 0.12f) * 2.6f, 0.9f);
+        // Caçador: corpo roxo com a textura de pele do inimigo e espinhos laranja.
+        MakeMat("Mat_Hunter", new Color(0.32f, 0.26f, 0.55f), tex["Tex_Rock"], null, null, 0.35f);
+        MakeMat("Mat_HunterSpike", new Color(1f, 0.5f, 0.1f), null, null, new Color(1f, 0.4f, 0.05f) * 2f, 0.9f);
+        // Círculo de percepção do caçador: fino e discreto.
+        MakeTransparentMat("Mat_SenseRing", new Color(1f, 1f, 1f, 0.35f));
+        SaveMesh(AnnulusMesh("Mesh_SenseRing", 0.95f, 1f, 72));
     }
 
     /// <summary>Material URP Unlit transparente (receita do CLAUDE.md), dos dois lados.</summary>
@@ -215,6 +226,109 @@ public static partial class ProjectBuilder
         lever.door = door;
         lever.handle = handle;
         return lever;
+    }
+
+    // =====================================================================
+    //  LASERS
+    // =====================================================================
+    /// <summary>Dois postes e o feixe entre eles (altura do tronco do jogador).</summary>
+    static void MakeLaser(Transform parent, Vector3 a, Vector3 b, float phase, int index)
+    {
+        const float beamY = 0.9f;
+        Vector3 mid = (a + b) * 0.5f;
+        Vector3 dir = b - a;
+        float length = dir.magnitude;
+
+        GameObject root = new GameObject("Laser_" + index);
+        root.transform.SetParent(parent, false);
+        root.transform.position = mid;
+
+        foreach (Vector3 end in new[] { a, b })
+        {
+            Vector3 local = end - mid;
+            // Poste sólido (colisor pequeno): ninguém atravessa o poste, só passa entre eles.
+            Prim(PrimitiveType.Cylinder, "Post", root.transform, local + new Vector3(0f, 0.65f, 0f), new Vector3(0.35f, 0.65f, 0.35f), M("Mat_Door"), true);
+            Prim(PrimitiveType.Sphere, "Emitter", root.transform, local + new Vector3(0f, beamY, 0f) + dir.normalized * (end == a ? 0.18f : -0.18f),
+                new Vector3(0.18f, 0.18f, 0.18f), M("Mat_Laser"));
+        }
+
+        GameObject beam = Prim(PrimitiveType.Cube, "Beam", root.transform, new Vector3(0f, beamY, 0f), new Vector3(0.09f, 0.09f, length - 0.4f),
+            M("Mat_Laser"), false, Quaternion.LookRotation(dir).eulerAngles);
+        beam.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+        GameObject lg = new GameObject("Glow");
+        lg.transform.SetParent(root.transform, false);
+        lg.transform.localPosition = new Vector3(0f, beamY + 0.3f, 0f);
+        Light glow = lg.AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.color = new Color(1f, 0.15f, 0.1f);
+        glow.range = length * 0.5f + 2.5f;
+        glow.intensity = 3f;
+        glow.shadows = LightShadows.None;
+
+        AudioSource hum = root.AddComponent<AudioSource>();
+        hum.clip = clips["Sfx_LaserHum"];
+        hum.loop = true;
+        hum.playOnAwake = false;
+        hum.spatialBlend = 0f;   // o volume pela distância é calculado no Laser (a câmera fica longe do jogador)
+        hum.volume = 0f;
+
+        Laser laser = root.AddComponent<Laser>();
+        laser.beam = beam.transform;
+        laser.pointA = a + Vector3.up * beamY;
+        laser.pointB = b + Vector3.up * beamY;
+        laser.phase = phase;
+        laser.glow = glow;
+        laser.hum = hum;
+    }
+
+    // =====================================================================
+    //  CAÇADOR
+    // =====================================================================
+    /// <summary>Caçador: corpo baixo e comprido (silhueta diferente do vigia), espinhos laranja e círculo de percepção.</summary>
+    static void BuildHunterPrefab()
+    {
+        GameObject root = new GameObject("Hunter");
+        EnemyHunter h = root.AddComponent<EnemyHunter>();
+        h.bodyRadius = 0.6f;
+
+        Animator animator = root.AddComponent<Animator>();
+        animator.runtimeAnimatorController = enemyController;
+        animator.applyRootMotion = false;
+        h.animator = animator;
+
+        Transform model = Empty("Model", root.transform, Vector3.zero);
+        h.model = model;
+        Prim(PrimitiveType.Sphere, "Body", model, new Vector3(0f, 0.6f, -0.1f), new Vector3(1.2f, 0.7f, 1.7f), M("Mat_Hunter"));
+        Prim(PrimitiveType.Sphere, "Head", model, new Vector3(0f, 0.72f, 0.8f), new Vector3(0.8f, 0.6f, 0.75f), M("Mat_Hunter"));
+        h.eyes = new Renderer[]
+        {
+            Prim(PrimitiveType.Sphere, "EyeL", model, new Vector3(-0.2f, 0.85f, 1.1f), new Vector3(0.16f, 0.12f, 0.16f), M("Mat_EnemyEye")).GetComponent<Renderer>(),
+            Prim(PrimitiveType.Sphere, "EyeR", model, new Vector3(0.2f, 0.85f, 1.1f), new Vector3(0.16f, 0.12f, 0.16f), M("Mat_EnemyEye")).GetComponent<Renderer>(),
+        };
+        Prim(PrimitiveType.Cube, "JawL", model, new Vector3(-0.2f, 0.5f, 1.15f), new Vector3(0.1f, 0.1f, 0.4f), M("Mat_Horn"), false, new Vector3(0f, -20f, 0f));
+        Prim(PrimitiveType.Cube, "JawR", model, new Vector3(0.2f, 0.5f, 1.15f), new Vector3(0.1f, 0.1f, 0.4f), M("Mat_Horn"), false, new Vector3(0f, 20f, 0f));
+        // Espinhos de cristal ao longo das costas.
+        for (int i = 0; i < 4; i++)
+        {
+            float z = 0.45f - i * 0.38f;
+            MeshObject("Spike" + i, model, "Mesh_Crystal", M("Mat_HunterSpike"), new Vector3(0f, 0.92f - i * 0.03f, z),
+                Vector3.one * (0.75f - i * 0.1f), new Vector3(-35f, 0f, 0f));
+        }
+        // Patas
+        foreach (Vector3 p in new[] { new Vector3(-0.5f, 0.2f, 0.5f), new Vector3(0.5f, 0.2f, 0.5f), new Vector3(-0.5f, 0.2f, -0.6f), new Vector3(0.5f, 0.2f, -0.6f) })
+            Prim(PrimitiveType.Cube, "Leg", model, p, new Vector3(0.18f, 0.4f, 0.18f), M("Mat_Horn"));
+
+        // Círculo no chão: o alcance em que ele percebe o jogador.
+        GameObject ring = MeshObject("SenseRing", root.transform, "Mesh_SenseRing", M("Mat_SenseRing"), new Vector3(0f, 0.05f, 0f),
+            new Vector3(Balance.HunterSenseRadius, 1f, Balance.HunterSenseRadius), Vector3.zero);
+        MeshRenderer rr = ring.GetComponent<MeshRenderer>();
+        rr.shadowCastingMode = ShadowCastingMode.Off;
+        rr.receiveShadows = false;
+        h.senseRing = rr;
+
+        AddEnemyIcon(root, 2f);
+        SavePrefab(root, "Hunter");
     }
 
     static void AddLinkLight(Transform parent, Vector3 localPos, int link, float range)

@@ -14,4 +14,5 @@ public class LevelInfo : MonoBehaviour
     public string palette = "azul";      // paleta de cores da fase
     public string sceneName = "Level01";
     public string nextScene = "";        // vazio na última fase
+    public bool hasRare;                 // a fase tem um cristal raro escondido
 }

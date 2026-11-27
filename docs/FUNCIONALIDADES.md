@@ -75,3 +75,6 @@ Preenchida pelo Claude Code à medida que os itens do plano são concluídos ou 
 | Contador de FPS (F3) e teste de desempenho (`unity.ps1 perf`) | Implementada | 27/11 | Validar desempenho em outros PCs |
 | Qualidade gráfica (Opções) | Modificada | 27/11 | Agora Alta/Média/Baixa próprias do jogo; antes dependia dos níveis do Unity e não funcionava no build |
 | NavMesh | Retirada (por ora) | 27/11 | Decisão do aluno: só se sobrar tempo; o desvio de paredes atual atende às fases |
+| Lasers intermitentes (aviso antes de ligar; o dash atravessa) | Implementada | 27/11 | Item 1 do bloco extra |
+| Cristal raro (1 por fase, salvo ao vencer, na seleção de fases e no menu) | Implementada | 27/11 | Item 2 do bloco extra; pilar "vontade de repetir" |
+| Caçador (dorme, círculo de percepção, acorda com barulho, desiste após 4 s) | Implementada | 27/11 | Item 3 do bloco extra |

@@ -114,6 +114,8 @@ public static partial class ProjectBuilder
         ls.cards = new Button[n];
         ls.titleTexts = new Text[n];
         ls.infoTexts = new Text[n];
+        ls.hasRare = new bool[n];
+        for (int i = 0; i < n; i++) ls.hasRare[i] = levels[i].Count('R') > 0;
 
         const float cardW = 520f, cardH = 440f, gap = 40f;
         float total = n * cardW + (n - 1) * gap;

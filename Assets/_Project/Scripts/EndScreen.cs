@@ -38,7 +38,14 @@ public class EndScreen : MonoBehaviour
         string text = level + " concluída!\n\n";
         text += Check(true) + " Fase concluída\n";
         text += Check(GameSession.StarAllCrystals) + " Todos os cristais (" + GameSession.Crystals + "/" + GameSession.CrystalsTotal + ")\n";
-        text += Check(GameSession.StarTime) + " Tempo abaixo de " + GameSession.FormatTime(GameSession.TargetTime) + "\n\n";
+        text += Check(GameSession.StarTime) + " Tempo abaixo de " + GameSession.FormatTime(GameSession.TargetTime) + "\n";
+        if (GameSession.HasRare)
+        {
+            text += GameSession.RareFound || SaveSystem.GetRare(GameSession.LevelNumber)
+                ? "<color=" + Gold + ">◆ Cristal raro encontrado!</color>\n"
+                : "<color=#9AA3B5>◇ Há um cristal raro escondido nesta fase...</color>\n";
+        }
+        text += "\n";
         text += "Tempo: " + GameSession.FormatTime(GameSession.TimeSeconds);
 
         float best = SaveSystem.GetBestTime(GameSession.LevelNumber);

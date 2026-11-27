@@ -50,15 +50,15 @@ O plano completo (seções 2 a 5) continua sendo a visão do jogo. Com o prazo d
 - **Voltam para a Fase 1** (baratos e úteis para o resto): `Balance`, `GameEvents`, opções de resolução e qualidade.
 - **Divisão do construtor:** substituída por "arquivos novos do construtor nascem como `partial class`", sem refazer o código existente.
 - **Bloco extra, em ordem** (custo estimado):
-  1. Lasers (~1h)
-  2. Cristal raro (~45 min)
-  3. Caçador + sistema de barulho (~2h)
-  4. Malhas procedurais: cristal facetado, portal em anel, rochas (~2h)
+  1. ~~Lasers (~1h)~~ feito em 27/11
+  2. ~~Cristal raro (~45 min)~~ feito em 27/11
+  3. ~~Caçador + sistema de barulho (~2h)~~ feito em 27/11
+  4. ~~Malhas procedurais: cristal facetado, portal em anel, rochas (~2h)~~ feito em 27/11 (Fase 3)
   5. Fuga final: núcleo, contagem, pedras (~2,5h)
   6. Sentinela com alarme (~1,5h)
   7. Música dinâmica (~1h)
   8. Tela final com créditos (~45 min)
-  9. Personagens redesenhados (~2h)
+  9. ~~Personagens redesenhados (~2h)~~ feito em 27/11 (Fase 3)
   10. Resultados e Game Over como sobreposição (~1,5h)
   11. Gamepad (~45 min), minimapa (~1h), NavMesh (~2h+, exige instalar o pacote)
 - **Regra fixa:** domingo a partir de ~20h, só correções. Nenhum recurso novo entra depois disso.
@@ -277,9 +277,9 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 - [x] [E] Pulso de cristal com cargas, atordoamento e HUD.
 - [x] [E] Vigia refeito: estados, visão em cone com raycast, cone desenhado no chão, "?" e "!", olhos por estado. **Decisão:** sem NavMesh (o aluno deixou para "se sobrar tempo"); mantido o desvio de paredes, agora na base comum `EnemyBase`.
 - [x] [E] Portas e alavancas.
-- [ ] [I] Sistema de barulho (correr e dash) e Caçador. **Barulho feito** (o vigia já investiga); falta o Caçador.
+- [x] [I] Sistema de barulho (correr e dash) e Caçador.
 - [ ] [I] Sentinela com alarme.
-- [ ] [I] Lasers.
+- [x] [I] Lasers.
 - [ ] [S] Piso rachado, placa de pressão e power-ups.
 
 **Pronto quando:** numa fase de teste, todos os elementos [E] e [I] funcionam juntos, sem erros no Console, e as correções da lista do `CLAUDE.md` continuam valendo.
@@ -302,7 +302,7 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 - [ ] [E] Minas Abandonadas.
 - [ ] [E] Coração de Cristal.
 - [ ] [I] Fuga final (Núcleo, contagem, pedras, música).
-- [ ] [I] Cristais raros escondidos e tempos-meta ajustados (jogar cada fase e registrar o tempo de uma partida boa + cerca de 20%).
+- [ ] [I] Cristais raros escondidos e tempos-meta ajustados (jogar cada fase e registrar o tempo de uma partida boa + cerca de 20%). **Mecânica do cristal raro feita** (27/11); falta escondê-lo nas fases definitivas.
 - [ ] [S] Guardião.
 - [ ] [E] Rodada de balanceamento: o aluno joga as três fases e o Claude ajusta `Balance` a partir do que ele relatar.
 

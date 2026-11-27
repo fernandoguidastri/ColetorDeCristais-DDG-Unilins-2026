@@ -21,7 +21,10 @@ public enum Sfx
     Charge,
     Suspect,
     Door,
-    Lever
+    Lever,
+    Rare,
+    LaserHum,     // loop: tocado pelo próprio laser (AudioSource dele)
+    Growl
 }
 
 /// <summary>

@@ -20,6 +20,8 @@ public class LevelData
     public List<char[]> guardRoutes = new List<char[]>();
     /// <summary>Textos das placas de dica, na ordem em que os "?" aparecem no mapa.</summary>
     public List<string> hints = new List<string>();
+    /// <summary>Pares de postes de laser (coluna, linha), encontrados pelo leitor.</summary>
+    public List<Vector2Int[]> laserPairs = new List<Vector2Int[]>();
 
     public char At(int col, int row)
     {
@@ -42,7 +44,7 @@ public class LevelData
 public static class LevelParser
 {
     /// <summary>Caracteres válidos no mapa (além das letras minúsculas, que são pontos de rota).</summary>
-    public const string Legend = "#. PXCHS?DK";
+    public const string Legend = "#. PXCHS?DKLRG";
 
     public static List<LevelData> LoadAll(string folder)
     {
@@ -187,6 +189,9 @@ public static class LevelParser
         if (d.minCrystals < 1 || d.minCrystals > crystals)
             throw Error(d, 0, "cristais_minimos = " + d.minCrystals + ", mas o mapa tem " + crystals + " cristais");
 
+        if (d.Count('R') > 1) throw Error(d, 0, "o mapa tem " + d.Count('R') + " cristais raros 'R' (no máximo 1 por fase)");
+        PairLasers(d);
+
         if (d.Count('D') != d.Count('K'))
             throw Error(d, 0, "o mapa tem " + d.Count('D') + " portas 'D' e " + d.Count('K') + " alavancas 'K' (precisam ser iguais: a n-ésima K abre a n-ésima D)");
 
@@ -202,6 +207,41 @@ public static class LevelParser
                 if (n != 1) throw Error(d, 0, "o ponto de rota '" + p + "' aparece " + n + " vezes no mapa (precisa ser 1)");
             }
         }
+    }
+
+    /// <summary>
+    /// Junta os postes 'L' em pares: cada 'L' (em ordem de leitura) procura o próximo 'L' livre
+    /// à direita na mesma linha; se não houver, abaixo na mesma coluna. Parede, porta ou vazio no meio impedem.
+    /// </summary>
+    static void PairLasers(LevelData d)
+    {
+        bool[,] used = new bool[d.Width, d.Height];
+        for (int r = 0; r < d.Height; r++)
+        {
+            for (int c = 0; c < d.Width; c++)
+            {
+                if (d.At(c, r) != 'L' || used[c, r]) continue;
+                Vector2Int? mate = ScanForPost(d, c, r, 1, 0, used);
+                if (!mate.HasValue) mate = ScanForPost(d, c, r, 0, 1, used);
+                if (!mate.HasValue)
+                    throw Error(d, 0, "poste de laser 'L' sem par (linha " + (r + 1) + ", coluna " + (c + 1) +
+                        "): o outro 'L' precisa estar à direita na mesma linha ou abaixo na mesma coluna, sem parede no meio");
+                used[c, r] = true;
+                used[mate.Value.x, mate.Value.y] = true;
+                d.laserPairs.Add(new[] { new Vector2Int(c, r), mate.Value });
+            }
+        }
+    }
+
+    static Vector2Int? ScanForPost(LevelData d, int col, int row, int dc, int dr, bool[,] used)
+    {
+        for (int c = col + dc, r = row + dr; c < d.Width && r < d.Height; c += dc, r += dr)
+        {
+            char ch = d.At(c, r);
+            if (ch == '#' || ch == 'D' || ch == ' ') return null;
+            if (ch == 'L') return used[c, r] ? (Vector2Int?)null : new Vector2Int(c, r);
+        }
+        return null;
     }
 
     static int ParseInt(LevelData d, string value, int lineNo)

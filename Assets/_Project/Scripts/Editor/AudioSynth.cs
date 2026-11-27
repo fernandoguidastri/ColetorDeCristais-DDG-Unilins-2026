@@ -257,6 +257,44 @@ public static class AudioSynth
         return b;
     }
 
+    static float[] SfxRare()
+    {
+        // Arpejo "mágico" subindo + brilho longo: algo especial foi encontrado.
+        float[] b = Buffer(1.6f);
+        int[] notes = { 76, 80, 83, 88, 92, 95 };             // E5 G#5 B5 E6 G#6 B6
+        for (int i = 0; i < notes.Length; i++)
+            Note(b, i * 0.07f, 0.6f, notes[i], 0.35f, Wave.Sine, 4f);
+        Note(b, 0.42f, 1.1f, 100, 0.2f, Wave.Sine, 2.5f);     // E7
+        Note(b, 0.42f, 1.1f, 88, 0.25f, Wave.Tri, 2.5f);
+        return b;
+    }
+
+    static float[] SfxLaserHum()
+    {
+        // Zumbido elétrico em loop. Todas as frequências fecham ciclos inteiros em 1 s,
+        // então o fim emenda com o começo sem estalo (por isso não usa Tone, que tem envelope).
+        float[] b = Buffer(1f);
+        for (int i = 0; i < b.Length; i++)
+        {
+            double t = (double)i / Rate;
+            double wobble = 1.0 + 0.25 * Math.Sin(2.0 * Math.PI * 6.0 * t);   // tremolo de 6 Hz
+            double v = 0.5 * Osc(Wave.Square, 120.0 * t) + 0.35 * Math.Sin(2.0 * Math.PI * 240.0 * t)
+                     + 0.15 * Math.Sin(2.0 * Math.PI * 960.0 * t);
+            b[i] = (float)(v * wobble);
+        }
+        return b;
+    }
+
+    static float[] SfxGrowl()
+    {
+        // Rosnado grave com tremor (o caçador acordou).
+        float[] b = Buffer(0.8f);
+        Tone(b, 0f, 0.7f, 95f, 60f, 0.6f, Wave.Square, 2.5f, false, 0.04f);
+        Tone(b, 0f, 0.7f, 1, 1, 0.35f, Wave.Noise, 3f, false, 0.04f);
+        for (int i = 0; i < b.Length; i++) b[i] *= 0.6f + 0.4f * Mathf.Sin(i * 2f * Mathf.PI * 18f / Rate);
+        return b;
+    }
+
     // ------------------------------------------------------------------
     //  Trilhas (loops sem emendas)
     // ------------------------------------------------------------------
@@ -363,6 +401,9 @@ public static class AudioSynth
         Save(Path.Combine(directory, "Sfx_Suspect.wav"), SfxSuspect(), 0.55f);
         Save(Path.Combine(directory, "Sfx_Door.wav"), SfxDoor(), 0.8f);
         Save(Path.Combine(directory, "Sfx_Lever.wav"), SfxLever(), 0.7f);
+        Save(Path.Combine(directory, "Sfx_Rare.wav"), SfxRare(), 0.85f);
+        Save(Path.Combine(directory, "Sfx_LaserHum.wav"), SfxLaserHum(), 0.6f);
+        Save(Path.Combine(directory, "Sfx_Growl.wav"), SfxGrowl(), 0.8f);
 
         Save(Path.Combine(directory, "Music_Game.wav"), MusicGame(), 0.85f);
         Save(Path.Combine(directory, "Music_Menu.wav"), MusicMenu(), 0.85f);

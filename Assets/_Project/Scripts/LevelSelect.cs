@@ -13,6 +13,7 @@ public class LevelSelect : MonoBehaviour
     public Button[] cards;
     public Text[] titleTexts;
     public Text[] infoTexts;
+    public bool[] hasRare;           // a fase tem cristal raro escondido
 
     static readonly Color StarColor = new Color(1f, 0.85f, 0.3f);
 
@@ -56,8 +57,11 @@ public class LevelSelect : MonoBehaviour
             }
 
             float best = SaveSystem.GetBestTime(level);
-            infoTexts[i].text = GameSession.StarString(SaveSystem.GetStars(level)) + "\n\n" +
+            string text = GameSession.StarString(SaveSystem.GetStars(level)) + "\n\n" +
                 (best >= 0f ? "Melhor tempo: " + GameSession.FormatTime(best) : "Ainda não concluída");
+            if (hasRare != null && i < hasRare.Length && hasRare[i])
+                text += "\n" + (SaveSystem.GetRare(level) ? "◆ Raro: encontrado" : "◇ Raro: escondido");
+            infoTexts[i].text = text;
             infoTexts[i].color = StarColor;
         }
     }

@@ -21,7 +21,13 @@ public class MainMenu : MonoBehaviour
         if (progressText == null || levelSelect == null) return;
         int levels = levelSelect.LevelCount;
         int stars = SaveSystem.TotalStars(levels);
-        progressText.text = stars > 0 ? "Estrelas: " + stars + " / " + (levels * 3) : "";
+        string text = stars > 0 ? "Estrelas: " + stars + " / " + (levels * 3) : "";
+
+        int rareLevels = 0;
+        if (levelSelect.hasRare != null) foreach (bool r in levelSelect.hasRare) if (r) rareLevels++;
+        int rares = SaveSystem.TotalRares(levels);
+        if (rares > 0) text += "   ·   Cristais raros: " + rares + " / " + rareLevels;
+        progressText.text = text;
     }
 
     public void Play()
