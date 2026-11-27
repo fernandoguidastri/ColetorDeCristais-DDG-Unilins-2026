@@ -1,41 +1,38 @@
-// Fase 1 (PROVISÓRIA): a arena da versão anterior convertida para o formato de texto.
-// O mapa definitivo da Galeria de Entrada (com tutorial completo) é feito na Fase 4 do plano.
+// Fase 1: Galeria de Entrada (tutorial embutido).
+// Ensina, nesta ordem: andar e coletar, o cone dos vigias, correr (barulho), dash nos espinhos,
+// alavanca e porta, e o pulso de cristal antes do portal. O cristal raro fica atrás de espinhos.
 
 [fase]
 nome = Galeria de Entrada
 paleta = azul
-cristais_minimos = 8
-tempo_meta = 150
+cristais_minimos = 6
+tempo_meta = 90
 
 [mapa]
-######################
-#....................#
-#....................#
-#........C.d...e...X.#
-#................C...#
-#.....C.....#..SS....#
-#..............SS.#..#
-#......#...g...f.....#
-#...b.....C..........#
-#..............C.....#
-#...C.H..............#
-#........SS.....#....#
-#....a...SS..#.....i.#
-#.......#............#
-#..........C.........#
-#.............SSj.C..#
-#....C........SS.....#
-#.......c............#
-#.............C..H.h.#
-#.P.?..?.............#
-#....................#
-######################
+############################
+#.....C#.........C#........#
+#.P.?..#?.........#.C......#
+#.................#....X...#
+#......#..a.....b.#........#
+#.?....#..........#........#
+#C.....#.C........#........#
+############.######.c....d.#
+#RS....S...?......#........#
+#SS....S........H.#........#
+#...C..S..........#........#
+#......S..........D........#
+#.K.?..S..........#..?.....#
+#......S........C.#.......C#
+############################
 
 [inimigos]
-vigia: a b c
-vigia: d e f g
-vigia: h i j
+vigia: a b
+vigia: c d
 
 [dicas]
-? = Colete cristais para abrir o portal. SHIFT corre, mas faz barulho!
-? = ESPAÇO: dash rápido. Q: pulso que atordoa os guardiões por perto.
+? = WASD para andar. Pegue cristais: o portal abre com o mínimo!
+? = Vigias enxergam no cone do chão. Espere ele virar e passe por trás!
+? = SHIFT corre, mas gasta energia e faz barulho: os vigias ouvem!
+? = ESPAÇO dá um dash: rápido e sem dano. Atravesse os espinhos!
+? = Alavancas (E) abrem a porta da mesma cor.
+? = Q solta um pulso que atordoa os vigias por perto. Cristais dão cargas.

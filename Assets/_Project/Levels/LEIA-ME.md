@@ -65,3 +65,5 @@ Cada caractere é uma célula de **2 m x 2 m** (`Balance.CellSize`). A primeira 
 - Cada ponto de rota usado em `[inimigos]` precisa existir exatamente uma vez no mapa.
 - O número de `D` precisa ser igual ao número de `K`.
 - Todo `L` precisa de par; no máximo 1 `R`.
+- A rota de cada vigia (de ponto em ponto, e do último de volta ao primeiro) não pode passar por parede ou porta.
+- **A fase precisa poder ser concluída andando:** a partir do `P`, com cada porta abrindo só depois que a sua alavanca foi alcançada, o portal, todos os `C`, o `R` e as alavancas precisam ser alcançáveis (espinhos e lasers contam como passáveis).

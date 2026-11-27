@@ -194,3 +194,19 @@ Modelo de entrada:
   - No teste automático apareceu "7/6 cristais" (o teste soma os cristais direto e depois o jogador encosta num cristal de verdade).
 - **Como foram resolvidos:** feixe mais grosso com emissão menor e vermelho mais puro; caçador roxo com textura de rocha; o `GameManager` nunca passa do total de cristais da fase.
 - **Teste automático:** agora confere que o laser ligado causa dano, que o caçador começa dormindo e acorda com o jogador por perto, e que o cristal raro é coletado e fica salvo depois da vitória.
+
+## 2026-11-27 (noite) — Fase 4: as três fases definitivas
+
+- **O que mudou:** as fases provisórias foram substituídas pelas definitivas, uma paleta por fase e dificuldade crescente (cada fase traz no máximo 2 novidades).
+  - **1. Galeria de Entrada** (azul, 28x15): tutorial embutido em 6 placas, na ordem em que o jogador encontra cada coisa (andar e coletar; o cone dos vigias; correr faz barulho; dash nos espinhos; alavanca e porta; pulso). 2 vigias, 1 porta, uma coluna de espinhos separando a alavanca, 8 cristais (mínimo 6). O cristal raro fica num canto atrás de espinhos.
+  - **2. Minas Abandonadas** (âmbar, 32x22): novidades caçador e laser. Corredor com laser → salão com um caçador dormindo perto de cristais → galeria com 3 lasers fora de sincronia (onde fica a alavanca da porta do portal) → caverna com 2 vigias, pilares e outro caçador → sala do portal. Caminho opcional: uma alavanca no salão do caçador abre a sala do cristal raro. 12 cristais (mínimo 9).
+  - **3. Coração de Cristal** (roxo, 34x24): junta tudo (5 vigias, 2 caçadores, 5 lasers, espinhos e 2 portas). O portal fica na câmara central, atrás de uma porta e de um laser. A alavanca da câmara está num laboratório onde dorme um caçador. O cristal raro fica num esconderijo cuja alavanca está no canto oposto do mapa. 14 cristais (mínimo 10).
+- **Como os mapas foram feitos:** um pequeno script "pintor" (fora do projeto) monta cada mapa a partir de retângulos (salas e corredores) e posições de objetos. Isso evitou erros de contagem de caracteres em mapas de 30+ colunas. O resultado é o texto normal do `LevelNN.txt`, que pode ser editado à mão.
+- **Verificações novas no construtor** (`LevelParser`), que param o construtor com a linha e a coluna do problema:
+  - A **rota de cada vigia** não pode atravessar parede nem porta (ele anda em linha reta).
+  - **A fase precisa poder ser concluída andando:** o construtor "caminha" a partir do início, abrindo cada porta só quando a alavanca dela é alcançada, e confere que o portal, todos os cristais, o cristal raro e as alavancas são alcançáveis.
+  - Ambas foram testadas com uma fase quebrada de propósito (vigia atravessando parede; cristal emparedado) e acusaram o erro corretamente.
+- **Decisões:**
+  - A fase 3 ficou sem sentinelas e sem a fuga final (núcleo). São os itens 5 e 6 do bloco extra e entram se sobrar tempo, com o aluno de acordo em priorizar as fases.
+  - Os **tempos-meta** (90, 120 e 170 s) são estimativas pelo tamanho do caminho: andando a 5 m/s, mais o tempo esperando vigias e lasers. Serão ajustados na rodada de balanceamento, com o tempo real de uma partida boa + ~20%.
+- **Teste automático:** percorre as 3 fases (laser, vigia, pulso, 2 alavancas por fase, caçador, cristal raro salvo) e libera tudo no fim (9 estrelas).

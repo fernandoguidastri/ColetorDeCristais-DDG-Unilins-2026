@@ -78,3 +78,8 @@ Preenchida pelo Claude Code à medida que os itens do plano são concluídos ou 
 | Lasers intermitentes (aviso antes de ligar; o dash atravessa) | Implementada | 27/11 | Item 1 do bloco extra |
 | Cristal raro (1 por fase, salvo ao vencer, na seleção de fases e no menu) | Implementada | 27/11 | Item 2 do bloco extra; pilar "vontade de repetir" |
 | Caçador (dorme, círculo de percepção, acorda com barulho, desiste após 4 s) | Implementada | 27/11 | Item 3 do bloco extra |
+| Fase 1 "Galeria de Entrada" com tutorial embutido (6 placas) | Implementada | 27/11 | Substitui a arena antiga convertida |
+| Fase 2 "Minas Abandonadas" (caçadores e lasers) | Implementada | 27/11 | Substitui o mapa provisório de teste |
+| Fase 3 "Coração de Cristal" (tudo junto, portal na câmara central) | Implementada | 27/11 | Sem sentinelas e sem fuga final por enquanto (bloco extra) |
+| Arena aberta da versão anterior | Retirada | 27/11 | Virou a fase 1 com salas, corredores e tutorial |
+| Verificação automática dos mapas (rotas dos vigias e fase concluível andando) | Implementada | 27/11 | Ferramenta de desenvolvimento no construtor |

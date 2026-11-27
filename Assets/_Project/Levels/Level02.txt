@@ -1,27 +1,43 @@
-// Fase 2 (PROVISÓRIA): mapa pequeno para testar a sequência entre fases.
-// O mapa definitivo das Minas Abandonadas é feito na Fase 4 do plano.
+// Fase 2: Minas Abandonadas. Novidades: caçadores (dormem) e lasers.
+// Caminho: corredor com laser → salão do caçador → galeria com 3 lasers (alavanca da porta do portal)
+// → caverna com 2 vigias e um caçador → portal. Opcional: a alavanca no salão do caçador abre a
+// sala do cristal raro (sudoeste).
 
 [fase]
 nome = Minas Abandonadas
 paleta = ambar
-cristais_minimos = 4
-tempo_meta = 90
+cristais_minimos = 9
+tempo_meta = 120
 
 [mapa]
-##################
-#P...#......C..G.#
-#....#.....a..S..#
-#.C..#....#...S..#
-#....?....#......#
-#.K.......#...C..#
-######D####......#
-#C........L..b.H.#
-#...S...C...#.X..#
-#R.S....#.L.#..C.#
-##################
+################################
+#......#######...........#.....#
+#.P.......L.....C....C.G.#.....#
+#...?...?...C................C.#
+#.........L..............#.....#
+#.?..C.#######...........#L...L#
+#......#######...........#.....#
+###.##########....C......#.C...#
+###D##########..........K#.....#
+###.###############.######L...L#
+###.###############.######.....#
+#.....#..................#..KC.#
+#.....#.a..............b.#.....#
+#.....#.C......C.........#L...L#
+#.....#....##.....##...........#
+#.....#...............C..#.....#
+#.....#.G.c.........H.d..#######
+#.....#..................#######
+#.H...########D#################
+#.....###............###########
+#R....###..C.....X...###########
+################################
 
 [inimigos]
 vigia: a b
+vigia: c d
 
 [dicas]
-? = O portal abre com o mínimo de cristais. Pegue TODOS para ganhar uma estrela!
+? = Caçadores dormem. Não entre no círculo azul e não corra perto deles!
+? = Lasers piscam antes de ligar. Espere ou atravesse com o dash (ESPAÇO).
+? = Dizem que há um cristal raro escondido nestas minas...

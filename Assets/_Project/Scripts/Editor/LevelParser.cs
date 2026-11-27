@@ -206,6 +206,103 @@ public static class LevelParser
                 int n = d.Count(p);
                 if (n != 1) throw Error(d, 0, "o ponto de rota '" + p + "' aparece " + n + " vezes no mapa (precisa ser 1)");
             }
+            CheckRoute(d, route);
+        }
+
+        CheckReachable(d);
+    }
+
+    static Vector2Int Find(LevelData d, char ch)
+    {
+        for (int r = 0; r < d.Height; r++)
+            for (int c = 0; c < d.Width; c++)
+                if (d.At(c, r) == ch) return new Vector2Int(c, r);
+        return new Vector2Int(-1, -1);
+    }
+
+    static string Cell(Vector2Int p) { return "linha " + (p.y + 1) + ", coluna " + (p.x + 1); }
+
+    /// <summary>
+    /// O vigia anda em linha reta entre pontos seguidos (e do último de volta ao primeiro):
+    /// nenhuma parede ou porta pode estar no caminho.
+    /// </summary>
+    static void CheckRoute(LevelData d, char[] route)
+    {
+        if (route.Length < 2) return;
+        for (int i = 0; i < route.Length; i++)
+        {
+            char from = route[i], to = route[(i + 1) % route.Length];
+            Vector2 a = Find(d, from), b = Find(d, to);
+            int steps = Mathf.CeilToInt(Vector2.Distance(a, b) * 4f);
+            for (int s = 0; s <= steps; s++)
+            {
+                Vector2 p = Vector2.Lerp(a, b, steps == 0 ? 0f : (float)s / steps);
+                char ch = d.At(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y));
+                if (ch == '#' || ch == 'D' || ch == ' ')
+                    throw Error(d, 0, "a rota do vigia de '" + from + "' até '" + to + "' passa por parede ou porta (perto da " +
+                        Cell(new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y))) + ")");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Confere que a fase pode ser concluída andando: a partir do 'P', espalha-se pelas células livres;
+    /// uma porta só abre depois que a sua alavanca foi alcançada. No fim, o portal, todos os cristais
+    /// e o cristal raro precisam ter sido alcançados (espinhos e lasers contam como passáveis).
+    /// </summary>
+    static void CheckReachable(LevelData d)
+    {
+        List<Vector2Int> doors = new List<Vector2Int>(), levers = new List<Vector2Int>();
+        for (int r = 0; r < d.Height; r++)
+            for (int c = 0; c < d.Width; c++)
+            {
+                if (d.At(c, r) == 'D') doors.Add(new Vector2Int(c, r));
+                if (d.At(c, r) == 'K') levers.Add(new Vector2Int(c, r));
+            }
+
+        bool[] open = new bool[doors.Count];
+        bool[,] seen;
+        bool changed;
+        do
+        {
+            seen = new bool[d.Width, d.Height];
+            Queue<Vector2Int> queue = new Queue<Vector2Int>();
+            Vector2Int start = Find(d, 'P');
+            queue.Enqueue(start);
+            seen[start.x, start.y] = true;
+            while (queue.Count > 0)
+            {
+                Vector2Int p = queue.Dequeue();
+                foreach (Vector2Int dir in new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down })
+                {
+                    Vector2Int n = p + dir;
+                    char ch = d.At(n.x, n.y);
+                    if (ch == '#' || ch == ' ' || seen[n.x, n.y]) continue;
+                    if (ch == 'D' && !open[doors.IndexOf(n)]) continue;
+                    seen[n.x, n.y] = true;
+                    queue.Enqueue(n);
+                }
+            }
+
+            changed = false;
+            for (int i = 0; i < levers.Count; i++)
+            {
+                if (!open[i] && seen[levers[i].x, levers[i].y]) { open[i] = true; changed = true; }
+            }
+        } while (changed);
+
+        for (int r = 0; r < d.Height; r++)
+        {
+            for (int c = 0; c < d.Width; c++)
+            {
+                char ch = d.At(c, r);
+                if ((ch == 'X' || ch == 'C' || ch == 'R' || ch == 'K') && !seen[c, r])
+                {
+                    string what = ch == 'X' ? "o portal" : ch == 'C' ? "um cristal" : ch == 'R' ? "o cristal raro" : "uma alavanca";
+                    throw Error(d, 0, what + " não pode ser alcançado andando a partir do início (" + Cell(new Vector2Int(c, r)) +
+                        "). Confira paredes, portas e a ordem das alavancas");
+                }
+            }
         }
     }
 

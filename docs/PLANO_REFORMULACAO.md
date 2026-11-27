@@ -298,11 +298,11 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 
 ### Fase 4 — Conteúdo: as três fases
 
-- [ ] [E] Galeria de Entrada com tutorial (placas de dica).
-- [ ] [E] Minas Abandonadas.
-- [ ] [E] Coração de Cristal.
+- [x] [E] Galeria de Entrada com tutorial (6 placas de dica: andar/coletar, cone dos vigias, correr e barulho, dash nos espinhos, alavanca, pulso). 2 vigias, 1 porta, 8 cristais (mínimo 6), cristal raro atrás de espinhos.
+- [x] [E] Minas Abandonadas (32x22): caçadores e lasers como novidade, 2 vigias, 2 portas (uma delas abre o caminho opcional do cristal raro), 12 cristais (mínimo 9).
+- [x] [E] Coração de Cristal (34x24): 5 vigias, 2 caçadores, 5 lasers, espinhos, 2 portas, portal na câmara central, 14 cristais (mínimo 10). **Modificado:** sem sentinelas e sem núcleo/fuga por enquanto (itens 5 e 6 do bloco extra); entram se sobrar tempo.
 - [ ] [I] Fuga final (Núcleo, contagem, pedras, música).
-- [ ] [I] Cristais raros escondidos e tempos-meta ajustados (jogar cada fase e registrar o tempo de uma partida boa + cerca de 20%). **Mecânica do cristal raro feita** (27/11); falta escondê-lo nas fases definitivas.
+- [ ] [I] Cristais raros escondidos e tempos-meta ajustados (jogar cada fase e registrar o tempo de uma partida boa + cerca de 20%). **Cristal raro escondido nas 3 fases** (27/11). Tempos-meta provisórios (90, 120, 170 s), estimados pelo tamanho do caminho; ajustar na rodada de balanceamento.
 - [ ] [S] Guardião.
 - [ ] [E] Rodada de balanceamento: o aluno joga as três fases e o Claude ajusta `Balance` a partir do que ele relatar.
 

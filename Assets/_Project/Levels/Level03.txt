@@ -1,0 +1,46 @@
+// Fase 3: Coração de Cristal. Junta tudo: 5 vigias, 2 caçadores, 5 lasers, espinhos e 2 portas.
+// O portal fica na câmara central, atrás de uma porta e de um laser. A alavanca da câmara está no
+// laboratório (leste), onde dorme um caçador. Opcional: a alavanca no alto da ala leste abre o
+// esconderijo do cristal raro (canto noroeste).
+
+[fase]
+nome = Coração de Cristal
+paleta = roxo
+cristais_minimos = 10
+tempo_meta = 170
+
+[mapa]
+##################################
+#R..#...C.#..C..L..#..L....C.....#
+#.H.D.....#....................K.#
+#####............................#
+#...........e......C.......f.....#
+#.........#......................#
+#.........#.....L.....L..C.......#
+#.g.....h.##################...C.#
+#.........############.....#.....#
+#C........###........#...........#
+#.........###...X....#.K...#L...L#
+#.........###........#...C.#.....#
+#.....G...###L......L#.....#.C...#
+#.......C.###........#....G#.....#
+#.........###........#C....#L...L#
+###.############D###########.....#
+###.####...................#..j..#
+#......#.a...............b.#.....#
+#......#....SS...................#
+#...?...............SS...........#
+#........d...............c.#..kC.#
+#.P..C.#..H......C.........#....H#
+#......###########################
+##################################
+
+[inimigos]
+vigia: a b
+vigia: c d
+vigia: e f
+vigia: g h
+vigia: j k
+
+[dicas]
+? = Coração de Cristal: abra a câmara central e alcance o portal.
