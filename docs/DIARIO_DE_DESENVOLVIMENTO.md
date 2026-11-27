@@ -146,3 +146,30 @@ Modelo de entrada:
   - **Licença:** com o Unity Hub aberto e logado, o batch volta a funcionar. A regra foi anotada no `CLAUDE.md`.
   - **Visual:** três rodadas de ajuste olhando as fotos do teste automático. Mais luz ambiente, chão mais escuro que o topo das paredes, lanterna mirando mais longe, menos emissão nos cristais e um material próprio para o campo do portal (espiral com emissão moderada); a base do portal deixou de acender.
 - **Como testar:** abrir o Unity, rodar **Coletor de Cristais → Construir Projeto Completo** e jogar as duas fases (paletas azul e âmbar). Conferir a lanterna, o portal abrindo e o F12.
+
+## 2026-11-27 (tarde) — Fase 2: dash, pulso, vigia com cone de visão, portas e alavancas
+
+- **Feedback do aluno sobre a Fase 3:** dá para ver bem onde andar, a lanterna acompanha a direção, o inimigo para ao entrar no portal e o F12 funciona. Pediu para **adiantar o cronograma**: fazer agora o que estava previsto para os dias seguintes.
+- **O que mudou:**
+  - **Dash (Espaço):** ~6 m em 0,2 s, custa 30 de energia, recarga de 0,8 s e invulnerável durante o movimento. Rastro de faíscas, som e tremor leve de câmera.
+  - **Pulso de cristal (Q):** atordoa por 3 s os inimigos num raio de 5 m. Começa com 1 carga e ganha +1 a cada 4 cristais (máximo 3). Anel brilhante que se expande no chão; cargas no HUD (◆◇◇).
+  - **Vigia refeito** (nova base `EnemyBase` para todos os inimigos):
+    - Enxerga num **cone de 9 m e 60°**, desenhado no chão e cortado pelas paredes (o jogador vê exatamente o que o vigia vê).
+    - Estados: patrulha → suspeita "?" (0,6 s vendo o jogador) → perseguição "!" → procura no último ponto visto → volta à rota. Muito perto (3,5 m), ele já persegue na hora.
+    - **Olhos e cone mudam de cor:** verde (calmo), amarelo (desconfiado/procurando), vermelho (perseguindo), azul (atordoado).
+    - Continuam valendo a carência de 2,5 s no início, o recuo depois de acertar e o "para tudo" no fim da fase.
+  - **Barulho:** correr (raio de 6 m) e o dash (8 m) avisam os inimigos, e o vigia vai investigar. Andar não faz barulho. Isso dá sentido a escolher entre andar e correr.
+  - **Portas e alavancas** (`D` e `K` no mapa): a n-ésima alavanca abre a n-ésima porta. Cada par tem uma cor de luz própria. A porta fechada bloqueia o jogador, os inimigos e a visão deles.
+  - **HUD:** cargas do pulso, aviso "VOCÊ FOI VISTO" pulsando enquanto algum inimigo persegue e controles novos no rodapé e no menu.
+  - **6 sons novos** sintetizados: dash, pulso, carga, suspeita, porta e alavanca. O construtor agora monta a lista de sons a partir do `enum Sfx` (som novo não fica de fora por esquecimento).
+  - **Desempenho:** contador de FPS com **F3** (para testar em outros PCs) e teste de desempenho `.\tools\unity.ps1 perf`, que abre o jogo numa janela 1920x1080 e mede cada fase.
+  - **Qualidade gráfica Alta/Média/Baixa** nas Opções (ver "problema" abaixo).
+- **Por quê:** são as mecânicas [E] do plano. Elas dão ao jogador escolhas (correr ou não, quando usar o pulso, desviar do cone) e tornam a furtividade "legível", que é o pilar 2 do jogo.
+- **Problemas encontrados:**
+  - O seletor "Qualidade" das Opções (Fase 1) não fazia nada no build: o nível "Mobile" do template está excluído do Windows nas Project Settings, então só sobrava "PC".
+  - O aluno tem um PC muito bom, então "roda liso aqui" não prova que roda em PCs comuns.
+- **Como foram resolvidos:**
+  - **Qualidade própria do jogo** (`GraphicsQuality`), sem mexer nas Project Settings: Alta (sombra suave, pós-processamento, antisserrilhado), Média (sombra dura, sem antisserrilhado) e Baixa (sem sombra, sem pós-processamento, sem luzes e poeira decorativas). Vale na hora, inclusive na pausa.
+  - **Medição real:** no PC do aluno (RTX 5060 Ti, Ryzen 5 7600) em 1080p, cerca de **1200 FPS** na Alta (1% pior acima de 780) e 1600 na Baixa. Isso deixa muita margem: mesmo um PC 15 a 30 vezes mais fraco fica perto ou acima de 60 FPS, e a qualidade Baixa ainda ajuda. No teste de domingo, pedir às pessoas para apertar F3 e anotar o FPS.
+- **Teste automático:** agora também confere o dash (gasta energia), o vigia perseguindo o jogador à sua frente, o pulso atordoando, a alavanca abrindo a porta e as qualidades Alta e Baixa.
+- **Como testar:** ver a mensagem da sessão.

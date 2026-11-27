@@ -14,10 +14,12 @@ public class PlayerController : MonoBehaviour
     [Header("Referências")]
     public Animator animator;
     public GameObject hitEffect;         // partículas ao levar dano
+    public ParticleSystem dashTrail;     // rastro de faíscas durante o dash
 
     public float Energy { get; private set; }
     public float EnergyNormalized { get { return Energy / Balance.MaxEnergy; } }
     public bool Exhausted { get; private set; }
+    public bool IsDashing { get { return dashTimer > 0f; } }
     public bool InputEnabled = true;
 
     CharacterController cc;
@@ -27,6 +29,11 @@ public class PlayerController : MonoBehaviour
     float lastSprintTime = -999f;
     float blinkUntil = -1f;
     bool renderersVisible = true;
+
+    float dashTimer;                     // > 0 enquanto o dash acontece
+    float lastDashTime = -999f;
+    Vector3 dashDir;
+    float nextNoiseTime;
 
     static readonly int SpeedHash = Animator.StringToHash("Speed");
     static readonly int HitHash = Animator.StringToHash("Hit");
@@ -69,14 +76,19 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        Vector2 input = InputEnabled ? GameInput.Move : Vector2.zero;
+        // Com o jogo pausado (timeScale 0) nenhuma tecla de ação pode valer.
+        bool canAct = InputEnabled && Time.timeScale > 0f;
+        Vector2 input = canAct ? GameInput.Move : Vector2.zero;
         Vector3 dir = new Vector3(input.x, 0f, input.y);
         if (dir.sqrMagnitude > 1f) dir.Normalize();
         bool moving = dir.sqrMagnitude > 0.01f;
 
+        // --- Dash ---
+        if (canAct && GameInput.DashPressed) TryDash(moving ? dir : transform.forward);
+
         // --- Energia / corrida ---
-        bool wantSprint = InputEnabled && GameInput.SprintHeld && moving;
-        bool sprinting = wantSprint && !Exhausted && Energy > 0f;
+        bool wantSprint = canAct && GameInput.SprintHeld && moving;
+        bool sprinting = wantSprint && !Exhausted && Energy > 0f && !IsDashing;
 
         if (sprinting)
         {
@@ -86,6 +98,12 @@ public class PlayerController : MonoBehaviour
             {
                 Energy = 0f;
                 Exhausted = true;
+            }
+            // Correr faz barulho (avisado algumas vezes por segundo, não a cada quadro).
+            if (Time.time >= nextNoiseTime)
+            {
+                nextNoiseTime = Time.time + Balance.NoiseInterval;
+                GameEvents.RaiseNoise(transform.position, Balance.NoiseSprintRadius);
             }
         }
         else if (Time.time - lastSprintTime > Balance.EnergyRegenDelay)
@@ -97,6 +115,15 @@ public class PlayerController : MonoBehaviour
         // --- Movimento ---
         float speed = sprinting ? Balance.SprintSpeed : Balance.WalkSpeed;
         Vector3 velocity = dir * speed;
+        if (IsDashing)
+        {
+            dashTimer -= Time.deltaTime;
+            velocity = dashDir * (Balance.DashDistance / Balance.DashDuration);
+            dir = dashDir;
+            moving = true;
+            sprinting = true;
+            if (dashTimer <= 0f && dashTrail != null) dashTrail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
 
         if (cc.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
         verticalVelocity += Balance.Gravity * Time.deltaTime;
@@ -118,6 +145,33 @@ public class PlayerController : MonoBehaviour
         }
 
         UpdateBlink();
+    }
+
+    /// <summary>Dash: avança rápido na direção indicada, gasta energia e fica invulnerável durante o movimento.</summary>
+    public bool TryDash(Vector3 direction)
+    {
+        if (IsDashing || Time.time - lastDashTime < Balance.DashCooldown) return false;
+        if (Energy < Balance.DashCost)
+        {
+            GameManager gm = GameManager.Instance;
+            if (gm != null && gm.hud != null) gm.hud.Announce("Energia insuficiente para o dash");
+            return false;
+        }
+
+        Energy -= Balance.DashCost;
+        lastSprintTime = Time.time;              // a energia espera um pouco antes de recuperar
+        lastDashTime = Time.time;
+        dashTimer = Balance.DashDuration;
+        direction.y = 0f;
+        dashDir = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward;
+        transform.rotation = Quaternion.LookRotation(dashDir, Vector3.up);
+
+        health.SetInvulnerable(Balance.DashDuration + 0.1f);
+        if (dashTrail != null) dashTrail.Play(true);
+        AudioManager.Play(Sfx.Dash);
+        if (CameraFollow.Instance != null) CameraFollow.Instance.Shake(0.12f, 0.08f);
+        GameEvents.RaiseNoise(transform.position, Balance.NoiseDashRadius);
+        return true;
     }
 
     /// <summary>Pisca o personagem enquanto ele está invulnerável depois de um golpe.</summary>

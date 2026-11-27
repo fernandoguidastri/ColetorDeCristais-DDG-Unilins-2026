@@ -20,19 +20,47 @@ public static class Balance
     public const float EnergyRegenDelay = 0.8f;  // espera antes de começar a recuperar
     public const float ExhaustRecover = 25f;     // energia mínima para voltar a correr depois de esgotar
 
+    // Dash (Espaço): ~6 m em 0,2 s, invulnerável durante o movimento.
+    public const float DashDistance = 6f;
+    public const float DashDuration = 0.2f;
+    public const float DashCost = 30f;           // energia
+    public const float DashCooldown = 0.8f;      // segundos entre dois dashes
+
+    // Pulso de cristal (Q): atordoa os inimigos por perto.
+    public const float PulseRadius = 5f;
+    public const float PulseStunTime = 3f;
+    public const int PulseStartCharges = 1;
+    public const int PulseMaxCharges = 3;
+    public const int CrystalsPerCharge = 4;      // a cada 4 cristais, +1 carga
+
+    // Barulho: inimigos que ouvem vão investigar (andar não faz barulho).
+    public const float NoiseSprintRadius = 6f;
+    public const float NoiseDashRadius = 8f;
+    public const float NoiseInterval = 0.3f;     // de quanto em quanto tempo a corrida "avisa" o barulho
+
     // ---------------- Coletáveis ----------------
     public const float HealthPackHeal = 25f;
 
     // ---------------- Vigia (inimigo de patrulha) ----------------
     public const float GuardPatrolSpeed = 2f;
-    public const float GuardChaseSpeed = 3.4f;
-    public const float GuardDetectRadius = 6f;
-    public const float GuardLoseRadius = 9f;
+    public const float GuardChaseSpeed = 3.6f;
+    public const float GuardSearchSpeed = 2.6f;
+    public const float GuardViewDistance = 9f;    // alcance do cone de visão
+    public const float GuardViewAngle = 60f;      // abertura total do cone (graus)
+    public const float GuardCloseSense = 1.6f;    // percebe o jogador colado nele, mesmo de costas
+    public const float GuardSuspicionTime = 0.6f; // "?" antes do "!" (vendo o jogador o tempo todo)
+    public const float GuardInstantSpot = 3.5f;   // mais perto que isso dentro do cone: "!" na hora
+    public const float GuardLoseSightTime = 1.5f; // sem ver o jogador por esse tempo: vai procurar
+    public const float GuardSearchTime = 2.5f;    // tempo olhando em volta no último ponto visto
     public const float GuardHitRadius = 1.2f;
     public const float GuardDamage = 20f;
 
     public const float EnemyGraceTime = 2.5f;       // inimigos não enxergam o jogador no início da fase
     public const float EnemyAttackCooldown = 1.3f;  // tempo recuando depois de acertar o jogador
+
+    // ---------------- Portas e alavancas ----------------
+    public const float LeverRadius = 1.8f;      // distância para puxar a alavanca com E
+    public const float DoorOpenTime = 0.7f;     // segundos para a porta descer
 
     // ---------------- Espinhos ----------------
     public const float SpikeHiddenTime = 2f;

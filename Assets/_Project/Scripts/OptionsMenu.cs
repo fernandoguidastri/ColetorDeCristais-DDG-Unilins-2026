@@ -90,17 +90,8 @@ public class OptionsMenu : MonoBehaviour
         if (fullscreenValue != null) fullscreenValue.text = fullscreen ? "Ligada" : "Desligada";
         if (resolutionValue != null && resolutionIndex >= 0 && resolutionIndex < resolutions.Count)
             resolutionValue.text = resolutions[resolutionIndex].x + " x " + resolutions[resolutionIndex].y;
-        if (qualityValue != null) qualityValue.text = QualityName(QualitySettings.GetQualityLevel());
-    }
-
-    static string QualityName(int index)
-    {
-        string[] names = QualitySettings.names;
-        if (index < 0 || index >= names.Length) return "?";
-        // Os níveis do template Universal 3D se chamam "Mobile" e "PC".
-        if (names[index] == "Mobile") return "Baixa";
-        if (names[index] == "PC") return "Alta";
-        return names[index];
+        if (qualityValue != null)
+            qualityValue.text = GraphicsQuality.Names[Mathf.Clamp(SaveSystem.Quality, 0, GraphicsQuality.Names.Length - 1)];
     }
 
     // ---------------- Botões ----------------
@@ -139,10 +130,10 @@ public class OptionsMenu : MonoBehaviour
 
     void ChangeQuality(int delta)
     {
-        int count = QualitySettings.names.Length;
-        int q = (QualitySettings.GetQualityLevel() + delta + count) % count;
-        QualitySettings.SetQualityLevel(q, true);
+        int count = GraphicsQuality.Names.Length;
+        int q = (Mathf.Clamp(SaveSystem.Quality, 0, count - 1) + delta + count) % count;
         SaveSystem.Quality = q;
+        GraphicsQuality.Apply();   // vale na hora, inclusive na pausa
         Changed();
     }
 

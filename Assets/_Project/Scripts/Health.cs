@@ -15,10 +15,17 @@ public class Health : MonoBehaviour
     public event Action Died;
 
     float lastHitTime = -999f;
+    float shieldUntil = -1f;
 
     void Awake()
     {
         Current = MaxHealth;
+    }
+
+    /// <summary>Ignora qualquer dano pelos próximos segundos (usado pelo dash).</summary>
+    public void SetInvulnerable(float seconds)
+    {
+        shieldUntil = Mathf.Max(shieldUntil, Time.time + seconds);
     }
 
     public bool TakeDamage(float amount)
@@ -28,6 +35,7 @@ public class Health : MonoBehaviour
         GameManager gm = GameManager.Instance;
         if (gm != null && gm.Ended) return false; // sem dano depois que a fase terminou (ex.: entrando no portal)
         if (Time.time - lastHitTime < InvulnerableTime) return false;
+        if (Time.time < shieldUntil) return false;   // dash
 
         lastHitTime = Time.time;
         Current = Mathf.Max(0f, Current - amount);

@@ -27,6 +27,7 @@ public class GameManager : MonoBehaviour
     public bool AllCrystalsCollected { get { return Crystals >= TotalCrystals; } }
 
     Health playerHealth;
+    CrystalPulse pulse;
 
     void Awake()
     {
@@ -52,6 +53,7 @@ public class GameManager : MonoBehaviour
         if (player != null)
         {
             playerHealth = player.GetComponent<Health>();
+            pulse = player.GetComponent<CrystalPulse>();
             playerHealth.Died += OnPlayerDied;
             playerHealth.Damaged += OnPlayerDamaged;
         }
@@ -91,6 +93,11 @@ public class GameManager : MonoBehaviour
             hud.SetTime(Elapsed);
             if (playerHealth != null) hud.SetHealth(playerHealth.Normalized);
             if (player != null) hud.SetEnergy(player.EnergyNormalized, player.Exhausted);
+            if (pulse != null) hud.SetPulse(pulse.Charges, Balance.PulseMaxCharges);
+
+            bool chased = false;
+            foreach (EnemyBase e in EnemyBase.All) if (e != null && e.IsChasing) { chased = true; break; }
+            hud.SetDanger(chased);
         }
     }
 
@@ -208,7 +215,7 @@ public class GameManager : MonoBehaviour
         GameSession.NewRecord = won && SaveSystem.RecordWin(GameSession.LevelNumber, GameSession.Stars, Elapsed);
 
         if (player != null) player.InputEnabled = false;
-        if (hud != null) hud.HidePrompt();
+        if (hud != null) { hud.HidePrompt(); hud.SetDanger(false); }
         GameEvents.RaiseLevelEnded(won);
 
         StartCoroutine(LoadEndScene(won));

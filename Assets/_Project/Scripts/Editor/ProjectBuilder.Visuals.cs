@@ -551,7 +551,7 @@ public static partial class ProjectBuilder
                 for (int k = 0; k < 4; k++)
                 {
                     char n = d.At(col + dc[k], row + dr[k]);
-                    if (n == '#' || n == ' ') continue;
+                    if (n == '#' || n == ' ' || n == 'D') continue;   // nada encostado nas portas
                     Vector3 dir = new Vector3(dc[k], 0f, -dr[k]);   // linha cresce para o sul (-Z)
                     Vector3 side = new Vector3(dir.z, 0f, -dir.x);
                     float along = (CellHash(col, row, 10 + k) - 0.5f) * Cell * 0.7f;

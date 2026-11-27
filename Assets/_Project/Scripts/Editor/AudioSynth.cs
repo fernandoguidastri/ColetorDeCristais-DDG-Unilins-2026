@@ -197,6 +197,66 @@ public static class AudioSynth
         return b;
     }
 
+    static float[] SfxDash()
+    {
+        // "Vush": ruído curto + varredura descendente.
+        float[] b = Buffer(0.3f);
+        Tone(b, 0f, 0.22f, 1, 1, 0.45f, Wave.Noise, 14f, false, 0.02f);
+        Tone(b, 0f, 0.2f, 900f, 250f, 0.3f, Wave.Sine, 10f, false, 0.01f);
+        return b;
+    }
+
+    static float[] SfxPulse()
+    {
+        // Onda de choque: grave descendo + brilho subindo + acorde de cristal.
+        float[] b = Buffer(1.0f);
+        Tone(b, 0f, 0.5f, 160f, 45f, 0.7f, Wave.Sine, 4f, false, 0.005f);
+        Tone(b, 0f, 0.45f, 400f, 1400f, 0.25f, Wave.Tri, 5f, false, 0.01f);
+        Tone(b, 0f, 0.12f, 1, 1, 0.3f, Wave.Noise, 25f);
+        Note(b, 0.08f, 0.8f, 88, 0.18f, Wave.Sine, 4f);   // E6
+        Note(b, 0.08f, 0.8f, 95, 0.14f, Wave.Sine, 4f);   // B6
+        return b;
+    }
+
+    static float[] SfxCharge()
+    {
+        float[] b = Buffer(0.45f);
+        Note(b, 0.00f, 0.15f, 79, 0.45f, Wave.Tri, 10f);  // G5
+        Note(b, 0.08f, 0.30f, 86, 0.45f, Wave.Tri, 8f);   // D6
+        Note(b, 0.08f, 0.30f, 91, 0.2f, Wave.Sine, 8f);   // G6
+        return b;
+    }
+
+    static float[] SfxSuspect()
+    {
+        // "Hã?": duas notas subindo, curtas e suaves.
+        float[] b = Buffer(0.4f);
+        Note(b, 0.00f, 0.12f, 62, 0.45f, Wave.Square, 10f);   // D4
+        Note(b, 0.12f, 0.20f, 69, 0.45f, Wave.Square, 9f);    // A4
+        return b;
+    }
+
+    static float[] SfxDoor()
+    {
+        // Porta de metal descendo: ronco grave + raspado.
+        float[] b = Buffer(1.0f);
+        Tone(b, 0f, 0.9f, 75f, 50f, 0.6f, Wave.Square, 2.5f, false, 0.05f);
+        Tone(b, 0f, 0.8f, 1, 1, 0.25f, Wave.Noise, 3f, false, 0.05f);
+        Tone(b, 0.75f, 0.2f, 120f, 40f, 0.6f, Wave.Sine, 12f);   // "tum" no fim
+        return b;
+    }
+
+    static float[] SfxLever()
+    {
+        // "Clac-clac" metálico.
+        float[] b = Buffer(0.35f);
+        Tone(b, 0.00f, 0.05f, 1, 1, 0.5f, Wave.Noise, 60f);
+        Tone(b, 0.00f, 0.08f, 520f, 300f, 0.4f, Wave.Square, 30f);
+        Tone(b, 0.12f, 0.05f, 1, 1, 0.5f, Wave.Noise, 60f);
+        Tone(b, 0.12f, 0.10f, 380f, 200f, 0.45f, Wave.Square, 25f);
+        return b;
+    }
+
     // ------------------------------------------------------------------
     //  Trilhas (loops sem emendas)
     // ------------------------------------------------------------------
@@ -297,6 +357,12 @@ public static class AudioSynth
         Save(Path.Combine(directory, "Sfx_Win.wav"), SfxWin(), 0.8f);
         Save(Path.Combine(directory, "Sfx_Lose.wav"), SfxLose(), 0.8f);
         Save(Path.Combine(directory, "Sfx_Click.wav"), SfxClick(), 0.7f);
+        Save(Path.Combine(directory, "Sfx_Dash.wav"), SfxDash(), 0.7f);
+        Save(Path.Combine(directory, "Sfx_Pulse.wav"), SfxPulse(), 0.85f);
+        Save(Path.Combine(directory, "Sfx_Charge.wav"), SfxCharge(), 0.7f);
+        Save(Path.Combine(directory, "Sfx_Suspect.wav"), SfxSuspect(), 0.55f);
+        Save(Path.Combine(directory, "Sfx_Door.wav"), SfxDoor(), 0.8f);
+        Save(Path.Combine(directory, "Sfx_Lever.wav"), SfxLever(), 0.7f);
 
         Save(Path.Combine(directory, "Music_Game.wav"), MusicGame(), 0.85f);
         Save(Path.Combine(directory, "Music_Menu.wav"), MusicMenu(), 0.85f);

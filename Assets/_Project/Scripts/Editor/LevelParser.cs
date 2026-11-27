@@ -42,7 +42,7 @@ public class LevelData
 public static class LevelParser
 {
     /// <summary>Caracteres válidos no mapa (além das letras minúsculas, que são pontos de rota).</summary>
-    public const string Legend = "#. PXCHS?";
+    public const string Legend = "#. PXCHS?DK";
 
     public static List<LevelData> LoadAll(string folder)
     {
@@ -186,6 +186,9 @@ public static class LevelParser
         if (crystals == 0) throw Error(d, 0, "o mapa não tem cristais 'C'");
         if (d.minCrystals < 1 || d.minCrystals > crystals)
             throw Error(d, 0, "cristais_minimos = " + d.minCrystals + ", mas o mapa tem " + crystals + " cristais");
+
+        if (d.Count('D') != d.Count('K'))
+            throw Error(d, 0, "o mapa tem " + d.Count('D') + " portas 'D' e " + d.Count('K') + " alavancas 'K' (precisam ser iguais: a n-ésima K abre a n-ésima D)");
 
         int hintSigns = d.Count('?');
         if (hintSigns != d.hints.Count)

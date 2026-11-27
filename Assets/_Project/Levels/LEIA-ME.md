@@ -45,11 +45,13 @@ Cada caractere é uma célula de **2 m x 2 m** (`Balance.CellSize`). A primeira 
 | `H` | Kit de vida (+25) |
 | `S` | Espinhos. Espinhos vizinhos sobem em sequência ("onda") |
 | `?` | Placa de dica. O texto vem da seção `[dicas]`, na ordem de leitura (linha por linha, da esquerda para a direita) |
+| `D` | Porta de metal. Fecha o corredor (bloqueia o jogador, os inimigos e a visão deles). Coloque entre duas paredes |
+| `K` | Alavanca. A n-ésima `K` do mapa (ordem de leitura) abre a n-ésima `D`; as duas ganham a mesma cor de luz |
 | `a`–`z` | Pontos de rota dos inimigos (cada letra aparece uma vez) |
 
 ## Inimigos
 
-- `vigia: a b c`: patrulha os pontos em ordem e volta ao primeiro. Nasce no primeiro ponto.
+- `vigia: a b c`: patrulha os pontos em ordem e volta ao primeiro. Nasce no primeiro ponto. Enxerga num cone de 9 m (desenhado no chão), desconfia ("?"), persegue ("!"), procura onde viu o jogador e volta à rota. Também vai investigar barulho (corrida e dash).
 - O caminho entre dois pontos seguidos deve ser livre de paredes (o vigia anda em linha reta e só desliza nas paredes).
 
 ## Regras conferidas pelo construtor
@@ -58,3 +60,4 @@ Cada caractere é uma célula de **2 m x 2 m** (`Balance.CellSize`). A primeira 
 - `cristais_minimos` não pode ser maior que o número de `C`.
 - O número de `?` precisa ser igual ao número de linhas em `[dicas]`.
 - Cada ponto de rota usado em `[inimigos]` precisa existir exatamente uma vez no mapa.
+- O número de `D` precisa ser igual ao número de `K`.

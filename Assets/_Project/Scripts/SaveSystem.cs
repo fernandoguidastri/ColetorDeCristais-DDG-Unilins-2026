@@ -11,7 +11,7 @@ public static class SaveSystem
     const string UnlockedKey = Prefix + "unlocked";
     const string MusicKey = Prefix + "opt.music";
     const string SfxKey = Prefix + "opt.sfx";
-    const string QualityKey = Prefix + "opt.quality";
+    const string QualityKey = Prefix + "opt.gfx";   // 0 Alta, 1 Média, 2 Baixa
 
     static string StarsKey(int level) { return Prefix + "L" + level + ".stars"; }
     static string TimeKey(int level) { return Prefix + "L" + level + ".time"; }
@@ -86,23 +86,18 @@ public static class SaveSystem
         set { sfxVolume = Mathf.Clamp01(value); PlayerPrefs.SetFloat(SfxKey, sfxVolume.Value); PlayerPrefs.Save(); }
     }
 
-    /// <summary>Nível de qualidade gráfica (índice de QualitySettings).</summary>
+    /// <summary>Qualidade gráfica: 0 = Alta, 1 = Média, 2 = Baixa (aplicada pelo GraphicsQuality).</summary>
     public static int Quality
     {
-        get { return PlayerPrefs.GetInt(QualityKey, QualitySettings.GetQualityLevel()); }
+        get { return PlayerPrefs.GetInt(QualityKey, 0); }
         set { PlayerPrefs.SetInt(QualityKey, value); PlayerPrefs.Save(); }
     }
 
-    /// <summary>Aplica a qualidade salva ao abrir o jogo. Resolução e tela cheia o próprio Unity já lembra.</summary>
+    /// <summary>Limpa o cache dos volumes ao abrir o jogo. Resolução e tela cheia o próprio Unity já lembra.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void ApplyOnStartup()
     {
         musicVolume = null;
         sfxVolume = null;
-        if (PlayerPrefs.HasKey(QualityKey))
-        {
-            int q = Mathf.Clamp(PlayerPrefs.GetInt(QualityKey), 0, QualitySettings.names.Length - 1);
-            if (q != QualitySettings.GetQualityLevel()) QualitySettings.SetQualityLevel(q, true);
-        }
     }
 }

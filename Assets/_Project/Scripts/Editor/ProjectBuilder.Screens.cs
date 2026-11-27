@@ -67,8 +67,8 @@ public static partial class ProjectBuilder
         Button quit = MakeButton("QuitButton", canvas.transform, "SAIR", left, new Vector2(120f, -240f), new Vector2(380f, 80f));
 
         MakeText("Controls", canvas.transform,
-            "WASD / Setas  -  mover\nShift  -  correr (gasta energia)\nE  -  interagir com o portal\nEsc ou P  -  pausar",
-            30, TextAnchor.LowerLeft, new Color(0.85f, 0.9f, 1f), new Vector2(0f, 0f), new Vector2(124f, 60f), new Vector2(900f, 180f));
+            "WASD / Setas  -  mover\nShift  -  correr (gasta energia e faz barulho)\nEspaço  -  dash (gasta energia)\nQ  -  pulso de cristal (atordoa os guardiões)\nE  -  interagir (portal, alavancas)\nEsc ou P  -  pausar",
+            26, TextAnchor.LowerLeft, new Color(0.85f, 0.9f, 1f), new Vector2(0f, 0f), new Vector2(124f, 50f), new Vector2(900f, 200f));
         Text version = MakeText("Version", canvas.transform, "", 24, TextAnchor.LowerRight, new Color(0.6f, 0.65f, 0.75f),
             new Vector2(1f, 0f), new Vector2(-30f, 20f), new Vector2(300f, 40f));
 
@@ -216,8 +216,15 @@ public static partial class ProjectBuilder
             TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(1500f, 60f));
         hud.announceText = MakeText("AnnounceText", canvas.transform, "", 38,
             TextAnchor.MiddleCenter, Color.white, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(1500f, 60f));
-        MakeText("ControlsHint", canvas.transform, "WASD mover   |   Shift correr   |   E interagir   |   Esc pausar", 24,
-            TextAnchor.MiddleLeft, new Color(0.8f, 0.8f, 0.85f, 0.8f), new Vector2(0f, 0f), new Vector2(30f, 20f), new Vector2(1000f, 36f));
+        MakeText("ControlsHint", canvas.transform, "WASD mover   |   Shift correr   |   Espaço dash   |   Q pulso   |   E interagir   |   Esc pausar", 24,
+            TextAnchor.MiddleLeft, new Color(0.8f, 0.8f, 0.85f, 0.8f), new Vector2(0f, 0f), new Vector2(30f, 20f), new Vector2(1400f, 36f));
+
+        // Cargas do pulso de cristal, abaixo das barras.
+        hud.pulseText = MakeText("PulseText", canvas.transform, "PULSO (Q)  ◆ ◇ ◇", 28, TextAnchor.MiddleLeft,
+            new Color(0.55f, 0.95f, 1f), new Vector2(0f, 1f), new Vector2(30f, -140f), new Vector2(440f, 40f), true);
+        // Aviso de perigo enquanto algum inimigo persegue o jogador.
+        hud.dangerText = MakeText("DangerText", canvas.transform, "!  VOCÊ FOI VISTO  !", 34, TextAnchor.MiddleCenter,
+            new Color(1f, 0.25f, 0.2f), new Vector2(0.5f, 1f), new Vector2(0f, -85f), new Vector2(900f, 50f), true);
 
         // Dica do tutorial (placas "?")
         Image hintBg = MakeImage("HintPanel", canvas.transform, new Color(0.05f, 0.08f, 0.15f, 0.85f));

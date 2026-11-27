@@ -23,6 +23,11 @@ public static class GameEvents
     /// <summary>A fase terminou (true = vitória).</summary>
     public static event Action<bool> LevelEnded;
 
+    /// <summary>O jogador fez barulho (posição, raio em metros). Inimigos dentro do raio vão investigar.</summary>
+    public static event Action<Vector3, float> Noise;
+
+    public static void RaiseNoise(Vector3 position, float radius) { if (Noise != null) Noise(position, radius); }
+
     public static void RaiseCrystalCollected(int current, int min, int total) { if (CrystalCollected != null) CrystalCollected(current, min, total); }
     public static void RaisePortalUnlocked() { if (PortalUnlocked != null) PortalUnlocked(); }
     public static void RaisePlayerDamaged(float amount) { if (PlayerDamaged != null) PlayerDamaged(amount); }
@@ -38,5 +43,6 @@ public static class GameEvents
         PlayerDamaged = null;
         EnemyAlerted = null;
         LevelEnded = null;
+        Noise = null;
     }
 }

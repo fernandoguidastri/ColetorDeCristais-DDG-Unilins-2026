@@ -80,6 +80,7 @@ public static partial class ProjectBuilder
             BuildMaterials();
             BuildPaletteMaterials();
             BuildProceduralMeshes();
+            BuildGameplayAssets();
             BuildPostProfiles();
             BuildAnimations();
             BuildAudio();
@@ -373,13 +374,17 @@ public static partial class ProjectBuilder
         AudioSynth.RenderAll(Application.dataPath + "/_Project/Audio");
         AssetDatabase.Refresh();
 
-        string[] names = { "Sfx_Collect", "Sfx_Heal", "Sfx_Hurt", "Sfx_Spike", "Sfx_Alert",
-                           "Sfx_PortalReady", "Sfx_Win", "Sfx_Lose", "Sfx_Click", "Music_Game", "Music_Menu" };
+        // Um arquivo por nome do enum Sfx (Sfx_Collect, Sfx_Dash...) + as músicas.
+        List<string> names = new List<string>();
+        foreach (string s in System.Enum.GetNames(typeof(Sfx))) names.Add("Sfx_" + s);
+        names.Add("Music_Game");
+        names.Add("Music_Menu");
         foreach (string n in names)
         {
             string path = AudioDir + "/" + n + ".wav";
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
             clips[n] = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            if (clips[n] == null) throw new System.Exception("Som não gerado: " + n + ".wav (falta a função no AudioSynth?)");
         }
     }
 
@@ -387,12 +392,10 @@ public static partial class ProjectBuilder
     {
         GameObject go = new GameObject("AudioManager");
         AudioManager am = go.AddComponent<AudioManager>();
-        // A ordem segue o enum Sfx: Collect, Heal, Hurt, Spike, Alert, PortalReady, Win, Lose, Click
-        am.sfxClips = new AudioClip[]
-        {
-            clips["Sfx_Collect"], clips["Sfx_Heal"], clips["Sfx_Hurt"], clips["Sfx_Spike"], clips["Sfx_Alert"],
-            clips["Sfx_PortalReady"], clips["Sfx_Win"], clips["Sfx_Lose"], clips["Sfx_Click"]
-        };
+        // A ordem do array segue o enum Sfx.
+        string[] sfxNames = System.Enum.GetNames(typeof(Sfx));
+        am.sfxClips = new AudioClip[sfxNames.Length];
+        for (int i = 0; i < sfxNames.Length; i++) am.sfxClips[i] = clips["Sfx_" + sfxNames[i]];
         am.music = musicName != null ? clips[musicName] : null;
         am.musicVolume = musicVolume;
         return am;
@@ -638,6 +641,7 @@ public static partial class ProjectBuilder
         BuildEffectPrefab("HealBurst", "Mat_HealthPack", 14, 0.10f, 0.22f);
         BuildEffectPrefab("HitBurst", "Mat_HitSpark", 20, 0.08f, 0.20f);
 
+        BuildPulseRingPrefab();
         BuildPlayerPrefab();
         BuildCollectiblePrefab("Crystal", CollectibleType.Crystal, "Mat_Crystal");
         BuildCollectiblePrefab("HealthPack", CollectibleType.HealthPack, "Mat_HealthPack");
@@ -703,6 +707,9 @@ public static partial class ProjectBuilder
         root.AddComponent<Health>();
         PlayerController pc = root.AddComponent<PlayerController>();
         pc.hitEffect = prefabs["HitBurst"];
+        CrystalPulse pulse = root.AddComponent<CrystalPulse>();
+        pulse.ringEffect = prefabs["PulseRing"];
+        pc.dashTrail = BuildDashTrail(root.transform);
 
         Animator animator = root.AddComponent<Animator>();
         animator.runtimeAnimatorController = playerController;
@@ -823,9 +830,14 @@ public static partial class ProjectBuilder
         ep.animator = animator;
 
         Transform model = Empty("Model", root.transform, Vector3.zero);
+        ep.model = model;
         Prim(PrimitiveType.Sphere, "Body", model, new Vector3(0f, 0.8f, 0f), new Vector3(1.2f, 1.2f, 1.2f), M("Mat_Enemy"));
-        Prim(PrimitiveType.Sphere, "EyeL", model, new Vector3(-0.25f, 0.95f, 0.5f), new Vector3(0.22f, 0.22f, 0.22f), M("Mat_EnemyEye"));
-        Prim(PrimitiveType.Sphere, "EyeR", model, new Vector3(0.25f, 0.95f, 0.5f), new Vector3(0.22f, 0.22f, 0.22f), M("Mat_EnemyEye"));
+        // Olhos: a cor muda com o estado (verde, amarelo, vermelho, azul) pelo EnemyBase.
+        ep.eyes = new Renderer[]
+        {
+            Prim(PrimitiveType.Sphere, "EyeL", model, new Vector3(-0.25f, 0.95f, 0.5f), new Vector3(0.24f, 0.24f, 0.24f), M("Mat_EnemyEye")).GetComponent<Renderer>(),
+            Prim(PrimitiveType.Sphere, "EyeR", model, new Vector3(0.25f, 0.95f, 0.5f), new Vector3(0.24f, 0.24f, 0.24f), M("Mat_EnemyEye")).GetComponent<Renderer>(),
+        };
         Prim(PrimitiveType.Cube, "HornL", model, new Vector3(-0.32f, 1.45f, 0f), new Vector3(0.14f, 0.45f, 0.14f), M("Mat_Horn"), false, new Vector3(0f, 0f, 20f));
         Prim(PrimitiveType.Cube, "HornR", model, new Vector3(0.32f, 1.45f, 0f), new Vector3(0.14f, 0.45f, 0.14f), M("Mat_Horn"), false, new Vector3(0f, 0f, -20f));
         // Cristais vermelhos nas costas: o guardião é "contaminado" pelos cristais da mina e fica visível no escuro.
@@ -833,6 +845,8 @@ public static partial class ProjectBuilder
         MeshObject("SpikeB", model, "Mesh_Crystal", M("Mat_EnemySpike"), new Vector3(-0.3f, 1.05f, -0.45f), Vector3.one * 0.5f, new Vector3(-45f, 0f, 30f));
         MeshObject("SpikeC", model, "Mesh_Crystal", M("Mat_EnemySpike"), new Vector3(0.3f, 1.05f, -0.45f), Vector3.one * 0.5f, new Vector3(-45f, 0f, -30f));
 
+        AddEnemyVision(root, Balance.GuardViewDistance, Balance.GuardViewAngle);
+        AddEnemyIcon(root, 2.4f);
         SavePrefab(root, "Enemy");
     }
 

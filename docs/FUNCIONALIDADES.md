@@ -65,3 +65,13 @@ Preenchida pelo Claude Code à medida que os itens do plano são concluídos ou 
 | Texturas de tijolo e piso xadrez | Retirada | 27/11 | Substituídas por rocha e piso de pedra |
 | Captura de tela com F12 | Implementada | 27/11 | `ScreenshotCapture`; para o DGD, os slides e o itch.io |
 | Estalactites | Retirada | 27/11 | A câmera de cima não as mostraria |
+| Dash (Espaço) com custo de energia, recarga e invulnerabilidade | Implementada | 27/11 | Fase 2 do plano |
+| Pulso de cristal (Q) com cargas, atordoamento e HUD | Implementada | 27/11 | Resposta ativa às ameaças |
+| Inimigo de patrulha | Modificada | 27/11 | Virou o **vigia**: cone de visão desenhado no chão, estados com "?"/"!", procura e retorno, olhos coloridos por estado; base `EnemyBase` |
+| Detecção por raio fixo (6 m em volta) | Retirada | 27/11 | Substituída pelo cone de visão bloqueado por paredes |
+| Barulho (correr e dash atraem os vigias) | Implementada | 27/11 | O Caçador (que também ouve) ainda vai entrar |
+| Portas e alavancas (cores de ligação) | Implementada | 27/11 | `D` e `K` no mapa |
+| Aviso "VOCÊ FOI VISTO" no HUD | Implementada | 27/11 | Indicador de perigo do plano |
+| Contador de FPS (F3) e teste de desempenho (`unity.ps1 perf`) | Implementada | 27/11 | Validar desempenho em outros PCs |
+| Qualidade gráfica (Opções) | Modificada | 27/11 | Agora Alta/Média/Baixa próprias do jogo; antes dependia dos níveis do Unity e não funcionava no build |
+| NavMesh | Retirada (por ora) | 27/11 | Decisão do aluno: só se sobrar tempo; o desvio de paredes atual atende às fases |

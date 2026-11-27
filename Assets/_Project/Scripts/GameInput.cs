@@ -60,6 +60,52 @@ public static class GameInput
         }
     }
 
+    public static bool DashPressed
+    {
+        get
+        {
+#if ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.Space);
+#elif ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            return k != null && k.spaceKey.wasPressedThisFrame;
+#else
+            return false;
+#endif
+        }
+    }
+
+    public static bool PulsePressed
+    {
+        get
+        {
+#if ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.Q);
+#elif ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            return k != null && k.qKey.wasPressedThisFrame;
+#else
+            return false;
+#endif
+        }
+    }
+
+    /// <summary>F3: liga/desliga o contador de FPS (para conferir o desempenho em outros PCs).</summary>
+    public static bool FpsTogglePressed
+    {
+        get
+        {
+#if ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.F3);
+#elif ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            return k != null && k.f3Key.wasPressedThisFrame;
+#else
+            return false;
+#endif
+        }
+    }
+
     public static bool ScreenshotPressed
     {
         get

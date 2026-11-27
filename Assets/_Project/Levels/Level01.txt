@@ -27,7 +27,7 @@ tempo_meta = 150
 #....C........SS.....#
 #.......c............#
 #.............C..H.h.#
-#.P.?................#
+#.P.?..?.............#
 #....................#
 ######################
 
@@ -37,4 +37,5 @@ vigia: d e f g
 vigia: h i j
 
 [dicas]
-? = Colete cristais para abrir o portal. SHIFT corre, mas gasta energia!
+? = Colete cristais para abrir o portal. SHIFT corre, mas faz barulho!
+? = ESPAÇO: dash rápido. Q: pulso que atordoa os guardiões por perto.

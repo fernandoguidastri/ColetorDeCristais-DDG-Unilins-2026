@@ -50,6 +50,9 @@ public static partial class ProjectBuilder
         Transform traps = new GameObject("Traps").transform;
         Transform hints = new GameObject("Hints").transform;
         Dictionary<char, Vector3> waypoints = new Dictionary<char, Vector3>();
+        List<Door> doors = new List<Door>();
+        List<Vector3> leverCells = new List<Vector3>();
+        Transform mechanisms = new GameObject("Mechanisms").transform;
         GameObject player = null;
         int crystalCount = 0, packCount = 0, trapCount = 0, hintCount = 0;
         float spikeCycle = Balance.SpikeHiddenTime + Balance.SpikeWarningTime + Balance.SpikeActiveTime;
@@ -102,9 +105,24 @@ public static partial class ProjectBuilder
                     case '?':
                         MakeHintSign(hints, pos, d.hints[hintCount], ++hintCount);
                         break;
+
+                    case 'D':
+                    {
+                        // A porta atravessa o corredor: paredes à esquerda/direita → porta no eixo X.
+                        bool wallsSideways = d.At(col - 1, row) == '#' || d.At(col + 1, row) == '#';
+                        doors.Add(MakeDoor(mechanisms, pos, wallsSideways, doors.Count, doors.Count + 1));
+                        break;
+                    }
+
+                    case 'K':
+                        leverCells.Add(pos);
+                        break;
                 }
             }
         }
+
+        // A n-ésima alavanca (ordem de leitura do mapa) abre a n-ésima porta.
+        for (int i = 0; i < leverCells.Count; i++) MakeLever(mechanisms, leverCells[i], i, doors[i], i + 1);
 
         // ---------- Inimigos ----------
         Transform enemies = new GameObject("Enemies").transform;

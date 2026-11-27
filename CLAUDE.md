@@ -21,6 +21,8 @@ Instruções para o Claude Code neste projeto. Leia este arquivo inteiro antes d
 - `ProjectBuilder.Levels.cs`: uma cena por arquivo `Levels/LevelNN.txt` (lido por `LevelParser.cs`). Piso e paredes viram malhas em `Meshes/`.
 - `ProjectBuilder.Screens.cs`: menu (seleção de fases, opções), HUD e pausa, Vitória e Game Over.
 - `ProjectBuilder.Visuals.cs`: paletas por fase (`paleta:` no `.txt`: azul, ambar, roxo), perfis de pós-processamento (`PostFX/`), neblina e luz, malhas procedurais (cristal, rochas, aglomerados, anel do portal), partículas de ambiente e decoração automática das paredes. **Ajustes visuais:** confira nas fotos do `smoke` (paredes e chão precisam se distinguir; nada emissivo pode estourar para branco).
+- `ProjectBuilder.Gameplay.cs`: materiais transparentes (`MakeTransparentMat`), anel do pulso, rastro do dash, cone e ícone dos inimigos (`AddEnemyVision`, `AddEnemyIcon`), portas e alavancas (`MakeDoor`, `MakeLever`, cores de ligação).
+- Sons: cada valor do `enum Sfx` vira `Audio/Sfx_<Nome>.wav`; som novo = valor no enum + função no `AudioSynth.RenderAll` (o construtor acusa erro se faltar).
 
 Ao rodar, ele **apaga e recria** os assets gerados. Arquivos novos do construtor também nascem como `partial class`.
 
@@ -36,9 +38,12 @@ Scripts de jogo (sem namespace, sem asmdef):
 - `Balance`: **todos os números de ajuste** (velocidades, dano, tempos). Os scripts leem as constantes diretamente; não crie campos públicos de ajuste nos componentes.
 - `GameEvents`: eventos globais estáticos (cristal coletado, portal liberado, dano, inimigo alertou, fim de fase). Quem se inscreve cancela no `OnDestroy`.
 - `GameManager`: cristais (mínimo e total vêm do `LevelInfo` da cena), tempo, pausa (`Paused`), fim de partida (`Ended`), estrelas, reiniciar e sair. `Win()` é ignorado na pausa. `GameSession`: resultado da última partida (atravessa a troca de cena). `SaveSystem`: progresso por fase e opções (PlayerPrefs, prefixo `cdc.v2.`).
-- `PlayerController`: movimento com `CharacterController`, corrida com energia, piscar na invulnerabilidade. `Health`: vida, eventos `Damaged`, `Died`.
-- `EnemyPatrol`: patrulha por waypoints, perseguição, desvio de obstáculos, carência inicial e recuo após acertar. `SpikeTrap`: ciclo escondido → aviso → ativo.
+- `PlayerController`: movimento com `CharacterController`, corrida com energia (faz barulho), dash (Espaço, `TryDash`), piscar na invulnerabilidade. `CrystalPulse`: pulso (Q, `TryPulse`) com cargas. `Health`: vida, eventos `Damaged`, `Died`, `SetInvulnerable` (dash).
+- `EnemyBase`: base de todos os inimigos (lista estática `All`, estados, visão em cone com raycast, movimento com desvio de paredes, dano ao encostar, recuo, `Stun`, reação ao `GameEvents.Noise`, cor dos olhos/cone e ícone por estado). `EnemyPatrol` é o **vigia** (patrulha → "?" → "!" → procura → retorno). `VisionCone`: cone no chão cortado pelas paredes. `EnemyIcon`: "?"/"!"/estrela num Canvas de mundo. **Inimigo novo herda de `EnemyBase`** e implementa `Think()` e `Damage`.
+- `SpikeTrap`: ciclo escondido → aviso → ativo. `Door` + `Lever`: alavanca (E) abre a porta ligada. `ExpandingRing`: anel do pulso.
 - `Collectible`: cristal e kit de vida. `Portal`: liberado com o mínimo de cristais, ativado com E. `HintZone`: placa de dica.
+- `GraphicsQuality`: qualidade Alta/Média/Baixa própria do jogo (`SaveSystem.Quality`), aplicada a cada cena (sombra da lanterna, pós-processamento, luzes e poeira decorativas). Não usa os níveis do `QualitySettings` (no Windows só existe "PC").
+- `FpsCounter`: F3 mostra o FPS. `PerfTest`: medição de desempenho, ativa só com `-perftest`.
 - `GameInput`: **única porta de entrada** do teclado (funciona com o Input Manager antigo e com o Input System).
 - Interface: `HUDController`, `MainMenu`, `LevelSelect`, `OptionsMenu`, `EndScreen`, `CreditsPanel` + `CreditsData` (texto dos créditos), `ScreenFader` (transições com tempo unscaled). `AudioManager` (enum `Sfx`, música, pausa do áudio, volumes do `SaveSystem`), `CameraFollow` (seguir e tremer).
 - `ScreenshotCapture`: F12 salva capturas em `Capturas/` (criado sozinho ao carregar a primeira cena, sobrevive às trocas de cena).
@@ -67,7 +72,7 @@ Scripts de jogo (sem namespace, sem asmdef):
 "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "<pasta do projeto>" -logFile "<pasta do projeto>\Logs\batch.log"
 ```
 
-- **Atalho pronto:** `.\tools\unity.ps1 compile|build|windows|smoke|all` (lê a versão de `ProjectVersion.txt`, recusa rodar com o Unity aberto e mostra só as linhas importantes do log). Chame com `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\unity.ps1 <ação>`.
+- **Atalho pronto:** `.\tools\unity.ps1 compile|build|windows|smoke|perf|all` (`perf` abre o jogo numa janela 1920x1080 e mede o FPS de cada fase em cada qualidade) (lê a versão de `ProjectVersion.txt`, recusa rodar com o Unity aberto e mostra só as linhas importantes do log). Chame com `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\unity.ps1 <ação>`.
 - **Verificação padrão ao fim de cada item:** `all` (construtor + build + teste automático). O `smoke` roda o `.exe` sem janela, percorre todas as fases e salva fotos das telas em `Logs/smoke_*.png`. **Olhe as fotos** (ferramenta Read) para conferir mudanças visuais.
 - Só compilar: o comando acima.
 - Construir o projeto: acrescente `-executeMethod BatchTools.BuildProject`. Gerar o build para Windows: `-executeMethod BatchTools.BuildWindows`. A classe `BatchTools` é criada na Fase 0 do plano. Ela chama o construtor sem janelas de diálogo e termina com `EditorApplication.Exit(0)` em caso de sucesso, ou `Exit(1)` em caso de erro.
@@ -99,6 +104,8 @@ Scripts de jogo (sem namespace, sem asmdef):
   - O inimigo recua 1,3 s depois de acertar.
   - Sair para o menu pela pausa mantém a partida congelada durante o fade.
   - Depois do fim da fase (`GameManager.Ended`), nada fere o jogador e os inimigos param.
+  - Dash e pulso não funcionam com o jogo pausado (`Time.timeScale` 0).
+  - Portas fechadas bloqueiam o jogador, os inimigos e a visão deles.
 
 ## Créditos e licenças
 

@@ -21,6 +21,8 @@ public class HUDController : MonoBehaviour
     public Text announceText;
     public Text hintText;
     public GameObject hintBackground;
+    public Text pulseText;           // cargas do pulso de cristal (Q)
+    public Text dangerText;          // "VOCÊ FOI VISTO!" enquanto algum inimigo persegue
 
     [Header("Outros")]
     public Image damageOverlay;
@@ -34,11 +36,14 @@ public class HUDController : MonoBehaviour
     float announceTimer;
     float hintTimer;
     float lastHealth = 1f;
+    int lastCharges = -1;
+    bool danger;
 
     void Start()
     {
         HidePrompt();
         if (hintBackground != null) hintBackground.SetActive(false);
+        if (dangerText != null) dangerText.enabled = false;
         if (damageOverlay != null)
         {
             Color c = damageOverlay.color;
@@ -79,6 +84,32 @@ public class HUDController : MonoBehaviour
                 k = 0.6f + 0.4f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 6f));
             healthFillImage.color = new Color(healthColor.r * k, healthColor.g * k, healthColor.b * k, 1f);
         }
+
+        // Aviso de perigo pulsando.
+        if (danger && dangerText != null)
+        {
+            Color c = dangerText.color;
+            c.a = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f));
+            dangerText.color = c;
+        }
+    }
+
+    /// <summary>Mostra as cargas do pulso como losangos cheios e vazios.</summary>
+    public void SetPulse(int charges, int max)
+    {
+        if (pulseText == null || charges == lastCharges) return;
+        lastCharges = charges;
+        string s = "PULSO (Q) ";
+        for (int i = 0; i < max; i++) s += i < charges ? " ◆" : " ◇";
+        pulseText.text = s;
+        pulseText.color = charges > 0 ? new Color(0.55f, 0.95f, 1f) : new Color(0.6f, 0.65f, 0.75f);
+    }
+
+    public void SetDanger(bool on)
+    {
+        if (on == danger || dangerText == null) return;
+        danger = on;
+        dangerText.enabled = on;
     }
 
     static void SetBar(RectTransform fill, float value)

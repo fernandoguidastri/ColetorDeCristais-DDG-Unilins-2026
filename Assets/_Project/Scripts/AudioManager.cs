@@ -1,6 +1,10 @@
 using UnityEngine;
 
-/// <summary>Efeitos sonoros do jogo (a ordem segue o array sfxClips do AudioManager).</summary>
+/// <summary>
+/// Efeitos sonoros do jogo. Cada nome corresponde a um arquivo Audio/Sfx_Nome.wav gerado pelo AudioSynth;
+/// o construtor monta o array sfxClips do AudioManager na ordem deste enum. Som novo: acrescente aqui
+/// e crie a função correspondente no AudioSynth.
+/// </summary>
 public enum Sfx
 {
     Collect,
@@ -11,7 +15,13 @@ public enum Sfx
     PortalReady,
     Win,
     Lose,
-    Click
+    Click,
+    Dash,
+    Pulse,
+    Charge,
+    Suspect,
+    Door,
+    Lever
 }
 
 /// <summary>

@@ -6,13 +6,14 @@
 #   .\tools\unity.ps1 build      → roda o construtor (Coletor de Cristais > Construir Projeto Completo)
 #   .\tools\unity.ps1 windows    → gera o build para Windows em Build_Windows\
 #   .\tools\unity.ps1 smoke      → teste automático no build (percorre todas as fases sozinho)
+#   .\tools\unity.ps1 perf       → mede o FPS de cada fase numa janela 1920x1080 (abre o jogo na tela)
 #   .\tools\unity.ps1 all        → construtor + build para Windows + teste automático
 #
 # Se o Unity estiver em outro lugar, defina a variável UNITY_EXE antes:
 #   $env:UNITY_EXE = "C:\caminho\Unity.exe"
 
 param(
-    [ValidateSet("compile", "build", "windows", "smoke", "all")]
+    [ValidateSet("compile", "build", "windows", "smoke", "perf", "all")]
     [string]$Action = "compile"
 )
 
@@ -93,12 +94,28 @@ function Invoke-SmokeTest {
     return 1
 }
 
+function Invoke-PerfTest {
+    $exe = Join-Path $project "Build_Windows\ColetorDeCristais.exe"
+    if (-not (Test-Path $exe)) { Write-Host "Build não encontrado. Rode antes: .\tools\unity.ps1 windows" -ForegroundColor Red; return 4 }
+    $log = Join-Path $project "Logs\perf.log"
+    Write-Host "==> Teste de desempenho em 1920x1080, janela normal (log: Logs\perf.log). Leva cerca de 1 minuto." -ForegroundColor Cyan
+    # Sem -batchmode: a placa de vídeo desenha de verdade numa janela.
+    $proc = Start-Process -FilePath $exe -ArgumentList "-perftest -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile `"$log`"" -PassThru
+    if (-not $proc.WaitForExit(240000)) { $proc.Kill(); Write-Host "Tempo esgotado (4 min)." -ForegroundColor Red; return 5 }
+    $lines = Select-String -Path $log -Pattern "\[PerfTest\]", "Exception" | ForEach-Object { $_.Line.Trim() } | Select-Object -Unique
+    foreach ($l in $lines) { Write-Host "   $l" }
+    if (($lines | Where-Object { $_ -match "\[PerfTest\] FIM" }).Count -gt 0) { Write-Host "OK" -ForegroundColor Green; return 0 }
+    Write-Host "FALHOU. Veja Logs\perf.log" -ForegroundColor Red
+    return 1
+}
+
 $code = 0
 switch ($Action) {
     "compile" { $code = Invoke-Unity "" "batch_compile.log" }
     "build"   { $code = Invoke-Unity "BatchTools.BuildProject" "batch_build.log" }
     "windows" { $code = Invoke-Unity "BatchTools.BuildWindows" "batch_windows.log" }
     "smoke"   { $code = Invoke-SmokeTest }
+    "perf"    { $code = Invoke-PerfTest }
     "all" {
         $code = Invoke-Unity "BatchTools.BuildProject" "batch_build.log"
         if ($code -eq 0) { $code = Invoke-Unity "BatchTools.BuildWindows" "batch_windows.log" }

@@ -43,6 +43,8 @@ O plano completo (seções 2 a 5) continua sendo a visão do jogo. Com o prazo d
 | Dom 29/11 | Fase 4: as 3 fases e o balanceamento. Se sobrar tempo, 1 item [I] (caçador ou lasers). À tarde, teste com 2 ou 3 pessoas. **A partir de ~20h, só correções**, depois build final e capturas |
 | Seg 30/11 | Aluno: build final testado, vídeo, itch.io, DGD, Post Mortem, slides, ZIPs e envio. Claude: deixa prontos antes os rascunhos de `ITCH_PAGINA.md`, `ROTEIRO_VIDEO.md`, `LEIA-ME.txt` e esboços do DGD e do Post Mortem |
 
+**Atualização (27/11):** o cronograma por dia deixou de ser fixo. A pedido do aluno, adiantamos o que estava previsto para os dias seguintes enquanto ele tem tempo para acompanhar: Fase 3 e Fase 2 [E] feitas na sexta. Os limites continuam: desenvolvimento até domingo, só correções a partir de ~20h e entregáveis na segunda.
+
 **Escopo (decidido com o aluno em 26/11):** nada é cortado de antemão. Os itens que não cabem no núcleo acima formam um **bloco extra**, feito **nesta ordem** depois que o núcleo do dia estiver pronto. Cada item vai num commit próprio. O que não couber até domingo à noite é registrado em `FUNCIONALIDADES.md` como "retirada (prazo)".
 
 - **Voltam para a Fase 1** (baratos e úteis para o resto): `Balance`, `GameEvents`, opções de resolução e qualidade.
@@ -271,11 +273,11 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 
 ### Fase 2 — Jogabilidade central
 
-- [ ] [E] Dash com energia, recarga e invulnerabilidade.
-- [ ] [E] Pulso de cristal com cargas, atordoamento e HUD.
-- [ ] [E] Vigia refeito: estados, visão em cone com raycast, cone desenhado no chão, "?" e "!", olhos por estado. Decidir NavMesh com o aluno (pacote AI Navigation) ou manter o desvio atual melhorado.
-- [ ] [E] Portas e alavancas.
-- [ ] [I] Sistema de barulho (correr e dash) e Caçador.
+- [x] [E] Dash com energia, recarga e invulnerabilidade.
+- [x] [E] Pulso de cristal com cargas, atordoamento e HUD.
+- [x] [E] Vigia refeito: estados, visão em cone com raycast, cone desenhado no chão, "?" e "!", olhos por estado. **Decisão:** sem NavMesh (o aluno deixou para "se sobrar tempo"); mantido o desvio de paredes, agora na base comum `EnemyBase`.
+- [x] [E] Portas e alavancas.
+- [ ] [I] Sistema de barulho (correr e dash) e Caçador. **Barulho feito** (o vigia já investiga); falta o Caçador.
 - [ ] [I] Sentinela com alarme.
 - [ ] [I] Lasers.
 - [ ] [S] Piso rachado, placa de pressão e power-ups.
@@ -341,7 +343,7 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 - [ ] Progresso e opções continuam após fechar e abrir o jogo. "Apagar progresso" funciona.
 - [ ] Todas as fases podem ser concluídas e nenhuma área deixa o jogador preso.
 - [ ] Créditos completos e corretos, com o nome do aluno.
-- [ ] Desempenho: cerca de 60 fps em 1080p no PC do aluno.
+- [ ] Desempenho: cerca de 60 fps em 1080p no PC do aluno. Medir com `.\tools\unity.ps1 perf` (todas as fases, nas qualidades Alta, Média e Baixa) e, em outros PCs, com o contador F3.
 
 ## 7. Riscos
 
