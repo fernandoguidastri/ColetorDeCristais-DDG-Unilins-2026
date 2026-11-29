@@ -357,7 +357,7 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
   - Copia `LICENSE_DejaVu.txt` e um `LEIA-ME.txt` com controles e créditos para a pasta.
 - [ ] [E] Teste completo no **build** (não só no editor), com o checklist da seção 6.
 - [ ] [E] Atualizar `CreditsData.cs`, `docs/ASSETS_E_LICENCAS.md`, `docs/FUNCIONALIDADES.md` e o diário.
-- [ ] [E] Rascunhar `docs/ITCH_PAGINA.md` (descrição, objetivo, controles, como jogar, créditos) e `docs/ROTEIRO_VIDEO.md` (o que mostrar em 1–3 min e em que ordem).
+- [x] [E] Rascunhar `docs/ITCH_PAGINA.md` (descrição, objetivo, controles, como jogar, créditos) e `docs/ROTEIRO_VIDEO.md` (o que mostrar em 1–3 min e em que ordem). Feito em 29/11, já com o Modo Sobrevivência.
 - [ ] [E] Lembrar o aluno dos itens que ele produz fora do Unity: DGD, Post Mortem, slides, vídeo, página do itch.io e ZIPs na estrutura do enunciado.
 
 **Pronto quando:** o build abre em outro PC, o jogo pode ser jogado do início ao fim e todos os itens do checklist do enunciado estão prontos.
