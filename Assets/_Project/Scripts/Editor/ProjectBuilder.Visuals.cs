@@ -29,6 +29,8 @@ public static partial class ProjectBuilder
         public Color decor;          // cristais decorativos (emissivos)
         public Color filter;         // filtro de cor do pós-processamento
         public Color bloomTint;
+        public float vignette = 0.32f;   // escurecimento das bordas da tela
+        public float exposure = 0.3f;    // brilho geral do pós-processamento
     }
 
     static readonly Dictionary<string, Palette> palettes = new Dictionary<string, Palette>
@@ -51,6 +53,15 @@ public static partial class ProjectBuilder
             sun = new Color(0.8f, 0.55f, 1f), sunIntensity = 0.55f,
             wall = new Color(0.78f, 0.64f, 0.9f), floor = new Color(0.5f, 0.42f, 0.6f),
             decor = new Color(1f, 0.25f, 0.8f), filter = new Color(1.02f, 0.94f, 1.05f), bloomTint = new Color(1f, 0.75f, 1f) } },
+        // Arena do Modo Sobrevivência: "caverna de cristal viva". Bem mais clara que as fases de furtividade
+        // (aqui é preciso ver a horda chegando de todos os lados), neblina rala e vinheta leve.
+        { "cristal", new Palette {
+            name = "cristal",
+            ambient = new Color(0.5f, 0.47f, 0.66f), fog = new Color(0.1f, 0.08f, 0.17f), fogDensity = 0.011f,
+            sun = new Color(0.78f, 0.8f, 1f), sunIntensity = 1.05f,
+            wall = new Color(0.8f, 0.74f, 0.95f), floor = new Color(0.66f, 0.62f, 0.78f),
+            decor = new Color(0.6f, 0.4f, 1f), filter = new Color(1f, 0.98f, 1.03f), bloomTint = new Color(0.85f, 0.85f, 1f),
+            vignette = 0.18f, exposure = 0.45f } },
     };
 
     static Palette GetPalette(string name)
@@ -146,14 +157,14 @@ public static partial class ProjectBuilder
             bloom.tint.Override(p.bloomTint);
 
             Vignette vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.32f);
+            vignette.intensity.Override(p.vignette);
             vignette.smoothness.Override(0.45f);
 
             Tonemapping tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.ACES);
 
             ColorAdjustments color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.Override(0.3f);
+            color.postExposure.Override(p.exposure);
             color.contrast.Override(12f);
             color.saturation.Override(15f);
             color.colorFilter.Override(p.filter);
@@ -520,7 +531,11 @@ public static partial class ProjectBuilder
         return (h & 0xFFFFFF) / (float)0x1000000;
     }
 
-    static void DecorateLevel(LevelData d, Palette p, Transform parent)
+    /// <summary>
+    /// Decoração das paredes. skip = células de parede que não recebem decoração (na arena, as formações de cristal
+    /// têm decoração própria); density multiplica a quantidade; crystalMats troca a cor dos cristais (sorteada por célula).
+    /// </summary>
+    static void DecorateLevel(LevelData d, Palette p, Transform parent, bool[,] skip = null, float density = 1f, Material[] crystalMats = null)
     {
         Transform decor = new GameObject("Decor").transform;
         decor.SetParent(parent, false);
@@ -535,10 +550,12 @@ public static partial class ProjectBuilder
             for (int col = 0; col < d.Width; col++)
             {
                 if (d.At(col, row) != '#') continue;
+                if (skip != null && skip[col, row]) continue;
                 Vector3 wallPos = CellToWorld(d, col, row);
+                if (crystalMats != null) crystalMat = crystalMats[(int)(CellHash(col, row, 90) * crystalMats.Length) % crystalMats.Length];
 
                 // Rochas no topo das paredes quebram o aspecto de "caixa".
-                if (CellHash(col, row, 1) < 0.28f)
+                if (CellHash(col, row, 1) < 0.28f * density)
                 {
                     string rock = "Mesh_Rock_" + (int)(CellHash(col, row, 2) * 3f);
                     float s = 0.8f + CellHash(col, row, 3) * 0.8f;   // baixas: não podem esconder o jogador
@@ -558,7 +575,7 @@ public static partial class ProjectBuilder
                     Vector3 edge = wallPos + dir * (Cell * 0.5f) + side * along;
                     float roll = CellHash(col, row, 20 + k);
 
-                    if (roll < 0.12f)
+                    if (roll < 0.12f * density)
                     {
                         string mesh = "Mesh_Cluster_" + (int)(CellHash(col, row, 30 + k) * 3f);
                         float s = 0.7f + CellHash(col, row, 40 + k) * 0.6f;
@@ -568,7 +585,7 @@ public static partial class ProjectBuilder
                             Vector3.one * s, tilt.eulerAngles);
                         g.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
                     }
-                    else if (roll < 0.22f)
+                    else if (roll < 0.22f * density)
                     {
                         string rock = "Mesh_Rock_" + (int)(CellHash(col, row, 50 + k) * 3f);
                         float s = 0.6f + CellHash(col, row, 60 + k) * 0.5f;
@@ -591,6 +608,12 @@ public static partial class ProjectBuilder
             Light l = lg.AddComponent<Light>();
             l.type = LightType.Point;
             l.color = p.decor;
+            if (crystalMats != null)
+            {
+                // Luz da mesma cor do cristal sorteado (emissão normalizada para o maior canal = 1).
+                Color e = child.GetComponent<MeshRenderer>().sharedMaterial.GetColor("_EmissionColor");
+                l.color = e / Mathf.Max(0.001f, e.maxColorComponent);
+            }
             l.range = 5f;
             l.intensity = 2.5f;
             l.shadows = LightShadows.None;

@@ -1,5 +1,5 @@
 // Arena do Modo Sobrevivência: Caverna da Horda.
-// Uma caverna aberta (80 x 68 m) com pedras espalhadas, que servem de obstáculo para escapar da horda.
+// Uma caverna aberta (80 x 68 m). Os blocos # do meio viram formações de cristal (obstáculos para escapar da horda).
 // O jogador começa no centro; o portal fica ao norte e só abre quando o tempo de "duracao" acaba.
 // Os inimigos nascem sozinhos durante a partida (fora da tela), por isso não há vigias no mapa.
 // Os cristais 'C' dão experiência extra; os kits 'H' recuperam vida.
@@ -7,9 +7,9 @@
 [fase]
 nome = Caverna da Horda
 modo = sobrevivencia
-paleta = roxo
+paleta = cristal         // "caverna de cristal viva": mais clara que as fases (ver ProjectBuilder.Visuals.cs)
 duracao = 600          // segundos até o portal abrir (10 minutos)
-meta_abates = 1500     // estrela: derrotar este número de inimigos
+meta_abates = 1300     // estrela: derrotar este número de inimigos
 meta_nivel = 25        // estrela: chegar a este nível
 
 [mapa]

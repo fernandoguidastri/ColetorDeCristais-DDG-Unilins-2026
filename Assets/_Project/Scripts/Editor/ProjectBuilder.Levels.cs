@@ -40,19 +40,22 @@ public static partial class ProjectBuilder
 
         Palette palette = GetPalette(d.palette);
         Camera cam = SetupEnvironment(palette.ambient, palette.fog, true);
-        ApplyAtmosphere(cam, palette);
-        if (d.survival)
-        {
-            // Arena: mais clara e com menos neblina que as fases de furtividade. Aqui o jogador precisa
-            // enxergar a horda chegando de todos os lados (na furtividade, o escuro é parte do clima).
-            RenderSettings.ambientLight = palette.ambient * 1.6f;
-            RenderSettings.fogDensity = palette.fogDensity * 0.6f;
-        }
+        ApplyAtmosphere(cam, palette);   // a arena usa a paleta "cristal", bem mais clara (ver ProjectBuilder.Visuals.cs)
 
         // ---------- Piso, paredes e decoração ----------
         Transform geometry = new GameObject("Level").transform;
-        BuildLevelGeometry(d, geometry, palette);
-        DecorateLevel(d, palette, geometry);
+        if (d.survival)
+        {
+            // Arena: as pedras do meio viram formações de cristal (ProjectBuilder.ArenaVisuals.cs).
+            bool[,] interior = InteriorWalls(d);
+            BuildLevelGeometry(d, geometry, palette, interior);
+            DecorateArena(d, palette, geometry, interior);
+        }
+        else
+        {
+            BuildLevelGeometry(d, geometry, palette);
+            DecorateLevel(d, palette, geometry);
+        }
 
         // ---------- Objetos do mapa ----------
         Transform items = new GameObject("Collectibles").transform;
@@ -176,7 +179,11 @@ public static partial class ProjectBuilder
         CameraFollow follow = cam.gameObject.AddComponent<CameraFollow>();
         follow.target = player.transform;
         // Na arena, a câmera fica mais alta para mostrar a horda chegando de todos os lados.
-        if (d.survival) follow.offset = new Vector3(0f, Balance.ArenaCameraHeight, -Balance.ArenaCameraBack);
+        if (d.survival)
+        {
+            follow.offset = new Vector3(0f, Balance.ArenaCameraHeight, -Balance.ArenaCameraBack);
+            AddArenaSpores(player.transform);
+        }
         cam.transform.position = player.transform.position + follow.offset;
         cam.transform.rotation = Quaternion.LookRotation(-follow.offset, Vector3.up);
 
@@ -241,7 +248,8 @@ public static partial class ProjectBuilder
     // =====================================================================
     //  GEOMETRIA: piso e paredes em malhas únicas
     // =====================================================================
-    static void BuildLevelGeometry(LevelData d, Transform parent, Palette palette)
+    /// <summary>Piso e paredes. excludeWalls = paredes que não entram na malha (na arena, viram formações de cristal).</summary>
+    static void BuildLevelGeometry(LevelData d, Transform parent, Palette palette, bool[,] excludeWalls = null)
     {
         bool[,] floorCells = new bool[d.Width, d.Height];
         bool[,] wallCells = new bool[d.Width, d.Height];
@@ -251,7 +259,7 @@ public static partial class ProjectBuilder
             {
                 char ch = d.At(c, r);
                 floorCells[c, r] = ch != ' ';   // espaço = vazio (sem piso)
-                wallCells[c, r] = ch == '#';
+                wallCells[c, r] = ch == '#' && (excludeWalls == null || !excludeWalls[c, r]);
             }
         }
 

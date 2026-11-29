@@ -99,21 +99,22 @@ public static class Balance
 
     // ---------------- Horda: quantos inimigos e quando ----------------
     public const int MaxEnemies = 260;              // inimigos vivos ao mesmo tempo (limite de desempenho)
-    public const float SpawnRateStart = 1.2f;       // inimigos por segundo no início
-    public const float SpawnRatePerMinute = 0.8f;   // + inimigos por segundo a cada minuto (29/11: era 0,9)
-    public const float MaxAliveStart = 45f;         // limite de vivos no início...
-    public const float MaxAlivePerMinute = 22f;     // ... + a cada minuto (até MaxEnemies)
-    public const float EnemyHealthPerMinute = 0.15f;// +15% de vida dos inimigos a cada minuto
+    // Teste do aluno (29/11): morreu antes dos 5 min. Valores suavizados; o antigo está no comentário.
+    public const float SpawnRateStart = 1.0f;       // inimigos por segundo no início (era 1,2)
+    public const float SpawnRatePerMinute = 0.65f;  // + inimigos por segundo a cada minuto (era 0,9 → 0,8)
+    public const float MaxAliveStart = 40f;         // limite de vivos no início... (era 45)
+    public const float MaxAlivePerMinute = 18f;     // ... + a cada minuto, até MaxEnemies (era 22)
+    public const float EnemyHealthPerMinute = 0.12f;// +12% de vida dos inimigos a cada minuto (era 15%)
     public const float SpawnDistanceMin = 17f;      // nascem fora da tela, entre estas distâncias do jogador
     public const float SpawnDistanceMax = 23f;
     public const float RecycleDistance = 36f;       // inimigo que ficou muito para trás reaparece perto do jogador
-    public const float RunnerStartTime = 75f;       // corredores começam a aparecer (segundos)
-    public const float BruteStartTime = 170f;       // brutamontes começam a aparecer
+    public const float RunnerStartTime = 100f;      // corredores começam a aparecer, em segundos (era 75)
+    public const float BruteStartTime = 210f;       // brutamontes começam a aparecer (era 170)
     public const float BossTime = 300f;             // o Guardião aparece no meio da partida
     public const int PortalBosses = 2;              // Guardiões que aparecem quando o portal abre
     public const float SiegeInterval = 60f;         // a cada minuto, um "cerco" de inimigos em volta do jogador
-    public const int SiegeBaseCount = 12;
-    public const int SiegeCountPerMinute = 3;
+    public const int SiegeBaseCount = 10;           // (era 12)
+    public const int SiegeCountPerMinute = 2;       // (era 3)
     public const float SiegeRadius = 12f;
     public const float FinalSpawnMultiplier = 1.6f; // depois que o portal abre, a horda aperta
 
@@ -121,14 +122,14 @@ public static class Balance
     // Na ordem do enum EnemyKind: Rastejante, Corredor, Brutamontes, Guardião (chefe).
     public static readonly float[] EnemyHealth = { 12f, 16f, 90f, 1400f };
     public static readonly float[] EnemySpeed = { 2.6f, 4.3f, 1.9f, 2.4f };   // o jogador anda a 5 e corre a 8
-    public static readonly float[] EnemyDamage = { 8f, 10f, 18f, 25f };       // dano ao encostar (29/11: chefe 30 → 25)
+    public static readonly float[] EnemyDamage = { 6f, 8f, 15f, 22f };        // dano ao encostar (era 8, 10, 18, 30)
     public static readonly float[] EnemyRadius = { 0.45f, 0.5f, 0.9f, 1.6f }; // tamanho do corpo (metros)
     public static readonly int[] EnemyXp = { 1, 2, 6, 40 };                   // experiência do cristal que deixam
     public static readonly float[] EnemyKnockbackTaken = { 1f, 1f, 0.35f, 0.08f }; // quanto são empurrados pelos golpes
     public const float SeparationStrength = 5f;     // força que afasta inimigos encostados (evita "pilhas")
     public const float KnockbackDecay = 30f;        // quão rápido o empurrão perde força (m/s por segundo)
-    public const float HealthPackDropChance = 0.004f;      // chance de um kit de vida cair de um inimigo comum
-    public const float BruteHealthPackDropChance = 0.05f;
+    public const float HealthPackDropChance = 0.008f;      // chance de um kit de vida cair de um inimigo comum (era 0,4%)
+    public const float BruteHealthPackDropChance = 0.08f;  // (era 5%)
 
     // ---------------- Experiência e níveis ----------------
     public const int MapCrystalXp = 8;              // cristais 'C' espalhados pela arena
@@ -141,7 +142,7 @@ public static class Balance
     public static int XpToNext(int level)
     {
         int n = level - 1;
-        return 5 + 5 * n + (int)(0.25f * n * n);   // 29/11: 0,35 → 0,25 (o robô subia devagar demais no meio da partida)
+        return 4 + 4 * n + (int)(0.25f * n * n);   // níveis mais rápidos (era 5 + 5n + 0,35n²)
     }
 
     // ---------------- Armas automáticas ----------------

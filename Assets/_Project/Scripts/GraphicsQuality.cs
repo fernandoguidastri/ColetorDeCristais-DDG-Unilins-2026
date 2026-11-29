@@ -42,7 +42,7 @@ public static class GraphicsQuality
 
         foreach (ParticleSystem ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include))
         {
-            if (ps.name == "Dust") ps.gameObject.SetActive(q < 2);
+            if (ps.name == "Dust" || ps.name == "Spores") ps.gameObject.SetActive(q < 2);   // poeira (fases) e esporos (arena)
         }
 
         // Pós-processamento só nas cenas que têm um Volume (fases e menu).

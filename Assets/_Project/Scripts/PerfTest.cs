@@ -25,6 +25,7 @@ public class PerfTest : MonoBehaviour
     {
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
+        Application.runInBackground = true;   // sem isso, a medição para se a janela perder o foco (alguém clicar em outro programa)
         Log("PC: " + SystemInfo.graphicsDeviceName + " | " + SystemInfo.processorType + " | " + Screen.width + "x" + Screen.height);
 
         int originalQuality = SaveSystem.Quality;

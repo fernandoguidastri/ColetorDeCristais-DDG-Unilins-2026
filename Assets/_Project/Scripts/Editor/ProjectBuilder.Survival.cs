@@ -24,6 +24,8 @@ public static partial class ProjectBuilder
     // =====================================================================
     static void BuildSurvivalPrefabs()
     {
+        BuildArenaVisualAssets();   // materiais da "caverna de cristal viva" (ProjectBuilder.ArenaVisuals.cs)
+
         // Linguagem de cores da arena: DOURADO = ataques do jogador, CIANO = experiência, VERMELHO = inimigos.
         // Rosa-claro, com pouca emissão: o inimigo "acende" ao levar dano sem virar uma mancha branca.
         MakeMat("Mat_Flash", new Color(1f, 0.82f, 0.82f), null, null, new Color(1f, 0.45f, 0.4f) * 0.45f, 0.4f);
