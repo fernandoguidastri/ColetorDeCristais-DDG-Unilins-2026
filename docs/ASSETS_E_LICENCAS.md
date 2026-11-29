@@ -6,7 +6,7 @@ Unity 6 (6000.6.11f1), template Universal 3D.
 |---|---|---|---|---|
 | Modelos 3D | Personagem, guardiões, caçador, horda do Modo Sobrevivência, kit de vida, armadilhas e portal (primitivas Cube, Sphere, Capsule, Cylinder montadas por código) | Unity Technologies (primitivas); montagem: autoria própria | Recurso interno do Unity | Termos de uso do Unity |
 | Malhas 3D | Cristais facetados, rochas, aglomerados de cristais, anel do portal e anéis do pulso e da onda (malhas procedurais) | Autoria própria (geradas por código) | ProjectBuilder.Visuals.cs, ProjectBuilder.Gameplay.cs | Sem recurso de terceiros |
-| Texturas | 9 texturas (Tex_*: rocha, piso de pedra, cristal, traje, inimigo, espiral do portal e outras) | Autoria própria (geradas por código) | ProjectBuilder.cs | Sem recurso de terceiros |
+| Texturas | 10 texturas (Tex_*: rocha, piso de pedra, cristal, traje, inimigo, espiral do portal, brilho e outras) | Autoria própria (geradas por código) | ProjectBuilder.cs | Sem recurso de terceiros |
 | Materiais e pós-processamento | Todos os materiais (Mat_*) e perfis de pós-processamento (PostFX_*) | Autoria própria | ProjectBuilder.cs | Sem recurso de terceiros (shader Lit: Unity Companion License) |
 | Animações | Player_Idle/Walk/Run/Hit, Enemy_Patrol/Chase, Crystal_Spin, Portal_Pulse | Autoria própria (por código) | ProjectBuilder.cs | Sem recurso de terceiros |
 | Áudios e músicas | 25 efeitos sonoros e 2 trilhas (WAV) | Autoria própria (síntese por código) | AudioSynth.cs | Sem recurso de terceiros |

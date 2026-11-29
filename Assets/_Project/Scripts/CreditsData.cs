@@ -38,7 +38,7 @@ public static class CreditsData
         s += "\n";
 
         s += Categoria("TEXTURAS E MATERIAIS");
-        s += Entrada("9 texturas (rocha, piso de pedra, cristal, traje, inimigo, espiral do portal e outras), todos os materiais e os efeitos de pós-processamento  –  Gerados por código (ruído Perlin)  –  Autoria própria  –  Sem recursos de terceiros");
+        s += Entrada("10 texturas (rocha, piso de pedra, cristal, traje, inimigo, espiral do portal, brilho e outras), todos os materiais e os efeitos de pós-processamento  –  Gerados por código (ruído Perlin)  –  Autoria própria  –  Sem recursos de terceiros");
         s += "\n";
 
         s += Categoria("ANIMAÇÕES");

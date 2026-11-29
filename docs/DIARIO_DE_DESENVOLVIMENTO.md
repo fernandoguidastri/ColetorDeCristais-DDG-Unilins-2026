@@ -301,3 +301,47 @@ Modelo de entrada:
   - Fases de furtividade: ~1150 FPS, sem mudança.
   - Arena: média de 392 FPS e 1% pior de 106 FPS na qualidade Alta; 422 e 187 na Baixa.
   - A qualidade Baixa quase não muda a arena, então o limite é o processador (a lógica da horda), não a placa de vídeo. Mesmo um PC 4 a 5 vezes mais lento fica perto de 60 FPS no pior momento.
+
+## 2026-11-29 (noite) — Teste do aluno na arena: visual da "caverna de cristal viva" e dificuldade suavizada
+
+- **Feedback do aluno** (jogou a arena):
+  - "Tudo bem balanceado", mas ele **morreu antes dos 5 minutos**: sinal de que a arena estava difícil demais.
+  - A ambientação estava **escura demais e muito "simples"**: blocos retos no escuro.
+- **Decisões do aluno:**
+  - Direção visual "caverna de cristal viva" (continua uma caverna, mas clara e rica), entre três opções. As outras eram um vale a céu aberto e ruínas com tochas.
+  - Mudar **só a arena**: nas fases de furtividade, o escuro faz parte da tensão dos cones de visão.
+- **O que mudou no visual** (novo arquivo do construtor `ProjectBuilder.ArenaVisuals.cs`):
+  - **Paleta "cristal"** só para a arena: luz ambiente bem maior, neblina rala, luz de cima mais forte, vinheta mais leve e pós-processamento um pouco mais claro. A paleta agora tem vinheta e exposição próprias.
+  - **Formações de cristal no lugar dos blocos:**
+    - As pedras do meio do mapa (paredes que não encostam na borda) viram um monte de rochas com cristais gigantes por cima: violeta, azul ou verde.
+    - Cada formação tem luz colorida própria e uma "poça de luz" no chão.
+    - A colisão continua sendo a mesma caixa do bloco, então a jogabilidade não mudou.
+  - **Chão vivo:** veios de cristal brilhando, pedrinhas, lascas de cristal e poças de luz soltas.
+  - **Paredes da borda:** o dobro de rochas e cristais, com cores sorteadas.
+  - **Esporos luminosos** flutuando em volta do jogador.
+  - As cores da decoração evitam as da jogabilidade: nada de ciano (experiência), dourado (ataques do jogador) ou vermelho e rosa (inimigos).
+  - Tudo continua gerado por código, sem recursos de terceiros. A posição de cada enfeite vem de `CellHash`, então o mesmo mapa gera sempre a mesma decoração.
+- **Problemas encontrados no visual:**
+  - Os cristais grandes saíam quase brancos. A luz da formação ficava dentro deles, e o material liso fazia um reflexo branco forte.
+  - Depois disso, eles ainda ficavam em tom pastel: as cores-base tinham muito "branco" misturado, e a emissão era alta.
+  - Os veios do chão pareciam linhas de neon e chamavam atenção demais.
+  - O teste de desempenho travou: a janela do jogo perdeu o foco, e o Unity pausa o jogo em segundo plano.
+- **Como foram resolvidos** (três rodadas olhando as fotos do teste automático):
+  - A luz das formações subiu para cima dos cristais, e o material ficou menos liso (0,35).
+  - Cores puras (violeta 0,55/0,12/1; azul 0,12/0,35/1; verde 0,1/1/0,35), com menos emissão.
+  - Os veios ficaram mais finos, mais escuros e mais raros.
+  - O teste de desempenho agora roda mesmo sem foco (`Application.runInBackground`).
+- **Dificuldade suavizada** (valores antigos anotados em comentário no `Balance.cs`):
+  - Horda: 1,0 inimigo/s no início, +0,65/s por minuto (antes 1,2 e +0,8); limite de vivos de 40 + 18 por minuto (antes 45 + 22).
+  - Inimigos: vida +12% por minuto (antes 15%). Dano ao encostar 6/8/15/22 (antes 8/10/18/25).
+  - Tipos novos mais tarde: corredores aos 1:40, brutamontes aos 3:30.
+  - Cercos menores: 10 + 2 por minuto.
+  - O dobro de chance de kits de vida.
+  - Níveis mais rápidos: 4 + 4n + 0,25n² de experiência por nível.
+  - Meta de abates da estrela: 1300 (nasce menos inimigo).
+- **Robô depois da suavização:** escapou com 2 estrelas (nível 22, 1325 abates); morreu aos 9:54 (nível 21); morreu aos 9:33 (nível 19). Antes, as mortes eram entre 5:20 e 8:21. Agora todas as partidas chegam perto do fim, e o último minuto continua difícil.
+- **Desempenho** (pior caso: 260 inimigos e armas no máximo, PC do aluno, 1080p): Alta 314 FPS de média e 86 no 1% pior; Baixa 412 e 174. Antes do visual novo, a Alta dava 392 e 106. A qualidade Baixa desliga as luzes das formações.
+- **Como testar:** JOGAR. Conferir:
+  - Se a arena está clara o suficiente e se os inimigos (vermelhos) e os cristais de experiência (ciano) continuam fáceis de ver no meio da decoração.
+  - Se dá para chegar mais longe que antes.
+  - Que o Modo Exploração continua com o visual antigo.

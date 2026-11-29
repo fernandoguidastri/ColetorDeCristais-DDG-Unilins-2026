@@ -400,6 +400,7 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 | Mostra de Games | Nenhum: o aluno não apresentou o jogo na Mostra | — | — |
 | Aluno (teste da Fase 1, 27/11) | O jogo parece "cru" perto dos jogos dos colegas (modelos, mecânicas e menus mais polidos; ex.: um jogo de cristais numa floresta "infinita") | Fase 3 inteira antecipada para 27/11 (atmosfera, luz, modelos); mecânicas na Fase 2 e menus na Fase 5 | Visual feito; resto planejado |
 | Aluno (teste da Fase 1, 27/11) | Depois de apertar E no portal, os inimigos ainda acertavam durante a espera pela tela de vitória | Nada fere o jogador depois do fim da fase; os inimigos param | Corrigido (teste automático confere) |
+| Aluno (teste da arena, 29/11) | Arena "bem balanceada", mas morreu antes dos 5 min; ambientação "escura demais e muito simples" | Visual "caverna de cristal viva" só na arena e dificuldade suavizada (Fase S) | Feito |
 | Teste (domingo, 29/11) | *(preencher após o teste com 2 ou 3 pessoas)* | | Planejado |
 
 > O Post Mortem pergunta pelos feedbacks da Mostra e dos testes posteriores. Como não houve Mostra, o teste de domingo é a fonte de feedback. Anote o que as pessoas disserem e onde travaram, sem explicar o jogo antes.

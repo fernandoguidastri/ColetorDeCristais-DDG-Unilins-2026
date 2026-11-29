@@ -109,3 +109,5 @@ Decisão do aluno em 29/11 (véspera da entrega): ao jogar, ele percebeu que mov
 | Linguagem de cores da arena (dourado = ataques do jogador, ciano = experiência, vermelho = inimigos) | Implementada | 29/11 | Na primeira versão, tiros e cristais tinham a mesma cor |
 | Teste de balanceamento com robô (`tools/unity.ps1 balance`) | Implementada | 29/11 | Ferramenta de desenvolvimento: simula partidas aceleradas e anota nível, abates e minuto da morte |
 | Fases de furtividade (vigias, caçadores, lasers, portas, tutorial) | Modificada | 29/11 | Mantidas como "Modo Exploração" (segundo modo), sem mudanças de regra |
+| Visual da arena: "caverna de cristal viva" (paleta clara própria, formações de cristal com luz no lugar dos blocos, veios, pedrinhas, lascas e poças de luz no chão, esporos) | Implementada | 29/11 | Feedback do aluno: arena "escura demais e muito simples". Só na arena; as fases de furtividade continuam escuras |
+| Dificuldade da arena | Modificada | 29/11 | Teste do aluno: morreu antes dos 5 min. Menos inimigos e dano, tipos novos mais tarde, cercos menores, mais kits de vida, níveis mais rápidos |
