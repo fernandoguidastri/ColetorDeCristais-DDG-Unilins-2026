@@ -91,4 +91,106 @@ public static class Balance
     public const float CellSize = 2f;       // [construtor] tamanho de uma célula do mapa em metros
     public const float WallHeight = 2.2f;   // [construtor] altura das paredes (baixa, para a câmera enxergar o jogador)
     public const float EndDelay = 1.3f;     // espera entre o fim da fase e a tela de resultado
+
+    // =====================================================================
+    //  MODO SOBREVIVÊNCIA (arena)
+    //  A duração e as metas das estrelas vêm do arquivo Levels/Arena01.txt.
+    // =====================================================================
+
+    // ---------------- Horda: quantos inimigos e quando ----------------
+    public const int MaxEnemies = 260;              // inimigos vivos ao mesmo tempo (limite de desempenho)
+    public const float SpawnRateStart = 1.2f;       // inimigos por segundo no início
+    public const float SpawnRatePerMinute = 0.9f;   // + inimigos por segundo a cada minuto
+    public const float MaxAliveStart = 45f;         // limite de vivos no início...
+    public const float MaxAlivePerMinute = 22f;     // ... + a cada minuto (até MaxEnemies)
+    public const float EnemyHealthPerMinute = 0.15f;// +15% de vida dos inimigos a cada minuto
+    public const float SpawnDistanceMin = 17f;      // nascem fora da tela, entre estas distâncias do jogador
+    public const float SpawnDistanceMax = 23f;
+    public const float RecycleDistance = 36f;       // inimigo que ficou muito para trás reaparece perto do jogador
+    public const float RunnerStartTime = 75f;       // corredores começam a aparecer (segundos)
+    public const float BruteStartTime = 170f;       // brutamontes começam a aparecer
+    public const float BossTime = 300f;             // o Guardião aparece no meio da partida
+    public const int PortalBosses = 2;              // Guardiões que aparecem quando o portal abre
+    public const float SiegeInterval = 60f;         // a cada minuto, um "cerco" de inimigos em volta do jogador
+    public const int SiegeBaseCount = 12;
+    public const int SiegeCountPerMinute = 3;
+    public const float SiegeRadius = 12f;
+    public const float FinalSpawnMultiplier = 1.6f; // depois que o portal abre, a horda aperta
+
+    // ---------------- Tipos de inimigo da horda ----------------
+    // Na ordem do enum EnemyKind: Rastejante, Corredor, Brutamontes, Guardião (chefe).
+    public static readonly float[] EnemyHealth = { 12f, 16f, 90f, 1400f };
+    public static readonly float[] EnemySpeed = { 2.6f, 4.3f, 1.9f, 2.4f };   // o jogador anda a 5 e corre a 8
+    public static readonly float[] EnemyDamage = { 8f, 10f, 18f, 25f };       // dano ao encostar (29/11: chefe 30 → 25)
+    public static readonly float[] EnemyRadius = { 0.45f, 0.5f, 0.9f, 1.6f }; // tamanho do corpo (metros)
+    public static readonly int[] EnemyXp = { 1, 2, 6, 40 };                   // experiência do cristal que deixam
+    public static readonly float[] EnemyKnockbackTaken = { 1f, 1f, 0.35f, 0.08f }; // quanto são empurrados pelos golpes
+    public const float SeparationStrength = 5f;     // força que afasta inimigos encostados (evita "pilhas")
+    public const float KnockbackDecay = 30f;        // quão rápido o empurrão perde força (m/s por segundo)
+    public const float HealthPackDropChance = 0.004f;      // chance de um kit de vida cair de um inimigo comum
+    public const float BruteHealthPackDropChance = 0.05f;
+
+    // ---------------- Experiência e níveis ----------------
+    public const int MapCrystalXp = 8;              // cristais 'C' espalhados pela arena
+    public const float GemPickupRadius = 0.9f;      // encostou no cristal: coletou
+    public const float GemMagnetRadius = 3.2f;      // cristais dentro deste raio voam até o jogador (29/11: era 2,6)
+    public const float GemMagnetSpeed = 9f;         // velocidade inicial do voo (acelera depois)
+    public const int MaxGems = 350;                 // acima disso, a experiência entra num cristal já existente
+
+    /// <summary>Experiência para passar do nível atual ao próximo (cresce a cada nível).</summary>
+    public static int XpToNext(int level)
+    {
+        int n = level - 1;
+        return 5 + 5 * n + (int)(0.25f * n * n);   // 29/11: 0,35 → 0,25 (o robô subia devagar demais no meio da partida)
+    }
+
+    // ---------------- Armas automáticas ----------------
+    public const int UpgradeMaxLevel = 5;           // nível máximo de cada arma e melhoria
+    public const float HealOptionAmount = 30f;      // opção "Cura" quando tudo já está no máximo
+
+    // Estilhaço de Cristal (arma inicial): atira no inimigo mais próximo.
+    public const float ShardCooldown = 1.0f;
+    public const float ShardDamage = 10f;
+    public const float ShardSpeed = 20f;
+    public const float ShardRange = 15f;            // só mira em inimigos dentro deste alcance
+    public const float ShardLifetime = 1.1f;
+    public const float ShardHitRadius = 0.45f;
+    public const float ShardKnockback = 3f;
+    public const float ShardSpread = 9f;            // graus entre estilhaços do mesmo disparo
+
+    // Órbita de Cristais: cristais girando em volta do jogador.
+    public const float OrbitRadius = 2.3f;
+    public const float OrbitSpeed = 170f;           // graus por segundo
+    public const float OrbitDamage = 9f;
+    public const float OrbitHitInterval = 0.45f;    // o mesmo inimigo só leva outro golpe da órbita depois disso
+    public const float OrbitHitRadius = 0.55f;
+    public const float OrbitKnockback = 5f;
+
+    // Onda de Choque: anel em volta do jogador que fere e empurra.
+    public const float NovaCooldown = 3f;
+    public const float NovaRadius = 3.6f;
+    public const float NovaDamage = 14f;
+    public const float NovaKnockback = 10f;
+
+    // Raio de Cristal: atravessa todos os inimigos numa linha.
+    public const float BeamCooldown = 2.4f;
+    public const float BeamDamage = 24f;
+    public const float BeamLength = 12f;
+    public const float BeamWidth = 1.2f;
+    public const float BeamKnockback = 2f;
+
+    // Melhorias passivas (por nível).
+    public const float VigorHealth = 20f;           // +vida máxima (e recupera o mesmo tanto)
+    public const float BootsSpeed = 0.08f;          // +8% de velocidade
+    public const float MagnetBonus = 0.35f;         // +35% no raio que puxa cristais
+    public const float PowerBonus = 0.12f;          // +12% de dano em todas as armas
+    public const float HasteBonus = 0.08f;          // -8% no tempo entre disparos
+
+    // Pulso de cristal (Q) na arena: além de atordoar, fere e empurra. Cada nível novo dá +1 carga.
+    public const float PulseDamage = 40f;
+    public const float PulseKnockback = 12f;
+
+    // Câmera da arena: um pouco mais alta que nas fases, para enxergar a horda chegando.
+    public const float ArenaCameraHeight = 17f;     // [construtor]
+    public const float ArenaCameraBack = 10.5f;     // [construtor]
 }

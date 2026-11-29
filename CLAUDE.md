@@ -4,7 +4,9 @@ Instruções para o Claude Code neste projeto. Leia este arquivo inteiro antes d
 
 ## Sobre o projeto
 
-- Jogo 3D **individual** da disciplina de Desenvolvimento de Games: o jogador coleta cristais, evita inimigos e armadilhas e escapa por um portal.
+- Jogo 3D **individual** da disciplina de Desenvolvimento de Games. Dois modos (desde 29/11):
+  - **Sobrevivência** (principal, botão JOGAR): "survivors-like" numa arena; armas automáticas, horda crescente, cristais de experiência, escolha de melhorias ao subir de nível; após 10 min o portal abre e o jogador escapa por ele.
+  - **Exploração** (as 3 fases de furtividade): coletar cristais, evitar vigias, caçadores e armadilhas e escapar pelo portal.
 - **Unity 6 (6000.6.11f1)**, template **Universal 3D** (URP), alvo **PC Windows**.
 - **Idioma:** responda sempre em **português do Brasil**. Comentários e textos do jogo em português; nomes de classes, métodos e variáveis em inglês (padrão atual do código).
 - **Objetivo atual:** reformular o jogo para a **entrega final do semestre**, deixando-o bem mais completo.
@@ -22,6 +24,7 @@ Instruções para o Claude Code neste projeto. Leia este arquivo inteiro antes d
 - `ProjectBuilder.Screens.cs`: menu (seleção de fases, opções), HUD e pausa, Vitória e Game Over.
 - `ProjectBuilder.Visuals.cs`: paletas por fase (`paleta:` no `.txt`: azul, ambar, roxo), perfis de pós-processamento (`PostFX/`), neblina e luz, malhas procedurais (cristal, rochas, aglomerados, anel do portal), partículas de ambiente e decoração automática das paredes. **Ajustes visuais:** confira nas fotos do `smoke` (paredes e chão precisam se distinguir; nada emissivo pode estourar para branco).
 - `ProjectBuilder.Gameplay.cs`: materiais transparentes (`MakeTransparentMat`), anel do pulso, rastro do dash, cone e ícone dos inimigos (`AddEnemyVision`, `AddEnemyIcon`), portas e alavancas (`MakeDoor`, `MakeLever`, cores de ligação).
+- `ProjectBuilder.Survival.cs`: Modo Sobrevivência. Prefabs da horda (`Swarm_*`), cristais de experiência (`Gem_*`), estilhaço, órbita, raio e anel da onda; `SetupSurvival` (Horde com mapa de células, armas do jogador, seta do portal, `SurvivalDirector`), tela de nível (`MakeLevelUpPanel`) e HUD da arena (`MakeSurvivalHud`). As arenas vêm de `Levels/Arena*.txt` (`modo = sobrevivencia`) e passam pelo mesmo `BuildLevelScene`. **Cores da arena:** dourado = ataques do jogador, ciano = experiência, vermelho = inimigos.
 - Sons: cada valor do `enum Sfx` vira `Audio/Sfx_<Nome>.wav`; som novo = valor no enum + função no `AudioSynth.RenderAll` (o construtor acusa erro se faltar).
 
 Ao rodar, ele **apaga e recria** os assets gerados. Arquivos novos do construtor também nascem como `partial class`.
@@ -41,6 +44,12 @@ Scripts de jogo (sem namespace, sem asmdef):
 - `PlayerController`: movimento com `CharacterController`, corrida com energia (faz barulho), dash (Espaço, `TryDash`), piscar na invulnerabilidade. `CrystalPulse`: pulso (Q, `TryPulse`) com cargas. `Health`: vida, eventos `Damaged`, `Died`, `SetInvulnerable` (dash).
 - `EnemyBase`: base de todos os inimigos (lista estática `All`, estados, visão em cone com raycast, movimento com desvio de paredes, dano ao encostar, recuo, `Stun`, reação ao `GameEvents.Noise`, cor dos olhos/cone e ícone por estado). `EnemyPatrol` é o **vigia** (patrulha → "?" → "!" → procura → retorno). `VisionCone`: cone no chão cortado pelas paredes. `EnemyIcon`: "?"/"!"/estrela num Canvas de mundo. **Inimigo novo herda de `EnemyBase`** e implementa `Think()` e `Damage` (e, se quiser, `OnStateChanged` para ícone/olhos próprios). `EnemyHunter` é o **caçador** ('G'): dorme com círculo de percepção no chão, acorda com o jogador por perto ou barulho, desiste após 4 s.
 - `Laser` ('L' 'L'): feixe intermitente com aviso, dano, zumbido com volume calculado pela distância ao jogador (a câmera fica longe). Cristal raro: `CollectibleType.RareCrystal` ('R'), `GameManager.CollectRare`, salvo por `SaveSystem.RecordWin(..., rare)` só na vitória.
+- **Modo Sobrevivência** (só na arena; não usa `EnemyBase`):
+  - `SurvivalDirector` (no objeto GameManager da arena): tempo até o portal, ritmo da horda (taxa, tipos por tempo, cercos, chefes), experiência e níveis, HUD da arena, seta do portal. `GameManager.survival` aponta para ele; `GameManager.IsSurvival`.
+  - `Horde`: gerenciador único da horda (um laço move todos; separação por grade espacial; paredes pelo `walkable[]` gerado do mapa; pool de inimigos e cristais). Dano: `Damage`, `DamageInRadius`, `Kill`. **Laços que podem matar inimigos percorrem `Active` de trás para frente** (a remoção troca o último para o lugar do morto).
+  - `HordeEnemy` (sem `Update` próprio; tipos no `enum EnemyKind`), `PlayerWeapons` (armas automáticas e passivas, adicionado ao jogador só na arena), `Upgrades` (`enum UpgradeId`, nomes, textos por nível, sorteio), `LevelUpPanel` (escolha com mouse ou 1, 2, 3).
+  - `GameManager.SetChoosing`: a escolha de melhoria para o jogo como a pausa, mas separada dela (`Time.timeScale = Paused || Choosing ? 0 : SpeedFactor`).
+  - `BalanceTest`: robô que joga a arena acelerado, ativo só com `-balancetest` (`GameManager.SpeedFactor`, `GameManager.DontSave`, `PlayerController.BotControlled`).
 - `SpikeTrap`: ciclo escondido → aviso → ativo. `Door` + `Lever`: alavanca (E) abre a porta ligada. `ExpandingRing`: anel do pulso.
 - `Collectible`: cristal e kit de vida. `Portal`: liberado com o mínimo de cristais, ativado com E. `HintZone`: placa de dica.
 - `GraphicsQuality`: qualidade Alta/Média/Baixa própria do jogo (`SaveSystem.Quality`), aplicada a cada cena (sombra da lanterna, pós-processamento, luzes e poeira decorativas). Não usa os níveis do `QualitySettings` (no Windows só existe "PC").
@@ -73,7 +82,7 @@ Scripts de jogo (sem namespace, sem asmdef):
 "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "<pasta do projeto>" -logFile "<pasta do projeto>\Logs\batch.log"
 ```
 
-- **Atalho pronto:** `.\tools\unity.ps1 compile|build|windows|smoke|perf|all` (`perf` abre o jogo numa janela 1920x1080 e mede o FPS de cada fase em cada qualidade) (lê a versão de `ProjectVersion.txt`, recusa rodar com o Unity aberto e mostra só as linhas importantes do log). Chame com `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\unity.ps1 <ação>`.
+- **Atalho pronto:** `.\tools\unity.ps1 compile|build|windows|smoke|perf|balance|all` (`perf` abre o jogo numa janela 1920x1080 e mede o FPS de cada fase em cada qualidade, e a arena com o máximo de inimigos; `balance` roda 3 partidas da arena com o robô, sem janela) (lê a versão de `ProjectVersion.txt`, recusa rodar com o Unity aberto e mostra só as linhas importantes do log). Chame com `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\unity.ps1 <ação>`.
 - **Verificação padrão ao fim de cada item:** `all` (construtor + build + teste automático). O `smoke` roda o `.exe` sem janela, percorre todas as fases e salva fotos das telas em `Logs/smoke_*.png`. **Olhe as fotos** (ferramenta Read) para conferir mudanças visuais.
 - Só compilar: o comando acima.
 - Construir o projeto: acrescente `-executeMethod BatchTools.BuildProject`. Gerar o build para Windows: `-executeMethod BatchTools.BuildWindows`. A classe `BatchTools` é criada na Fase 0 do plano. Ela chama o construtor sem janelas de diálogo e termina com `EditorApplication.Exit(0)` em caso de sucesso, ou `Exit(1)` em caso de erro.
@@ -107,6 +116,8 @@ Scripts de jogo (sem namespace, sem asmdef):
   - Depois do fim da fase (`GameManager.Ended`), nada fere o jogador e os inimigos param.
   - Dash e pulso não funcionam com o jogo pausado (`Time.timeScale` 0).
   - Portas fechadas bloqueiam o jogador, os inimigos e a visão deles.
+  - Arena: com a escolha de melhoria aberta, o jogo fica parado (também depois de abrir e fechar a pausa), e nem o portal nem `Win()` funcionam.
+  - Arena: depois do fim da partida, a horda e as armas param.
 
 ## Créditos e licenças
 

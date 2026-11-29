@@ -12,7 +12,13 @@ public class LevelData
     public int minCrystals = 1;
     public float targetTime = 120f;
 
-    public string[] map;               // linhas do mapa, todas com a mesma largura
+    // Modo Sobrevivência (arquivos Arena*.txt com "modo = sobrevivencia").
+    public bool survival;
+    public float duration = 600f;      // segundos até o portal abrir
+    public int killGoal = 1000;        // estrela: abates
+    public int levelGoal = 20;         // estrela: nível do jogador
+
+    public string[] map;              // linhas do mapa, todas com a mesma largura
     public int Width { get { return map.Length > 0 ? map[0].Length : 0; } }
     public int Height { get { return map.Length; } }
 
@@ -46,16 +52,27 @@ public static class LevelParser
     /// <summary>Caracteres válidos no mapa (além das letras minúsculas, que são pontos de rota).</summary>
     public const string Legend = "#. PXCHS?DKLRG";
 
-    public static List<LevelData> LoadAll(string folder)
+    /// <summary>
+    /// Lê os arquivos que combinam com o padrão ("Level*.txt" = fases do Modo Exploração,
+    /// "Arena*.txt" = arenas do Modo Sobrevivência). survival diz qual modo os arquivos precisam ter.
+    /// </summary>
+    public static List<LevelData> LoadAll(string folder, string pattern, bool survival)
     {
         List<LevelData> list = new List<LevelData>();
         if (!Directory.Exists(folder)) throw new System.Exception("Pasta de fases não encontrada: " + folder);
 
-        string[] files = Directory.GetFiles(folder, "Level*.txt");
+        string[] files = Directory.GetFiles(folder, pattern);
         System.Array.Sort(files, System.StringComparer.Ordinal);
-        foreach (string f in files) list.Add(Parse(f));
+        foreach (string f in files)
+        {
+            LevelData d = Parse(f);
+            if (d.survival != survival)
+                throw Error(d, 0, survival ? "arquivos Arena*.txt precisam de 'modo = sobrevivencia' em [fase]"
+                                           : "'modo = sobrevivencia' só vale em arquivos Arena*.txt");
+            list.Add(d);
+        }
 
-        if (list.Count == 0) throw new System.Exception("Nenhum arquivo Level*.txt em " + folder);
+        if (list.Count == 0) throw new System.Exception("Nenhum arquivo " + pattern + " em " + folder);
         return list;
     }
 
@@ -120,6 +137,15 @@ public static class LevelParser
             case "paleta": d.palette = value.ToLowerInvariant(); break;
             case "cristais_minimos": d.minCrystals = ParseInt(d, value, lineNo); break;
             case "tempo_meta": d.targetTime = ParseInt(d, value, lineNo); break;
+            case "modo":
+                string mode = value.ToLowerInvariant();
+                if (mode == "sobrevivencia" || mode == "sobrevivência") d.survival = true;
+                else if (mode == "exploracao" || mode == "exploração") d.survival = false;
+                else throw Error(d, lineNo, "modo desconhecido '" + value + "' (use sobrevivencia ou exploracao)");
+                break;
+            case "duracao": d.duration = ParseInt(d, value, lineNo); break;
+            case "meta_abates": d.killGoal = ParseInt(d, value, lineNo); break;
+            case "meta_nivel": d.levelGoal = ParseInt(d, value, lineNo); break;
             default: throw Error(d, lineNo, "chave desconhecida '" + key + "'");
         }
     }
@@ -184,6 +210,12 @@ public static class LevelParser
         if (d.Count('P') != 1) throw Error(d, 0, "o mapa precisa de exatamente um 'P' (início do jogador)");
         if (d.Count('X') != 1) throw Error(d, 0, "o mapa precisa de exatamente um 'X' (portal)");
 
+        if (d.survival)
+        {
+            ValidateArena(d);
+            return;
+        }
+
         int crystals = d.Count('C');
         if (crystals == 0) throw Error(d, 0, "o mapa não tem cristais 'C'");
         if (d.minCrystals < 1 || d.minCrystals > crystals)
@@ -210,6 +242,48 @@ public static class LevelParser
         }
 
         CheckReachable(d);
+    }
+
+    /// <summary>
+    /// Regras da arena (Modo Sobrevivência): os inimigos nascem sozinhos durante a partida, então o mapa
+    /// não tem vigias, caçadores, portas nem placas. Todo o chão precisa estar ligado ao início
+    /// (um "bolsão" fechado faria inimigos nascerem onde ninguém alcança).
+    /// </summary>
+    static void ValidateArena(LevelData d)
+    {
+        foreach (char ch in "GDK?LR")
+            if (d.Count(ch) > 0) throw Error(d, 0, "a arena não pode ter '" + ch + "' (só # . P X C H S)");
+        for (int r = 0; r < d.Height; r++)
+            for (int c = 0; c < d.Width; c++)
+                if (d.At(c, r) >= 'a' && d.At(c, r) <= 'z') throw Error(d, 0, "a arena não usa pontos de rota (" + Cell(new Vector2Int(c, r)) + ")");
+        if (d.guardRoutes.Count > 0 || d.hints.Count > 0) throw Error(d, 0, "a arena não usa as seções [inimigos] e [dicas]");
+        if (d.duration < 30) throw Error(d, 0, "duracao muito curta (mínimo 30 s)");
+
+        // Todo chão alcançável a partir do 'P'.
+        bool[,] seen = new bool[d.Width, d.Height];
+        Queue<Vector2Int> queue = new Queue<Vector2Int>();
+        Vector2Int start = Find(d, 'P');
+        queue.Enqueue(start);
+        seen[start.x, start.y] = true;
+        while (queue.Count > 0)
+        {
+            Vector2Int p = queue.Dequeue();
+            foreach (Vector2Int dir in new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down })
+            {
+                Vector2Int n = p + dir;
+                char ch = d.At(n.x, n.y);
+                if (ch == '#' || ch == ' ' || seen[n.x, n.y]) continue;
+                seen[n.x, n.y] = true;
+                queue.Enqueue(n);
+            }
+        }
+        for (int r = 0; r < d.Height; r++)
+            for (int c = 0; c < d.Width; c++)
+            {
+                char ch = d.At(c, r);
+                if (ch != '#' && ch != ' ' && !seen[c, r])
+                    throw Error(d, 0, "chão isolado na arena (" + Cell(new Vector2Int(c, r)) + "): todo o chão precisa estar ligado ao início");
+            }
     }
 
     static Vector2Int Find(LevelData d, char ch)

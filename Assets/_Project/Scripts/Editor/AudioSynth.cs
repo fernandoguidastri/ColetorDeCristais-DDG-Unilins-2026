@@ -299,6 +299,80 @@ public static class AudioSynth
     //  Trilhas (loops sem emendas)
     // ------------------------------------------------------------------
     // Acordes (notas MIDI): Am, F, C, G
+    // ------------------------------------------------------------------
+    //  Modo Sobrevivência (sons curtos: tocam muitas vezes por segundo)
+    // ------------------------------------------------------------------
+    static float[] SfxShoot()
+    {
+        // "Tink" de vidro: nota aguda curta + varredura descendo.
+        float[] b = Buffer(0.14f);
+        Note(b, 0f, 0.1f, 96, 0.4f, Wave.Sine, 30f);                  // C7
+        Tone(b, 0f, 0.08f, 2200f, 1300f, 0.25f, Wave.Tri, 35f);
+        return b;
+    }
+
+    static float[] SfxEnemyHit()
+    {
+        // Batida abafada: ruído bem curto + grave caindo.
+        float[] b = Buffer(0.1f);
+        Tone(b, 0f, 0.05f, 1, 1, 0.35f, Wave.Noise, 50f);
+        Tone(b, 0f, 0.08f, 320f, 140f, 0.5f, Wave.Sine, 30f);
+        return b;
+    }
+
+    static float[] SfxEnemyDie()
+    {
+        // Estouro de cristal: ruído + varredura grave quadrada + brilho agudo.
+        float[] b = Buffer(0.28f);
+        Tone(b, 0f, 0.16f, 1, 1, 0.4f, Wave.Noise, 18f);
+        Tone(b, 0f, 0.2f, 520f, 90f, 0.3f, Wave.Square, 12f);
+        Note(b, 0.02f, 0.15f, 91, 0.15f, Wave.Sine, 20f);             // G6
+        return b;
+    }
+
+    static float[] SfxGem()
+    {
+        // Plim curto e agudo (duas notas rápidas).
+        float[] b = Buffer(0.14f);
+        Note(b, 0f, 0.06f, 100, 0.4f, Wave.Sine, 40f);                 // E7
+        Note(b, 0.035f, 0.09f, 105, 0.35f, Wave.Sine, 35f);            // A7
+        return b;
+    }
+
+    static float[] SfxLevelUp()
+    {
+        // Arpejo subindo (Dó maior) com um brilho no fim.
+        float[] b = Buffer(1.0f);
+        int[] notes = { 72, 76, 79, 84 };                              // C5 E5 G5 C6
+        for (int i = 0; i < notes.Length; i++)
+        {
+            Note(b, i * 0.08f, 0.5f, notes[i], 0.45f, Wave.Tri, 5f);
+            Note(b, i * 0.08f, 0.5f, notes[i] + 12, 0.15f, Wave.Sine, 6f);
+        }
+        Note(b, 0.32f, 0.65f, 96, 0.2f, Wave.Sine, 4f);                // C7
+        return b;
+    }
+
+    static float[] SfxNova()
+    {
+        // Onda de choque curta: grave descendo + sopro de ruído.
+        float[] b = Buffer(0.5f);
+        Tone(b, 0f, 0.4f, 200f, 55f, 0.6f, Wave.Sine, 6f, false, 0.005f);
+        Tone(b, 0f, 0.15f, 1, 1, 0.25f, Wave.Noise, 20f, false, 0.01f);
+        Tone(b, 0f, 0.3f, 600f, 1500f, 0.12f, Wave.Tri, 8f);
+        return b;
+    }
+
+    static float[] SfxBeam()
+    {
+        // "Zap": varredura aguda descendo com onda quadrada + corpo senoidal.
+        float[] b = Buffer(0.4f);
+        Tone(b, 0f, 0.3f, 1900f, 380f, 0.22f, Wave.Square, 8f);
+        Tone(b, 0f, 0.35f, 950f, 260f, 0.35f, Wave.Sine, 7f);
+        Tone(b, 0f, 0.06f, 1, 1, 0.2f, Wave.Noise, 40f);
+        return b;
+    }
+
     static readonly int[][] Chords =
     {
         new[] { 57, 60, 64 },   // Am
@@ -404,6 +478,13 @@ public static class AudioSynth
         Save(Path.Combine(directory, "Sfx_Rare.wav"), SfxRare(), 0.85f);
         Save(Path.Combine(directory, "Sfx_LaserHum.wav"), SfxLaserHum(), 0.6f);
         Save(Path.Combine(directory, "Sfx_Growl.wav"), SfxGrowl(), 0.8f);
+        Save(Path.Combine(directory, "Sfx_Shoot.wav"), SfxShoot(), 0.55f);
+        Save(Path.Combine(directory, "Sfx_EnemyHit.wav"), SfxEnemyHit(), 0.6f);
+        Save(Path.Combine(directory, "Sfx_EnemyDie.wav"), SfxEnemyDie(), 0.7f);
+        Save(Path.Combine(directory, "Sfx_Gem.wav"), SfxGem(), 0.55f);
+        Save(Path.Combine(directory, "Sfx_LevelUp.wav"), SfxLevelUp(), 0.8f);
+        Save(Path.Combine(directory, "Sfx_Nova.wav"), SfxNova(), 0.75f);
+        Save(Path.Combine(directory, "Sfx_Beam.wav"), SfxBeam(), 0.65f);
 
         Save(Path.Combine(directory, "Music_Game.wav"), MusicGame(), 0.85f);
         Save(Path.Combine(directory, "Music_Menu.wav"), MusicMenu(), 0.85f);

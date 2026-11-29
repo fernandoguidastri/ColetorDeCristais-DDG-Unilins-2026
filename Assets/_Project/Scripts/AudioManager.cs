@@ -24,7 +24,15 @@ public enum Sfx
     Lever,
     Rare,
     LaserHum,     // loop: tocado pelo próprio laser (AudioSource dele)
-    Growl
+    Growl,
+    // Modo Sobrevivência
+    Shoot,        // Estilhaço de Cristal
+    EnemyHit,
+    EnemyDie,
+    Gem,          // cristal de experiência coletado
+    LevelUp,
+    Nova,         // Onda de Choque
+    Beam          // Raio de Cristal
 }
 
 /// <summary>
@@ -80,6 +88,24 @@ public class AudioManager : MonoBehaviour
     {
         if (Instance == null) return;
         Instance.PlayOn(Instance.sfxSource, sfx, volume);
+    }
+
+    static readonly float[] lastPlayed = new float[64];
+
+    /// <summary>
+    /// Toca o som só se ele não tocou nos últimos "minInterval" segundos. Na arena, dezenas de inimigos
+    /// podem morrer no mesmo instante: sem esse limite, os sons se somariam num chiado alto.
+    /// </summary>
+    public static void PlayLimited(Sfx sfx, float volume, float minInterval)
+    {
+        int i = (int)sfx;
+        if (i < lastPlayed.Length)
+        {
+            float now = Time.unscaledTime;
+            if (now - lastPlayed[i] < minInterval && now >= lastPlayed[i]) return;
+            lastPlayed[i] = now;
+        }
+        Play(sfx, volume);
     }
 
     public static void PlayUI(Sfx sfx)

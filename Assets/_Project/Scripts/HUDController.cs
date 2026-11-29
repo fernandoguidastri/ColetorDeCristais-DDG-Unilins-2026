@@ -28,6 +28,13 @@ public class HUDController : MonoBehaviour
     public Image damageOverlay;
     public GameObject pausePanel;
 
+    [Header("Modo Sobrevivência (só na arena)")]
+    public RectTransform xpFill;     // barra de experiência no topo da tela
+    public Text levelText;           // "NÍVEL 5"
+    public Text buildText;           // armas e melhorias atuais
+    public GameObject bossBar;       // barra de vida do Guardião (só aparece com ele vivo)
+    public RectTransform bossFill;
+
     public Color healthColor = new Color(0.85f, 0.15f, 0.2f, 1f);
     public Color energyColor = new Color(0.2f, 0.8f, 1f, 1f);
     public Color exhaustedColor = new Color(0.9f, 0.5f, 0.1f, 1f);
@@ -38,10 +45,13 @@ public class HUDController : MonoBehaviour
     float lastHealth = 1f;
     int lastCharges = -1;
     bool danger;
+    int lastLevel = -1;
+    int lastKills = -1;
 
     void Start()
     {
         HidePrompt();
+        if (bossBar != null) bossBar.SetActive(false);
         if (hintBackground != null) hintBackground.SetActive(false);
         if (dangerText != null) dangerText.enabled = false;
         if (damageOverlay != null)
@@ -189,5 +199,39 @@ public class HUDController : MonoBehaviour
     public void ShowPause(bool show)
     {
         if (pausePanel != null) pausePanel.SetActive(show);
+    }
+
+    // ---------------- Modo Sobrevivência ----------------
+
+    public void SetXp(float normalized, int level)
+    {
+        SetBar(xpFill, normalized);
+        if (levelText != null && level != lastLevel)
+        {
+            lastLevel = level;
+            levelText.text = "NÍVEL " + level;
+        }
+    }
+
+    /// <summary>Na arena, o canto superior direito mostra os abates no lugar dos cristais.</summary>
+    public void SetKills(int kills)
+    {
+        if (crystalText == null || kills == lastKills) return;
+        lastKills = kills;
+        crystalText.text = "Abates: " + kills;
+    }
+
+    public void SetBuild(string text)
+    {
+        if (buildText != null) buildText.text = text;
+    }
+
+    /// <summary>Barra de vida do chefe (valor negativo esconde).</summary>
+    public void SetBoss(float normalized)
+    {
+        if (bossBar == null) return;
+        bool show = normalized >= 0f;
+        if (bossBar.activeSelf != show) bossBar.SetActive(show);
+        if (show) SetBar(bossFill, normalized);
     }
 }

@@ -4,7 +4,9 @@ using UnityEngine;
 /// <summary>Sistema de vida e dano, com pequeno tempo de invulnerabilidade após cada golpe (valores em Balance).</summary>
 public class Health : MonoBehaviour
 {
-    public float MaxHealth { get { return Balance.PlayerMaxHealth; } }
+    public float MaxHealth { get { return Balance.PlayerMaxHealth + BonusMaxHealth; } }
+    /// <summary>Vida máxima extra (melhoria "Vigor" do Modo Sobrevivência).</summary>
+    public float BonusMaxHealth { get; private set; }
     public float InvulnerableTime { get { return Balance.PlayerInvulnerableTime; } }
 
     public float Current { get; private set; }
@@ -48,6 +50,14 @@ public class Health : MonoBehaviour
     public void Heal(float amount)
     {
         if (IsDead) return;
+        Current = Mathf.Min(MaxHealth, Current + amount);
+    }
+
+    /// <summary>Aumenta a vida máxima e recupera o mesmo tanto (melhoria "Vigor").</summary>
+    public void AddMaxHealth(float amount)
+    {
+        if (IsDead) return;
+        BonusMaxHealth += amount;
         Current = Mathf.Min(MaxHealth, Current + amount);
     }
 }

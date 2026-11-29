@@ -55,20 +55,25 @@ public static partial class ProjectBuilder
         Canvas canvas = CreateCanvas("MenuCanvas");
         Vector2 left = new Vector2(0f, 0.5f);
         MakeText("Title", canvas.transform, "COLETOR DE CRISTAIS", 96, TextAnchor.MiddleLeft, new Color(0.4f, 0.95f, 1f),
-            left, new Vector2(120f, 240f), new Vector2(1500f, 130f), true);
-        MakeText("Subtitle", canvas.transform, "Colete cristais, fuja dos guardiões e escape pelo portal.", 34,
-            TextAnchor.MiddleLeft, Color.white, left, new Vector2(124f, 155f), new Vector2(1200f, 50f));
-        Text progress = MakeText("Progress", canvas.transform, "", 30, TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.3f),
-            left, new Vector2(124f, 100f), new Vector2(900f, 40f));
+            left, new Vector2(120f, 330f), new Vector2(1500f, 130f), true);
+        MakeText("Subtitle", canvas.transform, "Sobreviva à horda de guardiões, colete cristais para evoluir e escape pelo portal.", 34,
+            TextAnchor.MiddleLeft, Color.white, left, new Vector2(124f, 245f), new Vector2(1500f, 50f));
+        Text progress = MakeText("Progress", canvas.transform, "", 28, TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.3f),
+            left, new Vector2(124f, 170f), new Vector2(1300f, 80f));
 
-        Button play = MakeButton("PlayButton", canvas.transform, "JOGAR", left, new Vector2(120f, 30f), new Vector2(380f, 80f));
-        Button optionsBtn = MakeButton("OptionsButton", canvas.transform, "OPÇÕES", left, new Vector2(120f, -60f), new Vector2(380f, 80f));
-        Button creditsBtn = MakeButton("CreditsButton", canvas.transform, "CRÉDITOS", left, new Vector2(120f, -150f), new Vector2(380f, 80f));
-        Button quit = MakeButton("QuitButton", canvas.transform, "SAIR", left, new Vector2(120f, -240f), new Vector2(380f, 80f));
+        Vector2 btnSize = new Vector2(460f, 80f);
+        Button play = MakeButton("PlayButton", canvas.transform, "JOGAR", left, new Vector2(120f, 70f), btnSize);
+        play.GetComponent<Image>().color = new Color(0.1f, 0.6f, 0.4f, 1f);
+        Button explore = MakeButton("ExplorationButton", canvas.transform, "MODO EXPLORAÇÃO", left, new Vector2(120f, -20f), btnSize);
+        Button optionsBtn = MakeButton("OptionsButton", canvas.transform, "OPÇÕES", left, new Vector2(120f, -110f), btnSize);
+        Button creditsBtn = MakeButton("CreditsButton", canvas.transform, "CRÉDITOS", left, new Vector2(120f, -200f), btnSize);
+        Button quit = MakeButton("QuitButton", canvas.transform, "SAIR", left, new Vector2(120f, -290f), btnSize);
 
         MakeText("Controls", canvas.transform,
-            "WASD / Setas  -  mover\nShift  -  correr (gasta energia e faz barulho)\nEspaço  -  dash (gasta energia)\nQ  -  pulso de cristal (atordoa os guardiões)\nE  -  interagir (portal, alavancas)\nEsc ou P  -  pausar",
-            26, TextAnchor.LowerLeft, new Color(0.85f, 0.9f, 1f), new Vector2(0f, 0f), new Vector2(124f, 50f), new Vector2(900f, 200f));
+            "WASD / Setas - mover   ·   Shift - correr   ·   Espaço - dash   ·   Q - pulso de cristal   ·   E - portal   ·   Esc - pausar\n" +
+            "JOGAR: as armas atacam sozinhas. Sobreviva, colete os cristais dos inimigos e escolha melhorias (1, 2, 3).\n" +
+            "MODO EXPLORAÇÃO: as 3 fases de furtividade (fuja dos cones de visão, use alavancas e chegue ao portal).",
+            24, TextAnchor.LowerLeft, new Color(0.85f, 0.9f, 1f), new Vector2(0f, 0f), new Vector2(124f, 40f), new Vector2(1700f, 110f));
         Text version = MakeText("Version", canvas.transform, "", 24, TextAnchor.LowerRight, new Color(0.6f, 0.65f, 0.75f),
             new Vector2(1f, 0f), new Vector2(-30f, 20f), new Vector2(300f, 40f));
 
@@ -76,7 +81,9 @@ public static partial class ProjectBuilder
         MainMenu menu = controller.AddComponent<MainMenu>();
         menu.progressText = progress;
         menu.versionText = version;
+        menu.arenaScene = arenas.Count > 0 ? arenas[0].sceneName : "Arena01";
         UnityEventTools.AddPersistentListener(play.onClick, new UnityAction(menu.Play));
+        UnityEventTools.AddPersistentListener(explore.onClick, new UnityAction(menu.PlayExploration));
         UnityEventTools.AddPersistentListener(quit.onClick, new UnityAction(menu.Quit));
 
         // Painéis sobrepostos (criados por último para ficarem por cima dos botões)
@@ -101,7 +108,7 @@ public static partial class ProjectBuilder
     {
         Image bg = MakeImage("LevelSelectOverlay", canvas, new Color(0.02f, 0.03f, 0.08f, 0.97f));
         Stretch(bg.rectTransform);
-        MakeText("LevelSelectTitle", bg.transform, "ESCOLHA A FASE", 80, TextAnchor.MiddleCenter, new Color(0.4f, 0.95f, 1f),
+        MakeText("LevelSelectTitle", bg.transform, "MODO EXPLORAÇÃO: ESCOLHA A FASE", 72, TextAnchor.MiddleCenter, new Color(0.4f, 0.95f, 1f),
             new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(1400f, 100f), true);
 
         GameObject go = new GameObject("LevelSelectController");
@@ -194,39 +201,47 @@ public static partial class ProjectBuilder
     // =====================================================================
     //  HUD E PAUSA (cenas das fases)
     // =====================================================================
-    static HUDController MakeGameUI(GameManager gm, int minCrystals, int totalCrystals)
+    /// <summary>HUD e pausa de uma fase. Com survival (arena), ganha também experiência, armas, chefe e a tela de nível.</summary>
+    static HUDController MakeGameUI(GameManager gm, int minCrystals, int totalCrystals, SurvivalDirector survival = null)
     {
         Canvas canvas = CreateCanvas("HUD");
         HUDController hud = canvas.gameObject.AddComponent<HUDController>();
+        bool arena = survival != null;
+        float top = arena ? -30f : 0f;   // na arena, a barra de experiência ocupa o topo da tela
 
         RectTransform healthFill, energyFill;
         Image healthImg, energyImg;
-        MakeBar(canvas.transform, "VIDA", new Vector2(30f, -30f), new Color(0.85f, 0.15f, 0.2f), out healthFill, out healthImg);
-        MakeBar(canvas.transform, "ENERGIA", new Vector2(30f, -85f), new Color(0.2f, 0.8f, 1f), out energyFill, out energyImg);
+        MakeBar(canvas.transform, "VIDA", new Vector2(30f, -30f + top), new Color(0.85f, 0.15f, 0.2f), out healthFill, out healthImg);
+        MakeBar(canvas.transform, "ENERGIA", new Vector2(30f, -85f + top), new Color(0.2f, 0.8f, 1f), out energyFill, out energyImg);
         hud.healthFill = healthFill;
         hud.healthFillImage = healthImg;
         hud.energyFill = energyFill;
         hud.energyFillImage = energyImg;
 
-        hud.crystalText = MakeText("CrystalText", canvas.transform, "Cristais: 0 / " + minCrystals, 40,
-            TextAnchor.MiddleRight, new Color(0.5f, 0.95f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -30f), new Vector2(700f, 50f));
+        hud.crystalText = MakeText("CrystalText", canvas.transform, arena ? "Abates: 0" : "Cristais: 0 / " + minCrystals, 40,
+            TextAnchor.MiddleRight, new Color(0.5f, 0.95f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -30f + top), new Vector2(700f, 50f));
         hud.timeText = MakeText("TimeText", canvas.transform, "Tempo: 00:00", 34,
-            TextAnchor.MiddleRight, Color.white, new Vector2(1f, 1f), new Vector2(-30f, -85f), new Vector2(600f, 50f));
+            TextAnchor.MiddleRight, Color.white, new Vector2(1f, 1f), new Vector2(-30f, -85f + top), new Vector2(600f, 50f));
         hud.objectiveText = MakeText("ObjectiveText", canvas.transform, "", 32, TextAnchor.MiddleCenter,
-            new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1000f, 50f), true);
+            new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 1f), new Vector2(0f, -30f + top), new Vector2(1000f, 50f), true);
         hud.promptText = MakeText("PromptText", canvas.transform, "", 40,
             TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(1500f, 60f));
         hud.announceText = MakeText("AnnounceText", canvas.transform, "", 38,
-            TextAnchor.MiddleCenter, Color.white, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(1500f, 60f));
-        MakeText("ControlsHint", canvas.transform, "WASD mover   |   Shift correr   |   Espaço dash   |   Q pulso   |   E interagir   |   Esc pausar", 24,
+            TextAnchor.MiddleCenter, Color.white, new Vector2(0.5f, 1f), new Vector2(0f, arena ? -230f : -150f), new Vector2(1500f, 60f));
+        string controls = arena
+            ? "WASD mover   |   Shift correr   |   Espaço dash   |   Q pulso (fere e empurra)   |   E portal   |   Esc pausar"
+            : "WASD mover   |   Shift correr   |   Espaço dash   |   Q pulso   |   E interagir   |   Esc pausar";
+        MakeText("ControlsHint", canvas.transform, controls, 24,
             TextAnchor.MiddleLeft, new Color(0.8f, 0.8f, 0.85f, 0.8f), new Vector2(0f, 0f), new Vector2(30f, 20f), new Vector2(1400f, 36f));
 
         // Cargas do pulso de cristal, abaixo das barras.
         hud.pulseText = MakeText("PulseText", canvas.transform, "PULSO (Q)  ◆ ◇ ◇", 28, TextAnchor.MiddleLeft,
-            new Color(0.55f, 0.95f, 1f), new Vector2(0f, 1f), new Vector2(30f, -140f), new Vector2(440f, 40f), true);
+            new Color(0.55f, 0.95f, 1f), new Vector2(0f, 1f), new Vector2(30f, -140f + top), new Vector2(440f, 40f), true);
         // Aviso de perigo enquanto algum inimigo persegue o jogador.
         hud.dangerText = MakeText("DangerText", canvas.transform, "!  VOCÊ FOI VISTO  !", 34, TextAnchor.MiddleCenter,
-            new Color(1f, 0.25f, 0.2f), new Vector2(0.5f, 1f), new Vector2(0f, -85f), new Vector2(900f, 50f), true);
+            new Color(1f, 0.25f, 0.2f), new Vector2(0.5f, 1f), new Vector2(0f, -85f + top), new Vector2(900f, 50f), true);
+
+        if (arena) MakeSurvivalHud(canvas.transform, hud);
 
         // Dica do tutorial (placas "?")
         Image hintBg = MakeImage("HintPanel", canvas.transform, new Color(0.05f, 0.08f, 0.15f, 0.85f));
@@ -243,6 +258,9 @@ public static partial class ProjectBuilder
         overlay.raycastTarget = false;
         hud.damageOverlay = overlay;
 
+        // Tela de "subiu de nível" (antes da pausa, para a pausa ficar por cima dela).
+        if (arena) survival.levelUpPanel = MakeLevelUpPanel(canvas.transform);
+
         // Painel de pausa
         Image pausePanel = MakeImage("PausePanel", canvas.transform, new Color(0f, 0f, 0f, 0.75f));
         Stretch(pausePanel.rectTransform);
@@ -250,7 +268,7 @@ public static partial class ProjectBuilder
             Center, new Vector2(0f, 320f), new Vector2(1000f, 130f), true);
         Vector2 btn = new Vector2(480f, 80f);
         Button resumeBtn = MakeButton("ResumeButton", pausePanel.transform, "CONTINUAR", Center, new Vector2(0f, 170f), btn);
-        Button restartBtn = MakeButton("RestartButton", pausePanel.transform, "REINICIAR FASE", Center, new Vector2(0f, 75f), btn);
+        Button restartBtn = MakeButton("RestartButton", pausePanel.transform, arena ? "RECOMEÇAR" : "REINICIAR FASE", Center, new Vector2(0f, 75f), btn);
         Button optionsBtn = MakeButton("OptionsButton", pausePanel.transform, "OPÇÕES", Center, new Vector2(0f, -20f), btn);
         Button creditsBtn = MakeButton("CreditsButton", pausePanel.transform, "CRÉDITOS", Center, new Vector2(0f, -115f), btn);
         Button menuBtn = MakeButton("MenuButton", pausePanel.transform, "MENU PRINCIPAL", Center, new Vector2(0f, -210f), btn);
@@ -308,6 +326,7 @@ public static partial class ProjectBuilder
             Button menu = MakeButton("MenuButton", canvas.transform, "MENU", Center, new Vector2(630f, -400f), size);
             next.GetComponent<Image>().color = new Color(0.1f, 0.6f, 0.35f, 1f);
             end.nextButton = next.gameObject;
+            end.otherButtons = new RectTransform[] { (RectTransform)retry.transform, (RectTransform)creditsBtn.transform, (RectTransform)menu.transform };
 
             UnityEventTools.AddPersistentListener(next.onClick, new UnityAction(end.NextLevel));
             UnityEventTools.AddPersistentListener(retry.onClick, new UnityAction(end.Retry));
@@ -321,6 +340,7 @@ public static partial class ProjectBuilder
                 Center, new Vector2(0f, 300f), new Vector2(1500f, 170f), true);
             Text detail = MakeText("Detail", canvas.transform, "", 44, TextAnchor.MiddleCenter, Color.white,
                 Center, new Vector2(0f, 60f), new Vector2(1500f, 320f));
+            detail.supportRichText = true;   // recorde em destaque (Modo Sobrevivência)
             end.detailText = detail;
 
             Vector2 size = new Vector2(420f, 90f);

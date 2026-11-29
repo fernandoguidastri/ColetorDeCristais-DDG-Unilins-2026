@@ -170,10 +170,161 @@ public class SmokeTest : MonoBehaviour
         yield return Shot("GameOver");
         Log("derrota ok");
 
+        // Modo Sobrevivência (arena).
+        yield return ArenaTest();
+
         Log("fases liberadas no fim: " + SaveSystem.UnlockedLevels + ", estrelas: " + SaveSystem.TotalStars(10));
         SaveSystem.ResetProgress();
         Log("FIM");
         Application.Quit(0);
+    }
+
+    /// <summary>
+    /// Modo Sobrevivência: a horda nasce, encostar machuca, as armas matam, os cristais dão experiência,
+    /// a tela de nível para o jogo (e a pausa por cima dela não solta o tempo), o pulso fere,
+    /// o portal abre no fim do tempo, a vitória salva o recorde e a derrota leva ao Game Over.
+    /// </summary>
+    IEnumerator ArenaTest()
+    {
+        const string scene = "Arena01";
+        SceneManager.LoadScene(scene);
+        yield return WaitScene(scene, 10f);
+        yield return new WaitForSecondsRealtime(1f);
+
+        GameManager gm = GameManager.Instance;
+        SurvivalDirector dir = SurvivalDirector.Instance;
+        Horde horde = Horde.Instance;
+        if (gm == null || dir == null || horde == null || !gm.IsSurvival) { Fail("arena sem GameManager, SurvivalDirector ou Horde"); yield break; }
+        PlayerController pc = gm.player;
+        Health health = pc.GetComponent<Health>();
+        PlayerWeapons weapons = pc.GetComponent<PlayerWeapons>();
+        CrystalPulse pulse = pc.GetComponent<CrystalPulse>();
+        if (weapons == null) { Fail("jogador sem PlayerWeapons na arena"); yield break; }
+
+        // 1. A horda nasce sozinha.
+        float end = Time.realtimeSinceStartup + 6f;
+        while (horde.Active.Count == 0 && Time.realtimeSinceStartup < end) yield return null;
+        if (horde.Active.Count == 0) Fail("nenhum inimigo nasceu na arena");
+        else Log("arena: " + horde.Active.Count + " inimigo(s) nasceram sozinhos");
+        yield return Shot("Arena");
+
+        // 2. Encostar num inimigo machuca.
+        float before = health.Current;
+        horde.Spawn(EnemyKind.Crawler, pc.transform.position + new Vector3(0.6f, 0f, 0f), 1f);
+        yield return new WaitForSecondsRealtime(0.5f);
+        if (health.Current >= before) Fail("encostar num inimigo da horda não causou dano");
+        else Log("arena: contato causou " + Mathf.RoundToInt(before - health.Current) + " de dano");
+        health.Heal(999f);
+
+        // 3. A arma inicial (Estilhaço) derrota inimigos, que deixam cristais de experiência.
+        health.SetInvulnerable(6f);
+        int kills = horde.Kills;
+        for (int i = 0; i < 4; i++) horde.Spawn(EnemyKind.Crawler, pc.transform.position + new Vector3(-3f + i * 2f, 0f, 4f), 1f);
+        end = Time.realtimeSinceStartup + 5f;
+        while (horde.Kills <= kills && Time.realtimeSinceStartup < end)
+        {
+            if (dir.levelUpPanel.IsOpen) dir.levelUpPanel.Choose(0);
+            yield return null;
+        }
+        if (horde.Kills <= kills) Fail("o Estilhaço não derrotou nenhum inimigo");
+        else Log("arena: Estilhaço derrotou " + (horde.Kills - kills) + " inimigo(s); cristais no chão: " + horde.GemCount);
+        int xpBefore = dir.Xp + dir.PlayerLevel * 1000;
+        horde.PullAllGems();
+        yield return WaitArena(1f, dir.levelUpPanel);
+        if (dir.Xp + dir.PlayerLevel * 1000 <= xpBefore) Fail("os cristais de experiência não foram coletados");
+
+        // 4. Subir de nível abre a escolha e para o jogo; a pausa por cima não solta o tempo.
+        dir.AddXp(dir.XpToNext - dir.Xp);
+        yield return null;
+        LevelUpPanel panel = dir.levelUpPanel;
+        if (!panel.IsOpen || Time.timeScale != 0f || !gm.Choosing) Fail("subir de nível não abriu a escolha com o jogo parado");
+        yield return Shot("Arena_LevelUp");
+        gm.TogglePause();
+        gm.TogglePause();
+        if (Time.timeScale != 0f) Fail("sair da pausa soltou o tempo com a escolha de melhoria aberta");
+        gm.Win();
+        if (gm.Ended) Fail("vitória aconteceu durante a escolha de melhoria");
+        UpgradeId pick = panel.Options[0];
+        int levelBefore = weapons.GetLevel(pick);
+        panel.Choose(0);
+        yield return null;
+        if (panel.IsOpen && dir.PendingLevelUps == 0) Fail("a escolha de melhoria não fechou");
+        if (pick != UpgradeId.Heal && weapons.GetLevel(pick) != levelBefore + 1) Fail("a melhoria escolhida (" + pick + ") não subiu de nível");
+        if (Time.timeScale != 1f) Fail("o tempo não voltou depois da escolha de melhoria");
+        Log("arena: nível " + dir.PlayerLevel + ", escolheu " + pick);
+
+        // 5. Vários níveis de uma vez: as escolhas abrem em sequência. Todas as armas ganham níveis.
+        dir.AddXp(3000);
+        int picks = 0;
+        while (panel.IsOpen && picks < 40)
+        {
+            // Prefere armas, para testar todas.
+            int choice = 0;
+            for (int i = 0; i < panel.Options.Count; i++) if (Upgrades.IsWeapon(panel.Options[i])) { choice = i; break; }
+            panel.Choose(choice);
+            picks++;
+            yield return null;
+        }
+        if (panel.IsOpen) Fail("escolhas de melhoria não terminaram");
+        Log("arena: " + picks + " escolhas seguidas, nível " + dir.PlayerLevel + " | " + weapons.Summary());
+
+        // 6. Muitos inimigos com todas as armas: sem erros (o log acusa exceções).
+        health.SetInvulnerable(8f);
+        for (int i = 0; i < 150; i++) horde.SpawnAroundPlayer(i % 8 == 0 ? EnemyKind.Brute : EnemyKind.Crawler, 3f, 14f, 1f);
+        yield return WaitArena(2.5f, panel);
+        yield return Shot("Arena_Horde");
+        Log("arena: " + horde.Active.Count + " inimigos vivos, " + horde.Kills + " abates");
+
+        // 7. O pulso (Q) fere a horda.
+        for (int i = 0; i < 3; i++) horde.Spawn(EnemyKind.Brute, pc.transform.position + Quaternion.Euler(0f, i * 120f, 0f) * new Vector3(0f, 0f, 2.5f), 5f);
+        int hits = pulse.TryPulse();
+        if (hits < 1) Fail("o pulso não atingiu a horda (resultado " + hits + ")");
+        else Log("arena: pulso atingiu " + hits + " inimigo(s)");
+
+        // 8. Fim do tempo: o portal abre (com chefes) e a vitória salva o recorde.
+        health.SetInvulnerable(9999f);
+        yield return WaitArena(0.2f, panel);
+        gm.DebugSetElapsed(dir.Duration + 0.1f);
+        yield return WaitArena(0.5f, panel);
+        if (!dir.PortalOpen || !gm.PortalUnlocked) Fail("o portal não abriu no fim do tempo");
+        if (horde.StrongestBoss() == null) Fail("nenhum Guardião apareceu com o portal");
+        yield return Shot("Arena_PortalOpen");
+        Portal portal = FindAnyObjectByType<Portal>();
+        yield return Teleport(pc, portal.transform.position + new Vector3(0f, 0f, -3f), 0.1f);
+        yield return WaitArena(1f, panel);
+        yield return Shot("Arena_Portal");
+        yield return WaitArena(0.1f, panel);
+        gm.Win();
+        health.TakeDamage(9999f);
+        if (health.IsDead) Fail("jogador levou dano depois da vitória na arena");
+        yield return WaitScene("Victory", 10f);
+        yield return new WaitForSecondsRealtime(2f);
+        yield return Shot("Victory_Arena");
+        if (!GameSession.Survival || SaveSystem.ArenaWins < 1) Fail("vitória na arena não foi registrada");
+        Log("arena: vitória com " + GameSession.Stars + " estrela(s), " + GameSession.Kills + " abates, nível " + GameSession.PlayerLevel);
+
+        // 9. Derrota na arena: Game Over com os números da partida.
+        SceneManager.LoadScene(scene);
+        yield return WaitScene(scene, 10f);
+        yield return new WaitForSecondsRealtime(0.5f);
+        yield return WaitArena(1.5f, SurvivalDirector.Instance.levelUpPanel);
+        GameManager.Instance.player.GetComponent<Health>().TakeDamage(9999f);
+        yield return WaitScene("GameOver", 10f);
+        yield return new WaitForSecondsRealtime(1.5f);
+        yield return Shot("GameOver_Arena");
+        if (!GameSession.Survival || SaveSystem.ArenaBestTime <= 0f) Fail("derrota na arena não registrou o recorde");
+        Log("arena: derrota ok (recorde " + GameSession.FormatTime(SaveSystem.ArenaBestTime) + ", " + SaveSystem.ArenaBestKills + " abates)");
+    }
+
+    /// <summary>Espera na arena; se a tela de nível abrir (inimigos derrotados dão experiência), escolhe a 1ª opção.</summary>
+    IEnumerator WaitArena(float seconds, LevelUpPanel panel)
+    {
+        float end = Time.realtimeSinceStartup + seconds;
+        do
+        {
+            if (panel.IsOpen) panel.Choose(0);
+            yield return null;
+        } while (Time.realtimeSinceStartup < end || panel.IsOpen);
     }
 
     /// <summary>Move o jogador (o CharacterController precisa estar desligado) e espera a câmera alcançá-lo.</summary>

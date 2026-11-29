@@ -21,6 +21,12 @@ public class PlayerController : MonoBehaviour
     public bool Exhausted { get; private set; }
     public bool IsDashing { get { return dashTimer > 0f; } }
     public bool InputEnabled = true;
+    /// <summary>Multiplica a velocidade de andar e correr (melhoria "Botas Leves" do Modo Sobrevivência).</summary>
+    [System.NonSerialized] public float SpeedMultiplier = 1f;
+    /// <summary>Só o teste de balanceamento (BalanceTest) usa: o "robô" controla o movimento no lugar do teclado.</summary>
+    [System.NonSerialized] public bool BotControlled;
+    [System.NonSerialized] public Vector2 BotMove;
+    [System.NonSerialized] public bool BotSprint;
 
     CharacterController cc;
     Health health;
@@ -78,16 +84,16 @@ public class PlayerController : MonoBehaviour
     {
         // Com o jogo pausado (timeScale 0) nenhuma tecla de ação pode valer.
         bool canAct = InputEnabled && Time.timeScale > 0f;
-        Vector2 input = canAct ? GameInput.Move : Vector2.zero;
+        Vector2 input = !canAct ? Vector2.zero : BotControlled ? BotMove : GameInput.Move;
         Vector3 dir = new Vector3(input.x, 0f, input.y);
         if (dir.sqrMagnitude > 1f) dir.Normalize();
         bool moving = dir.sqrMagnitude > 0.01f;
 
         // --- Dash ---
-        if (canAct && GameInput.DashPressed) TryDash(moving ? dir : transform.forward);
+        if (canAct && !BotControlled && GameInput.DashPressed) TryDash(moving ? dir : transform.forward);
 
         // --- Energia / corrida ---
-        bool wantSprint = canAct && GameInput.SprintHeld && moving;
+        bool wantSprint = canAct && (BotControlled ? BotSprint : GameInput.SprintHeld) && moving;
         bool sprinting = wantSprint && !Exhausted && Energy > 0f && !IsDashing;
 
         if (sprinting)
@@ -113,7 +119,7 @@ public class PlayerController : MonoBehaviour
         }
 
         // --- Movimento ---
-        float speed = sprinting ? Balance.SprintSpeed : Balance.WalkSpeed;
+        float speed = (sprinting ? Balance.SprintSpeed : Balance.WalkSpeed) * SpeedMultiplier;
         Vector3 velocity = dir * speed;
         if (IsDashing)
         {

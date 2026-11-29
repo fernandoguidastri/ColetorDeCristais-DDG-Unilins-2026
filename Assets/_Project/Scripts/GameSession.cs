@@ -30,6 +30,15 @@ public static class GameSession
     public static bool HasRare;
     public static bool RareFound;
 
+    // Modo Sobrevivência (arena). As 3 estrelas viram: ★ escapar pelo portal · ★ meta de abates · ★ meta de nível
+    // (guardadas em StarComplete, StarAllCrystals e StarTime, para a contagem de estrelas ser a mesma).
+    public static bool Survival;
+    public static int Kills;
+    public static int PlayerLevel;
+    public static int KillGoal;
+    public static int LevelGoal;
+    public static float SurviveTime;
+
     public static int Stars
     {
         get { return (StarComplete ? 1 : 0) + (StarAllCrystals ? 1 : 0) + (StarTime ? 1 : 0); }

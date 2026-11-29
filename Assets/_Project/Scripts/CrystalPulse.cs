@@ -34,6 +34,12 @@ public class CrystalPulse : MonoBehaviour
         Announce("+1 carga de pulso (Q)");
     }
 
+    /// <summary>+1 carga (no Modo Sobrevivência, a cada nível novo). Sem aviso: a tela de nível já chama a atenção.</summary>
+    public void AddCharge()
+    {
+        if (Charges < Balance.PulseMaxCharges) Charges++;
+    }
+
     void Update()
     {
         if (!pc.InputEnabled || Time.timeScale <= 0f) return;   // nada de pulso com o jogo pausado
@@ -43,15 +49,19 @@ public class CrystalPulse : MonoBehaviour
     /// <summary>Dispara o pulso. Devolve quantos inimigos foram atordoados, ou -1 se não havia carga.</summary>
     public int TryPulse()
     {
+        Horde horde = Horde.Instance;
         if (Charges <= 0)
         {
-            Announce("Sem cargas de pulso: colete cristais para recarregar");
+            Announce(horde != null ? "Sem cargas de pulso: suba de nível para recarregar"
+                                   : "Sem cargas de pulso: colete cristais para recarregar");
             return -1;
         }
         Charges--;
 
         int stunned = 0;
         Vector3 center = transform.position;
+        // Na arena, o pulso fere e empurra a horda (a "bomba" para sair de um cerco).
+        if (horde != null) stunned += horde.DamageInRadius(center, Balance.PulseRadius, Balance.PulseDamage, Balance.PulseKnockback);
         foreach (EnemyBase e in EnemyBase.All)
         {
             if (e == null || !e.CanBeStunned) continue;

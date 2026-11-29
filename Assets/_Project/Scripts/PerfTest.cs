@@ -33,7 +33,7 @@ public class PerfTest : MonoBehaviour
         for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
         {
             string n = System.IO.Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(i));
-            if (n.StartsWith("Level")) scenes.Add(n);
+            if (n.StartsWith("Level") || n.StartsWith("Arena")) scenes.Add(n);
         }
 
         for (int q = 0; q < names.Length; q++)
@@ -46,6 +46,17 @@ public class PerfTest : MonoBehaviour
                 yield return null;
                 GameManager gm = GameManager.Instance;
                 if (gm != null && gm.player != null) gm.player.GetComponent<Health>().SetInvulnerable(9999f);
+                yield return null;
+                // Arena: o pior caso. Todas as armas no nível máximo e o limite de inimigos em volta do jogador.
+                string label = scene;
+                if (Horde.Instance != null && gm != null)
+                {
+                    PlayerWeapons w = gm.player.GetComponent<PlayerWeapons>();
+                    for (int i = 0; i < Upgrades.Count; i++)
+                        for (int k = 0; k < Balance.UpgradeMaxLevel; k++) w.Apply((UpgradeId)i);
+                    Horde.Instance.FillForTest(Balance.MaxEnemies);
+                    label += " (" + Horde.Instance.Active.Count + " inimigos, armas no máximo)";
+                }
                 yield return new WaitForSecondsRealtime(2f);
 
                 List<float> times = new List<float>();
@@ -60,7 +71,7 @@ public class PerfTest : MonoBehaviour
                 foreach (float t in times) sum += t;
                 float avg = sum / times.Count;
                 float p99 = times[Mathf.Clamp(Mathf.FloorToInt(times.Count * 0.99f), 0, times.Count - 1)];
-                Log(scene + " | qualidade " + names[q] + " | média " + Mathf.RoundToInt(1f / avg) + " FPS (" +
+                Log(label + " | qualidade " + names[q] + " | média " + Mathf.RoundToInt(1f / avg) + " FPS (" +
                     (avg * 1000f).ToString("0.0") + " ms) | 1% pior " + Mathf.RoundToInt(1f / p99) + " FPS");
             }
         }

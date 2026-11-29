@@ -15,4 +15,10 @@ public class LevelInfo : MonoBehaviour
     public string sceneName = "Level01";
     public string nextScene = "";        // vazio na última fase
     public bool hasRare;                 // a fase tem um cristal raro escondido
+
+    [Header("Modo Sobrevivência (só na arena)")]
+    public bool survival;
+    public float surviveTime = 600f;     // segundos até o portal abrir
+    public int killGoal = 1000;          // estrela: abates
+    public int levelGoal = 20;           // estrela: nível do jogador
 }

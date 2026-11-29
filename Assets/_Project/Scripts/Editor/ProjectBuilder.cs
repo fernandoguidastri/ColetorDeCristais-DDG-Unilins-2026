@@ -15,7 +15,8 @@ using UnityEngine.UI;
 /// Menu: Coletor de Cristais > Construir Projeto Completo
 /// Gera texturas, materiais, animações (Animator), áudio sintetizado, efeitos de partículas,
 /// prefabs e as cenas do jogo: menu, uma cena por fase (lida de Levels/LevelNN.txt), Vitória e Game Over.
-/// O código está dividido em arquivos parciais: este (recursos), ProjectBuilder.Levels.cs (fases)
+/// O código está dividido em arquivos parciais: este (recursos), ProjectBuilder.Levels.cs (fases e arenas),
+/// ProjectBuilder.Survival.cs (Modo Sobrevivência)
 /// e ProjectBuilder.Screens.cs (menu, HUD e telas).
 /// </summary>
 public static partial class ProjectBuilder
@@ -69,7 +70,8 @@ public static partial class ProjectBuilder
             tex.Clear(); mats.Clear(); prefabs.Clear(); clips.Clear();
 
             // As fases são lidas primeiro: um erro num .txt para tudo antes de apagar qualquer coisa.
-            levels = LevelParser.LoadAll(Application.dataPath + "/_Project/Levels");
+            levels = LevelParser.LoadAll(Application.dataPath + "/_Project/Levels", "Level*.txt", false);
+            arenas = LevelParser.LoadAll(Application.dataPath + "/_Project/Levels", "Arena*.txt", true);
 
             EnsureFolders();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -85,9 +87,11 @@ public static partial class ProjectBuilder
             BuildAnimations();
             BuildAudio();
             BuildPrefabs();
+            BuildSurvivalPrefabs();
 
             BuildMenuScene();
             BuildLevelScenes();
+            BuildArenaScenes();
             BuildEndScene("GameOver", "GAME OVER", new Color(0.12f, 0.02f, 0.03f), new Color(1f, 0.3f, 0.3f));
             BuildEndScene("Victory", "VITÓRIA!", new Color(0.02f, 0.1f, 0.08f), new Color(0.4f, 1f, 0.7f));
             DeleteObsoleteAssets();
@@ -102,7 +106,7 @@ public static partial class ProjectBuilder
             if (interactive)
             {
                 EditorUtility.DisplayDialog("Coletor de Cristais",
-                    "Projeto construído com sucesso! (" + levels.Count + " fases)\n\nA cena MainMenu foi aberta. Aperte Play para testar.", "OK");
+                    "Projeto construído com sucesso! (" + levels.Count + " fases + " + arenas.Count + " arena)\n\nA cena MainMenu foi aberta. Aperte Play para testar.", "OK");
             }
             return true;
         }
@@ -161,6 +165,7 @@ public static partial class ProjectBuilder
     {
         List<string> names = new List<string> { "MainMenu" };
         foreach (LevelData d in levels) names.Add(d.sceneName);
+        foreach (LevelData d in arenas) names.Add(d.sceneName);
         names.Add("GameOver");
         names.Add("Victory");
 

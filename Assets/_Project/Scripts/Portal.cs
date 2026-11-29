@@ -37,7 +37,7 @@ public class Portal : MonoBehaviour
         bool shouldBeActive = gm.PortalUnlocked;
         if (shouldBeActive != IsActive) ApplyState(shouldBeActive);
 
-        if (gm.Paused) return;   // sem interação com o jogo pausado
+        if (gm.Paused || Time.timeScale <= 0f) return;   // sem interação com o jogo pausado (ou escolhendo melhoria)
 
         Vector3 d = player.position - transform.position;
         d.y = 0f;
@@ -49,6 +49,10 @@ public class Portal : MonoBehaviour
             {
                 gm.hud.ShowPrompt("Pressione  E  para ativar o portal");
                 if (GameInput.InteractPressed) gm.Win();
+            }
+            else if (gm.IsSurvival)
+            {
+                gm.hud.ShowPrompt("O portal abre em " + GameSession.FormatTime(gm.survival.TimeLeft));
             }
             else
             {

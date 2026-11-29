@@ -210,3 +210,81 @@ Modelo de entrada:
   - A fase 3 ficou sem sentinelas e sem a fuga final (núcleo). São os itens 5 e 6 do bloco extra e entram se sobrar tempo, com o aluno de acordo em priorizar as fases.
   - Os **tempos-meta** (90, 120 e 170 s) são estimativas pelo tamanho do caminho: andando a 5 m/s, mais o tempo esperando vigias e lasers. Serão ajustados na rodada de balanceamento, com o tempo real de uma partida boa + ~20%.
 - **Teste automático:** percorre as 3 fases (laser, vigia, pulso, 2 alavancas por fase, caçador, cristal raro salvo) e libera tudo no fim (9 estrelas).
+
+## 2026-11-29 — Mudança de direção: Modo Sobrevivência ("survivors-like")
+
+- **Pedido do aluno:** jogando, ele sentiu que a ideia de um jogo de sobrevivência contra hordas (gênero "survivors-like") "já estava praticamente lá": inimigos, cristais que podem virar experiência e uma movimentação boa (dash).
+- **Conversa antes de decidir:** o Claude recomendou não trocar na véspera da entrega (prazo 30/11), por três motivos:
+  - O coração do gênero ainda não existia: inimigos sem vida (o pulso só atordoava), armas automáticas, subir de nível com escolhas e hordas com centenas de inimigos.
+  - Os inimigos de furtividade foram feitos para uns 5 por fase. Cada um tem visão com raycast, cone desenhado no chão e colisão com as paredes, o que é pesado demais para centenas.
+  - O DGD e o Post Mortem precisariam descrever um jogo novo.
+  O aluno decidiu seguir ("vai ser um grande diferencial na entrega").
+- **Decisões do aluno:**
+  - As 3 fases de furtividade ficam como segundo modo ("Modo Exploração").
+  - Uma arena de ~10 minutos, em vez de 3 arenas curtas.
+- **Como o risco foi controlado:** tudo foi feito **ao lado** do jogo existente (cena, scripts e parte do construtor novos). As regras das fases não mudaram, e o teste automático continuou passando nas 3 fases a cada rodada.
+- **O que mudou:**
+  - **Arena "Caverna da Horda"** (`Levels/Arena01.txt`, 80 x 68 m, paleta roxa): mesmo formato de texto das fases, com `modo = sobrevivencia`, `duracao`, `meta_abates` e `meta_nivel`. O construtor confere que todo o chão está ligado ao início.
+  - **Loop:** sobreviver 10 minutos; o portal abre (com 2 chefes); chegar nele no meio da horda e apertar E. Uma seta no chão aponta o portal.
+  - **Horda** (`SurvivalDirector`): inimigos nascem fora da tela, cada vez mais rápido. Ficam +15% mais fortes por minuto e os tipos novos entram com o tempo:
+    - Rastejante: desde o início.
+    - Corredor: a partir de ~1:15.
+    - Brutamontes: a partir de ~2:50.
+    - Guardião (chefe): aos 5:00.
+    A cada minuto há um "cerco", um anel de inimigos em volta do jogador.
+  - **Gerenciador único da horda** (`Horde`), a peça técnica principal:
+    - Um só laço move todos os inimigos.
+    - Cada inimigo é afastado dos vizinhos ("separação"), para a horda se espalhar em vez de virar uma pilha. Os vizinhos são achados por uma grade espacial.
+    - As paredes vêm de um mapa de células gerado do `.txt`: nada de física ou raycast por inimigo.
+    - Inimigos mortos e cristais coletados são desligados e reaproveitados (pool).
+  - **Armas automáticas** (`PlayerWeapons`), cada uma com 5 níveis:
+    - Estilhaço de Cristal (arma inicial): atira no inimigo mais próximo.
+    - Órbita de Cristais: cristais girando em volta do jogador.
+    - Onda de Choque: um anel que fere e empurra.
+    - Raio de Cristal: atravessa todos os inimigos numa linha.
+  - **Melhorias passivas**: Vigor (vida), Botas Leves (velocidade), Ímã (alcance dos cristais), Força (dano) e Ritmo (velocidade das armas).
+  - **Experiência e níveis:** inimigos derrotados deixam cristais (ciano; dourado nos maiores), que voam até o jogador quando ele chega perto. Ao subir de nível, o jogo para e aparecem 3 cartões sorteados (`Upgrades`, `LevelUpPanel`), escolhidos com o mouse ou com 1, 2 e 3.
+  - **Pulso (Q) na arena:** também fere e empurra (uma "bomba" para sair de um cerco). Ganha +1 carga a cada nível.
+  - **HUD:**
+    - Barra de experiência no topo, com o nível.
+    - Abates no lugar dos cristais.
+    - Armas atuais no rodapé.
+    - Barra de vida do Guardião.
+  - **Resultados:**
+    - Vitória e Game Over mostram tempo, abates, nível e as metas das estrelas: ★ escapar, ★ 1500 abates, ★ nível 25.
+    - Recordes da arena salvos mesmo na derrota (`SaveSystem.RecordArena`) e mostrados no menu.
+  - **Menu:** "JOGAR" abre a arena; o botão novo "MODO EXPLORAÇÃO" abre a seleção das 3 fases. O texto do menu explica os dois modos.
+  - **Sons:** 7 sons novos sintetizados (tiro, acerto, morte, cristal, nível, onda, raio). `AudioManager.PlayLimited` impede o mesmo som de tocar várias vezes no mesmo instante; sem isso, 30 inimigos morrendo juntos viram um chiado.
+- **Problemas encontrados:**
+  - Licença: o modo batch falhou com o Unity Hub fechado (código 198, já conhecido). Resolvido com o aluno abrindo o Hub.
+  - O teste automático "falhou" mesmo terminando sem erros: o `tools/unity.ps1` só analisava as 60 primeiras linhas do relatório, e com a arena a linha "FIM" ficou de fora.
+  - Nas fotos da primeira versão:
+    - Os tiros e os cristais de experiência tinham a mesma cor (ciano), e não dava para distinguir ataque de recompensa.
+    - O Raio virava 4 faixas brancas largas (emissão forte demais com o bloom).
+    - Inimigos grandes piscando ao levar dano viravam manchas brancas.
+    - A arena estava escura demais para ver a horda chegar.
+  - Quando o portal abria, o objetivo continuava mostrando "abre em 00:00", porque o texto só era refeito quando o segundo mudava.
+  - Risco de lógica: armas que matam inimigos dentro de um laço sobre a lista de inimigos vivos. Quem morre sai da lista, e isso pode pular inimigos.
+- **Como foram resolvidos:**
+  - O script analisa o log inteiro e mostra até 150 linhas.
+  - **Linguagem de cores da arena:** dourado = ataques do jogador, ciano = experiência, vermelho = inimigos.
+  - O Raio ficou mais fino e com menos emissão; a piscada de dano ficou rosa-clara com pouca emissão.
+  - Na arena, a luz ambiente é 60% maior, a neblina 40% menor e a luz em volta do jogador vai mais longe. Nas fases de furtividade o escuro continua, porque lá ele faz parte do clima.
+  - O objetivo é refeito na hora em que o portal abre.
+  - Os laços que podem matar percorrem a lista de trás para frente: a remoção leva o último da lista para o lugar do morto, e esse último já foi visitado.
+- **Testes:**
+  - **Teste automático** (`SmokeTest`), parte nova da arena:
+    - A horda nasce sozinha e encostar num inimigo machuca.
+    - O Estilhaço derrota inimigos e os cristais dão experiência.
+    - Subir de nível para o jogo, e abrir e fechar a pausa por cima da escolha não solta o tempo.
+    - `Win()` é ignorado durante a escolha.
+    - 23 escolhas seguidas levam todas as armas ao nível 5, e 150 inimigos com tudo ligado não geram erro.
+    - O pulso fere a horda; o portal abre no fim do tempo, com chefes.
+    - A vitória e a derrota registram o recorde.
+  - **Robô de balanceamento** (`BalanceTest`, `tools/unity.ps1 balance`): joga 3 partidas aceleradas (5x) como um iniciante cuidadoso. Ele foge dos inimigos, contorna pedras, usa dash e pulso quando cercado, pega cristais quando está seguro e prefere armas novas. Anota nível, abates, vida e inimigos vivos minuto a minuto. As partidas simuladas não gravam recordes.
+- **Como testar:** abrir o build (ou o Unity) → **JOGAR** → sobreviver o máximo possível. Conferir:
+  - As escolhas de nível (mouse e teclas 1, 2, 3).
+  - O cerco a cada minuto e o Guardião aos 5:00.
+  - O portal aos 10:00, com a seta no chão.
+  - Os recordes no menu.
+  - O **MODO EXPLORAÇÃO**, que precisa continuar igual.

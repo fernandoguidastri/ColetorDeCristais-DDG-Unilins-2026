@@ -10,6 +10,8 @@ using UnityEngine.Rendering;
 ///   Células vizinhas são juntadas em retângulos maiores, o que reduz objetos e colisores.
 /// - Cada letra do mapa vira um objeto (jogador, cristal, espinho, portal, placa de dica...).
 /// - HUD, pausa, opções e GameManager vêm de ProjectBuilder.Screens.cs.
+/// - As arenas do Modo Sobrevivência (Arena*.txt) usam a mesma montagem; o que é só delas
+///   (horda, armas, tela de nível) vem de ProjectBuilder.Survival.cs.
 /// </summary>
 public static partial class ProjectBuilder
 {
@@ -39,6 +41,13 @@ public static partial class ProjectBuilder
         Palette palette = GetPalette(d.palette);
         Camera cam = SetupEnvironment(palette.ambient, palette.fog, true);
         ApplyAtmosphere(cam, palette);
+        if (d.survival)
+        {
+            // Arena: mais clara e com menos neblina que as fases de furtividade. Aqui o jogador precisa
+            // enxergar a horda chegando de todos os lados (na furtividade, o escuro é parte do clima).
+            RenderSettings.ambientLight = palette.ambient * 1.6f;
+            RenderSettings.fogDensity = palette.fogDensity * 0.6f;
+        }
 
         // ---------- Piso, paredes e decoração ----------
         Transform geometry = new GameObject("Level").transform;
@@ -166,6 +175,8 @@ public static partial class ProjectBuilder
         // ---------- Câmera ----------
         CameraFollow follow = cam.gameObject.AddComponent<CameraFollow>();
         follow.target = player.transform;
+        // Na arena, a câmera fica mais alta para mostrar a horda chegando de todos os lados.
+        if (d.survival) follow.offset = new Vector3(0f, Balance.ArenaCameraHeight, -Balance.ArenaCameraBack);
         cam.transform.position = player.transform.position + follow.offset;
         cam.transform.rotation = Quaternion.LookRotation(-follow.offset, Vector3.up);
 
@@ -181,11 +192,16 @@ public static partial class ProjectBuilder
         info.sceneName = d.sceneName;
         info.nextScene = nextScene;
         info.hasRare = d.Count('R') > 0;
+        info.survival = d.survival;
+        info.surviveTime = d.duration;
+        info.killGoal = d.killGoal;
+        info.levelGoal = d.levelGoal;
 
         GameManager gm = gmGo.AddComponent<GameManager>();
         gm.player = player.GetComponent<PlayerController>();
         gm.level = info;
-        gm.hud = MakeGameUI(gm, d.minCrystals, crystalCount);
+        if (d.survival) gm.survival = SetupSurvival(d, gmGo, player);
+        gm.hud = MakeGameUI(gm, d.minCrystals, crystalCount, gm.survival);
 
         MakeAudioManager("Music_Game", 0.28f);
         MakeFader();

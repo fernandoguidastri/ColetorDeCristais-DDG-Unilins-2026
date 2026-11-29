@@ -11,6 +11,7 @@ public class EndScreen : MonoBehaviour
     public Text detailText;
     public Text starsText;           // só na Vitória
     public GameObject nextButton;    // só na Vitória
+    public RectTransform[] otherButtons;   // centralizados quando "Próxima fase" não aparece
     public bool victory;
 
     const string Gold = "#FFD84D";
@@ -23,8 +24,18 @@ public class EndScreen : MonoBehaviour
 
         bool hasNext = !string.IsNullOrEmpty(GameSession.NextScene);
         if (nextButton != null) nextButton.SetActive(victory && hasNext);
+        if (nextButton != null && !(victory && hasNext) && otherButtons != null)
+        {
+            // Sem "Próxima fase", os outros botões andam meio espaço para a esquerda e ficam centralizados.
+            float shift = nextButton.GetComponent<RectTransform>().sizeDelta.x * 0.5f + 10f;
+            foreach (RectTransform rt in otherButtons) if (rt != null) rt.anchoredPosition -= new Vector2(shift, 0f);
+        }
 
-        if (detailText != null) detailText.text = victory ? VictoryText(hasNext) : DefeatText();
+        if (detailText != null)
+        {
+            if (GameSession.Survival) detailText.text = victory ? ArenaVictoryText() : ArenaDefeatText();
+            else detailText.text = victory ? VictoryText(hasNext) : DefeatText();
+        }
         if (starsText != null)
         {
             starsText.text = "";
@@ -62,6 +73,30 @@ public class EndScreen : MonoBehaviour
         return level + GameSession.Reason + "\n\n" +
             "Cristais coletados: " + GameSession.Crystals + " / " + GameSession.CrystalsMin + "\n" +
             "Tempo de jogo: " + GameSession.FormatTime(GameSession.TimeSeconds);
+    }
+
+    // ---------------- Modo Sobrevivência ----------------
+
+    static string ArenaVictoryText()
+    {
+        string text = "Você escapou da horda!\n\n";
+        text += Check(true) + " Sobreviveu e entrou no portal\n";
+        text += Check(GameSession.StarAllCrystals) + " Derrotar " + GameSession.KillGoal + " inimigos (" + GameSession.Kills + ")\n";
+        text += Check(GameSession.StarTime) + " Chegar ao nível " + GameSession.LevelGoal + " (" + GameSession.PlayerLevel + ")\n\n";
+        text += "Tempo: " + GameSession.FormatTime(GameSession.TimeSeconds) + "   ·   Abates: " + GameSession.Kills + "   ·   Nível: " + GameSession.PlayerLevel;
+        if (GameSession.NewRecord) text += "\n<color=" + Gold + ">NOVO RECORDE!</color>";
+        return text;
+    }
+
+    static string ArenaDefeatText()
+    {
+        string text = GameSession.Reason + "\n\n" +
+            "Sobreviveu: " + GameSession.FormatTime(GameSession.TimeSeconds) + " de " + GameSession.FormatTime(GameSession.SurviveTime) + "\n" +
+            "Abates: " + GameSession.Kills + "   ·   Nível: " + GameSession.PlayerLevel;
+        if (GameSession.NewRecord) text += "\n\n<color=" + Gold + ">NOVO RECORDE!</color>";
+        else if (SaveSystem.ArenaBestTime > 0f)
+            text += "\n\n<color=#9AA3B5>Recorde: " + GameSession.FormatTime(SaveSystem.ArenaBestTime) + "  ·  " + SaveSystem.ArenaBestKills + " abates</color>";
+        return text;
     }
 
     static string Check(bool ok)

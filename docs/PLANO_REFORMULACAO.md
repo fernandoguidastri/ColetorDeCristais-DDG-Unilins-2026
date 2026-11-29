@@ -63,6 +63,19 @@ O plano completo (seções 2 a 5) continua sendo a visão do jogo. Com o prazo d
   11. Gamepad (~45 min), minimapa (~1h), NavMesh (~2h+, exige instalar o pacote)
 - **Regra fixa:** domingo a partir de ~20h, só correções. Nenhum recurso novo entra depois disso.
 
+## 1.2 Mudança de direção: Modo Sobrevivência (29/11)
+
+Em 29/11 (domingo, véspera da entrega), o aluno pediu para levar o jogo para o gênero de sobrevivência contra hordas ("survivors-like"): jogando, ele percebeu que movimento, dash, pulso, inimigos e cristais já formavam a base desse gênero. O Claude avisou do risco do prazo; o aluno decidiu seguir, por ser "um grande diferencial na entrega".
+
+**Decisões do aluno:**
+
+1. As 3 fases de furtividade **continuam** como segundo modo ("Modo Exploração"). O modo novo é o principal ("JOGAR").
+2. **Uma arena de ~10 minutos** (em vez de 3 arenas curtas).
+
+**Como o risco foi controlado:** o modo novo foi feito **ao lado** do jogo existente (cena e scripts novos), sem mudar as regras das fases; o jogo ficou jogável o tempo todo. A regra "domingo a partir de ~20h, só correções" foi suspensa para este item, a pedido do aluno.
+
+A seção 2 abaixo descreve o Modo Exploração; o Modo Sobrevivência está na Fase S (seção 5).
+
 ## 2. Visão do jogo reformulado
 
 - **Pitch:** com uma lanterna presa ao traje, o jogador explora cavernas escuras atrás de cristais luminosos. Guardiões da mina patrulham os túneis, armadilhas protegem os veios mais ricos e um portal é a única saída.
@@ -318,6 +331,23 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 - [ ] [S] Gamepad, minimapa e liga/desliga do tremor de câmera.
 
 **Pronto quando:** um jogador que nunca viu o jogo entende o que fazer só pelo tutorial e pelo HUD.
+
+### Fase S — Modo Sobrevivência (29/11, ver seção 1.2)
+
+- **Loop:** sobreviver 10 min na arena (inimigos nascem sem parar e ficam mais fortes) → o portal abre → chegar nele no meio da horda e apertar E. Inimigos derrotados deixam cristais de experiência; cada nível dá a escolha de 1 entre 3 melhorias.
+- [x] [E] Arena em texto (`Arena01.txt`, `modo = sobrevivencia`) e cena gerada pelo construtor; validação própria (todo o chão ligado ao início).
+- [x] [E] Horda com gerenciador único (`Horde`): nascimento fora da tela, movimento com separação, paredes por mapa de células, objetos reaproveitados.
+- [x] [E] 4 tipos de inimigo (Rastejante, Corredor, Brutamontes, Guardião) e ritmo por tempo (`SurvivalDirector`): cercos a cada minuto, chefe aos 5 min, 2 chefes no portal.
+- [x] [E] Armas automáticas (Estilhaço, Órbita, Onda de Choque, Raio) e passivas (Vigor, Botas, Ímã, Força, Ritmo), 5 níveis cada.
+- [x] [E] Experiência, níveis e tela de escolha (mouse ou 1, 2, 3); a pausa por cima da escolha não solta o tempo.
+- [x] [E] HUD da arena, seta para o portal, telas de Vitória e Game Over com os números da arena, recordes salvos.
+- [x] [E] Menu: "JOGAR" (arena) e "MODO EXPLORAÇÃO" (seleção das 3 fases).
+- [x] [I] Sons novos e limite de repetição de sons.
+- [x] [I] Teste automático da arena no `SmokeTest` e robô de balanceamento (`tools/unity.ps1 balance`); arena no teste de desempenho.
+- [ ] [E] Rodada de balanceamento com o aluno jogando a arena (o robô dá só o ponto de partida).
+- [ ] [S] Mais variedade: baús/power-ups no chão, inimigos que atiram, segunda arena.
+
+**Pronto quando:** dá para jogar a arena do menu até a vitória ou a derrota, sem erros, com dificuldade crescente e a 60 fps com o máximo de inimigos.
 
 ### Fase 6 — Fechamento e entrega (reservar pelo menos 5 dias)
 

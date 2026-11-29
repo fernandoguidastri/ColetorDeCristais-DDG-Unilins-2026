@@ -67,7 +67,7 @@ public static class SaveSystem
         return newRecord;
     }
 
-    /// <summary>Apaga o progresso (fases, estrelas e tempos). As opções são mantidas.</summary>
+    /// <summary>Apaga o progresso (fases, estrelas, tempos e recordes da arena). As opções são mantidas.</summary>
     public static void ResetProgress()
     {
         PlayerPrefs.DeleteKey(UnlockedKey);
@@ -77,7 +77,43 @@ public static class SaveSystem
             PlayerPrefs.DeleteKey(TimeKey(i));
             PlayerPrefs.DeleteKey(RareKey(i));
         }
+        foreach (string k in ArenaKeys) PlayerPrefs.DeleteKey(k);
         PlayerPrefs.Save();
+    }
+
+    // ---------------- Modo Sobrevivência (arena) ----------------
+
+    const string ArenaTimeKey = Prefix + "arena.time";     // maior tempo sobrevivido (segundos)
+    const string ArenaKillsKey = Prefix + "arena.kills";   // mais abates numa partida
+    const string ArenaLevelKey = Prefix + "arena.level";   // maior nível alcançado
+    const string ArenaStarsKey = Prefix + "arena.stars";   // mais estrelas numa vitória
+    const string ArenaWinsKey = Prefix + "arena.wins";     // quantas vezes escapou pelo portal
+    static readonly string[] ArenaKeys = { ArenaTimeKey, ArenaKillsKey, ArenaLevelKey, ArenaStarsKey, ArenaWinsKey };
+
+    public static float ArenaBestTime { get { return PlayerPrefs.GetFloat(ArenaTimeKey, 0f); } }
+    public static int ArenaBestKills { get { return PlayerPrefs.GetInt(ArenaKillsKey, 0); } }
+    public static int ArenaBestLevel { get { return PlayerPrefs.GetInt(ArenaLevelKey, 0); } }
+    public static int ArenaStars { get { return PlayerPrefs.GetInt(ArenaStarsKey, 0); } }
+    public static int ArenaWins { get { return PlayerPrefs.GetInt(ArenaWinsKey, 0); } }
+
+    /// <summary>
+    /// Registra uma partida na arena (vitória ou derrota): guarda os recordes de tempo, abates e nível
+    /// e, na vitória, as estrelas. Retorna true se bateu o recorde de tempo ou de abates de partidas anteriores.
+    /// </summary>
+    public static bool RecordArena(float time, int kills, int level, bool won, int stars)
+    {
+        bool played = ArenaBestTime > 0f;
+        bool record = false;
+        if (time > ArenaBestTime + 0.5f) { PlayerPrefs.SetFloat(ArenaTimeKey, time); record = played; }
+        if (kills > ArenaBestKills) { PlayerPrefs.SetInt(ArenaKillsKey, kills); record |= played; }
+        if (level > ArenaBestLevel) PlayerPrefs.SetInt(ArenaLevelKey, level);
+        if (won)
+        {
+            PlayerPrefs.SetInt(ArenaWinsKey, ArenaWins + 1);
+            if (stars > ArenaStars) PlayerPrefs.SetInt(ArenaStarsKey, stars);
+        }
+        PlayerPrefs.Save();
+        return record;
     }
 
     // ---------------- Opções ----------------

@@ -83,3 +83,29 @@ Preenchida pelo Claude Code à medida que os itens do plano são concluídos ou 
 | Fase 3 "Coração de Cristal" (tudo junto, portal na câmara central) | Implementada | 27/11 | Sem sentinelas e sem fuga final por enquanto (bloco extra) |
 | Arena aberta da versão anterior | Retirada | 27/11 | Virou a fase 1 com salas, corredores e tutorial |
 | Verificação automática dos mapas (rotas dos vigias e fase concluível andando) | Implementada | 27/11 | Ferramenta de desenvolvimento no construtor |
+
+## Mudança de direção: Modo Sobrevivência (29/11)
+
+Decisão do aluno em 29/11 (véspera da entrega): ao jogar, ele percebeu que movimento, dash, pulso, inimigos e cristais já formavam a base de um jogo de sobrevivência contra hordas (gênero "survivors-like"). O modo novo virou o **modo principal** ("JOGAR"); as 3 fases de furtividade continuam como **Modo Exploração**. Detalhes e motivos no diário (29/11).
+
+| Funcionalidade | Situação | Quando | Observação (motivo, feedback relacionado) |
+|---|---|---|---|
+| Modo Sobrevivência: arena "Caverna da Horda" (80 x 68 m), sobreviver 10 min até o portal abrir e escapar por ele | Implementada | 29/11 | Novo modo principal; arena em `Levels/Arena01.txt` (`modo = sobrevivencia`) |
+| Horda: inimigos nascem fora da tela, cada vez mais rápido, mais fortes (+15% de vida por minuto) e de tipos novos com o tempo | Implementada | 29/11 | `SurvivalDirector`; até 260 inimigos ao mesmo tempo |
+| 4 inimigos da horda: Rastejante, Corredor, Brutamontes e Guardião (chefe aos 5 min e 2 na abertura do portal) | Implementada | 29/11 | `HordeEnemy`; visuais derivados do guardião e do caçador |
+| "Cerco" a cada minuto (anel de inimigos em volta do jogador) | Implementada | 29/11 | Momento de tensão que obriga a usar dash e pulso |
+| Gerenciador único da horda (movimento, separação, paredes por mapa de células, reaproveitamento de objetos) | Implementada | 29/11 | `Horde`; desempenho com centenas de inimigos, sem física nem raycast por inimigo |
+| Armas automáticas: Estilhaço de Cristal, Órbita de Cristais, Onda de Choque e Raio de Cristal (5 níveis cada) | Implementada | 29/11 | `PlayerWeapons`; o jogador só se move, as armas atacam sozinhas |
+| Melhorias passivas: Vigor, Botas Leves, Ímã, Força e Ritmo (5 níveis cada) | Implementada | 29/11 | `Upgrades` (textos) e `Balance` (números) |
+| Cristais de experiência deixados pelos inimigos, atraídos pelo jogador | Implementada | 29/11 | Os cristais do jogo viraram a "experiência" (o tema continua o mesmo) |
+| Subir de nível: o jogo para e o jogador escolhe 1 de 3 melhorias (mouse ou teclas 1, 2, 3) | Implementada | 29/11 | `LevelUpPanel`; a pausa por cima não "solta" o tempo |
+| HUD da arena: barra de experiência, nível, abates, armas atuais, barra do Guardião e seta para o portal | Implementada | 29/11 | |
+| Recordes da arena (maior tempo, mais abates, maior nível, estrelas, vitórias) e 3 estrelas (escapar, meta de abates, meta de nível) | Implementada | 29/11 | `SaveSystem.RecordArena`; o recorde vale mesmo na derrota |
+| Pulso de cristal (Q) | Modificada | 29/11 | Na arena, também fere e empurra; ganha +1 carga a cada nível |
+| Cristais 'C' e kits de vida no mapa | Modificada | 29/11 | Na arena, os cristais do mapa dão experiência extra; kits também caem de inimigos |
+| Menu principal | Modificada | 29/11 | "JOGAR" abre a arena; novo botão "MODO EXPLORAÇÃO" abre a seleção das 3 fases; recordes da arena no menu |
+| Telas de Vitória e Game Over | Modificada | 29/11 | Mostram tempo, abates, nível, metas das estrelas e recorde da arena |
+| 7 sons novos sintetizados (tiro, acerto, morte, cristal, nível, onda, raio) e limite de repetição de sons | Implementada | 29/11 | `AudioManager.PlayLimited` evita chiado com dezenas de inimigos morrendo juntos |
+| Linguagem de cores da arena (dourado = ataques do jogador, ciano = experiência, vermelho = inimigos) | Implementada | 29/11 | Na primeira versão, tiros e cristais tinham a mesma cor |
+| Teste de balanceamento com robô (`tools/unity.ps1 balance`) | Implementada | 29/11 | Ferramenta de desenvolvimento: simula partidas aceleradas e anota nível, abates e minuto da morte |
+| Fases de furtividade (vigias, caçadores, lasers, portas, tutorial) | Modificada | 29/11 | Mantidas como "Modo Exploração" (segundo modo), sem mudanças de regra |

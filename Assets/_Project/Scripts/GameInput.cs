@@ -90,6 +90,29 @@ public static class GameInput
         }
     }
 
+    /// <summary>Teclas 1, 2 e 3 (escolha de melhoria ao subir de nível). Devolve 1 a 3, ou 0 se nenhuma foi apertada.</summary>
+    public static int ChoicePressed
+    {
+        get
+        {
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) return 1;
+            if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) return 2;
+            if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) return 3;
+            return 0;
+#elif ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            if (k == null) return 0;
+            if (k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) return 1;
+            if (k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) return 2;
+            if (k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) return 3;
+            return 0;
+#else
+            return 0;
+#endif
+        }
+    }
+
     /// <summary>F3: liga/desliga o contador de FPS (para conferir o desempenho em outros PCs).</summary>
     public static bool FpsTogglePressed
     {

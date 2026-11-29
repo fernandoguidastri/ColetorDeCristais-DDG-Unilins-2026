@@ -33,11 +33,12 @@ public static class CreditsData
         }
 
         s += Categoria("MODELOS 3D");
-        s += Entrada("Personagem, inimigo, cristal, kit de vida, armadilha e portal  –  Formas primitivas (Cube, Sphere, Capsule, Cylinder) do Unity, montadas por código  –  Unity Technologies (primitivas) e autoria própria (montagem)  –  unity.com  –  Licença: termos de uso do Unity");
+        s += Entrada("Personagem, guardiões, caçador, horda do Modo Sobrevivência, kit de vida, armadilhas e portal  –  Formas primitivas (Cube, Sphere, Capsule, Cylinder) do Unity, montadas por código  –  Unity Technologies (primitivas) e autoria própria (montagem)  –  unity.com  –  Licença: termos de uso do Unity");
+        s += Entrada("Cristais facetados, rochas, aglomerados de cristais e anel do portal  –  Malhas procedurais geradas por código  –  Autoria própria  –  Sem recursos de terceiros");
         s += "\n";
 
         s += Categoria("TEXTURAS E MATERIAIS");
-        s += Entrada("Tex_Floor, Tex_Brick, Tex_Hazard, Tex_Crystal, Tex_Suit, Tex_Enemy e 17 materiais  –  Gerados por código (ruído Perlin)  –  Autoria própria  –  Sem recursos de terceiros");
+        s += Entrada("9 texturas (rocha, piso de pedra, cristal, traje, inimigo, espiral do portal e outras), todos os materiais e os efeitos de pós-processamento  –  Gerados por código (ruído Perlin)  –  Autoria própria  –  Sem recursos de terceiros");
         s += "\n";
 
         s += Categoria("ANIMAÇÕES");
@@ -45,7 +46,7 @@ public static class CreditsData
         s += "\n";
 
         s += Categoria("ÁUDIOS E MÚSICAS");
-        s += Entrada("9 efeitos sonoros e 2 trilhas (menu e jogo)  –  Sintetizados por código (ondas senoidal, triangular, quadrada e ruído)  –  Autoria própria  –  Sem recursos de terceiros");
+        s += Entrada("25 efeitos sonoros e 2 trilhas (menu e jogo)  –  Sintetizados por código (ondas senoidal, triangular, quadrada e ruído)  –  Autoria própria  –  Sem recursos de terceiros");
         s += "\n";
 
         s += Categoria("FONTES");

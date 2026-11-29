@@ -4,15 +4,28 @@ using UnityEngine;
 /// <summary>
 /// Controla o estado da fase: cristais, objetivo, tempo, pausa, vitória e derrota.
 /// Os dados da fase (nome, mínimo de cristais, tempo-meta) vêm do componente LevelInfo.
-/// Fluxo: MainMenu → LevelNN → Victory (próxima fase) ou GameOver (tentar de novo).
+/// Fluxo: MainMenu → LevelNN ou Arena01 → Victory (próxima fase) ou GameOver (tentar de novo).
+///
+/// Na arena (Modo Sobrevivência) existe também um SurvivalDirector, que cuida da horda, da experiência
+/// e de quando o portal abre; o GameManager continua cuidando da pausa, do fim e dos resultados.
 /// </summary>
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
+    /// <summary>Velocidade normal do jogo (1). Só o teste de balanceamento acelera, para simular partidas inteiras rápido.</summary>
+    public static float SpeedFactor = 1f;
+    /// <summary>Só o teste de balanceamento liga: as partidas simuladas não gravam recordes no computador.</summary>
+    public static bool DontSave;
+
     public PlayerController player;
     public HUDController hud;
     public LevelInfo level;
+    public SurvivalDirector survival;   // só na arena (Modo Sobrevivência)
+
+    public bool IsSurvival { get { return survival != null; } }
+    /// <summary>A tela de "subiu de nível" está aberta: o jogo fica parado, mas não é a pausa.</summary>
+    public bool Choosing { get; private set; }
 
     public int Crystals { get; private set; }
     public int MinCrystals { get; private set; }
@@ -23,8 +36,8 @@ public class GameManager : MonoBehaviour
     /// <summary>A fase tem cristal raro e o jogador já o pegou (só fica salvo se vencer a fase).</summary>
     public bool RareFound { get; private set; }
 
-    /// <summary>O portal abre com o mínimo de cristais.</summary>
-    public bool PortalUnlocked { get { return Crystals >= MinCrystals; } }
+    /// <summary>O portal abre com o mínimo de cristais (na arena: quando o tempo de sobrevivência acaba).</summary>
+    public bool PortalUnlocked { get { return survival != null ? survival.PortalOpen : Crystals >= MinCrystals; } }
     /// <summary>Todos os cristais comuns da fase (vale uma estrela).</summary>
     public bool AllCrystalsCollected { get { return Crystals >= TotalCrystals; } }
 
@@ -34,11 +47,12 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        Time.timeScale = 1f;
+        Time.timeScale = SpeedFactor;
         Paused = false;
         Ended = false;
 
         if (level == null) level = FindAnyObjectByType<LevelInfo>();
+        if (survival == null) survival = GetComponent<SurvivalDirector>();
         if (level != null)
         {
             TotalCrystals = Mathf.Max(1, level.totalCrystals);
@@ -62,10 +76,17 @@ public class GameManager : MonoBehaviour
 
         if (hud != null)
         {
-            hud.SetCrystals(Crystals, MinCrystals, TotalCrystals);
             hud.ShowPause(false);
             string name = level != null ? level.levelName + ": " : "";
-            hud.Announce(name + "colete " + MinCrystals + " cristais para abrir o portal!");
+            if (IsSurvival)
+            {
+                hud.Announce(name + "sobreviva à horda até o portal abrir!");
+            }
+            else
+            {
+                hud.SetCrystals(Crystals, MinCrystals, TotalCrystals);
+                hud.Announce(name + "colete " + MinCrystals + " cristais para abrir o portal!");
+            }
         }
         UpdateObjective();
     }
@@ -105,6 +126,14 @@ public class GameManager : MonoBehaviour
 
     public void AddCrystal()
     {
+        if (IsSurvival)
+        {
+            // Na arena, os cristais 'C' do mapa são um bônus de experiência.
+            survival.AddXp(Balance.MapCrystalXp);
+            AudioManager.Play(Sfx.Collect);
+            if (hud != null) hud.Announce("+" + Balance.MapCrystalXp + " de experiência");
+            return;
+        }
         if (Crystals >= TotalCrystals) return;   // trava de segurança: nunca passa do total da fase
         bool wasUnlocked = PortalUnlocked;
         Crystals++;
@@ -143,7 +172,7 @@ public class GameManager : MonoBehaviour
 
     void UpdateObjective()
     {
-        if (hud == null) return;
+        if (hud == null || IsSurvival) return;   // na arena, o objetivo é atualizado pelo SurvivalDirector
         if (!PortalUnlocked) hud.SetObjective("Objetivo: colete cristais (" + Crystals + "/" + MinCrystals + ")");
         else if (!AllCrystalsCollected) hud.SetObjective("Objetivo: vá ao portal e aperte E  ·  extras: " + Crystals + "/" + TotalCrystals);
         else hud.SetObjective("Objetivo: vá ao portal e aperte E");
@@ -159,10 +188,30 @@ public class GameManager : MonoBehaviour
     {
         if (Ended) return;
         Paused = !Paused;
-        Time.timeScale = Paused ? 0f : 1f;
+        ApplyTimeScale();
         AudioManager.SetPaused(Paused);
         AudioManager.PlayUI(Sfx.Click);
         if (hud != null) hud.ShowPause(Paused);
+    }
+
+    /// <summary>Abre ou fecha a escolha de melhoria (arena). O jogo fica parado enquanto ela estiver aberta.</summary>
+    public void SetChoosing(bool choosing)
+    {
+        if (Ended) return;
+        Choosing = choosing;
+        ApplyTimeScale();
+    }
+
+    /// <summary>O tempo só anda sem pausa e sem escolha de melhoria aberta (sair da pausa não "solta" a escolha).</summary>
+    void ApplyTimeScale()
+    {
+        Time.timeScale = Paused || Choosing ? 0f : SpeedFactor;
+    }
+
+    /// <summary>Só para o teste automático: adianta o relógio da partida (por exemplo, até o portal abrir).</summary>
+    public void DebugSetElapsed(float seconds)
+    {
+        Elapsed = seconds;
     }
 
     public void Resume()
@@ -196,13 +245,13 @@ public class GameManager : MonoBehaviour
 
     public void Win()
     {
-        if (Paused) return;   // nunca vencer com o jogo pausado (proteção extra além do Portal)
-        EndGame(true, "Você chegou ao portal!");
+        if (Paused || Choosing) return;   // nunca vencer com o jogo parado (proteção extra além do Portal)
+        EndGame(true, IsSurvival ? "Você escapou da horda!" : "Você chegou ao portal!");
     }
 
     void OnPlayerDied()
     {
-        EndGame(false, "Sua vida acabou.");
+        EndGame(false, IsSurvival ? "A horda te alcançou." : "Sua vida acabou.");
     }
 
     void EndGame(bool won, string reason)
@@ -222,12 +271,33 @@ public class GameManager : MonoBehaviour
         GameSession.NextScene = level != null ? level.nextScene : "";
         GameSession.TargetTime = level != null ? level.targetTime : 0f;
 
-        GameSession.StarComplete = won;
-        GameSession.StarAllCrystals = won && AllCrystalsCollected;
-        GameSession.StarTime = won && level != null && Elapsed <= level.targetTime;
-        GameSession.HasRare = level != null && level.hasRare;
-        GameSession.RareFound = won && RareFound;
-        GameSession.NewRecord = won && SaveSystem.RecordWin(GameSession.LevelNumber, GameSession.Stars, Elapsed, GameSession.RareFound);
+        GameSession.Survival = IsSurvival;
+        if (IsSurvival)
+        {
+            // Arena: ★ escapar pelo portal · ★ meta de abates · ★ meta de nível (as metas vêm do Arena01.txt).
+            GameSession.Kills = survival.Kills;
+            GameSession.PlayerLevel = survival.PlayerLevel;
+            GameSession.KillGoal = level != null ? level.killGoal : 0;
+            GameSession.LevelGoal = level != null ? level.levelGoal : 0;
+            GameSession.SurviveTime = survival.Duration;
+            GameSession.StarComplete = won;
+            GameSession.StarAllCrystals = won && GameSession.Kills >= GameSession.KillGoal;
+            GameSession.StarTime = won && GameSession.PlayerLevel >= GameSession.LevelGoal;
+            GameSession.HasRare = false;
+            GameSession.RareFound = false;
+            GameSession.NextScene = "";
+            // O recorde vale mesmo na derrota: quanto tempo durou e quantos inimigos derrotou.
+            GameSession.NewRecord = !DontSave && SaveSystem.RecordArena(Elapsed, GameSession.Kills, GameSession.PlayerLevel, won, GameSession.Stars);
+        }
+        else
+        {
+            GameSession.StarComplete = won;
+            GameSession.StarAllCrystals = won && AllCrystalsCollected;
+            GameSession.StarTime = won && level != null && Elapsed <= level.targetTime;
+            GameSession.HasRare = level != null && level.hasRare;
+            GameSession.RareFound = won && RareFound;
+            GameSession.NewRecord = won && SaveSystem.RecordWin(GameSession.LevelNumber, GameSession.Stars, Elapsed, GameSession.RareFound);
+        }
 
         if (player != null) player.InputEnabled = false;
         if (hud != null) { hud.HidePrompt(); hud.SetDanger(false); }

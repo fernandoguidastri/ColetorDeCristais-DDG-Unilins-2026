@@ -67,3 +67,26 @@ Cada caractere é uma célula de **2 m x 2 m** (`Balance.CellSize`). A primeira 
 - Todo `L` precisa de par; no máximo 1 `R`.
 - A rota de cada vigia (de ponto em ponto, e do último de volta ao primeiro) não pode passar por parede ou porta.
 - **A fase precisa poder ser concluída andando:** a partir do `P`, com cada porta abrindo só depois que a sua alavanca foi alcançada, o portal, todos os `C`, o `R` e as alavancas precisam ser alcançáveis (espinhos e lasers contam como passáveis).
+
+## Arenas do Modo Sobrevivência (`ArenaNN.txt`)
+
+Arquivos `Arena*.txt` geram as cenas do Modo Sobrevivência (botão **JOGAR** do menu). Usam o mesmo formato, com estas diferenças:
+
+```
+[fase]
+nome = Caverna da Horda
+modo = sobrevivencia      // obrigatório nas arenas
+paleta = roxo
+duracao = 600             // segundos até o portal abrir
+meta_abates = 1200        // estrela: derrotar este número de inimigos
+meta_nivel = 20           // estrela: chegar a este nível
+
+[mapa]
+...
+```
+
+- Os inimigos **nascem sozinhos** durante a partida (fora da tela), por isso a arena não tem `[inimigos]`, `[dicas]`, vigias, caçadores, portas, alavancas, lasers nem cristal raro. Caracteres aceitos: `# . P X C H S`.
+- `C` vale experiência extra (`Balance.MapCrystalXp`); `H` é kit de vida; `X` é o portal, que só abre no fim da `duracao`.
+- **Todo o chão precisa estar ligado ao `P`**: um "bolsão" fechado faria inimigos nascerem onde ninguém chega. O construtor confere.
+- Prefira pedras pequenas (1 ou 2 células) espalhadas: os inimigos andam em linha reta até o jogador e só deslizam nas paredes, então paredes compridas os deixam presos.
+- O ritmo da horda (quantos inimigos, quando aparecem os tipos novos, chefes, cercos) fica em `Balance.cs`, seção "MODO SOBREVIVÊNCIA".
