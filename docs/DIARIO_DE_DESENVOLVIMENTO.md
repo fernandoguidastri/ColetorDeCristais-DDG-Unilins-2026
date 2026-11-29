@@ -288,3 +288,16 @@ Modelo de entrada:
   - O portal aos 10:00, com a seta no chão.
   - Os recordes no menu.
   - O **MODO EXPLORAÇÃO**, que precisa continuar igual.
+- **Rodadas de balanceamento com o robô** (3 partidas cada; o robô escolhe melhorias quase ao acaso, então "espalha" os níveis como um iniciante):
+
+  | Rodada | Resultado das 3 partidas | O que mudou depois |
+  |---|---|---|
+  | 1ª (números iniciais) | Escapou com 3 estrelas (nível 22, 1543 abates); morreu aos 5:32; morreu aos 7:40 | Experiência mais rápida no meio da partida (curva 0,35 → 0,25 e ímã 2,6 → 3,2 m), Guardião com dano 30 → 25, metas das estrelas 1200 → 1500 abates e nível 20 → 25 (a vitória bateu as duas com folga) |
+  | 2ª | Morreu aos 5:59, de novo logo depois do Guardião (bateria interrompida para corrigir a causa) | O **cerco** passou a ser sempre de rastejantes: depois de ~3 min, ele era um anel de ~27 corredores, quase tão rápidos quanto o jogador, uma armadilha quase sem saída. Arma inicial mais forte (a cada 0,8 s, dano 12) e horda crescendo um pouco mais devagar (+0,8 inimigo/s por minuto) |
+  | 3ª | Escapou com 1 estrela (nível 16); morreu aos 8:21 (nível 19); morreu aos 5:20 (tudo no nível 1–2) | Mantido. A pressão forte aparece entre 6 e 8 minutos, e montagens muito espalhadas param no Guardião (5:00) |
+
+  O robô não substitui gente jogando: ele foge muito bem (sabe onde está cada inimigo) e escolhe mal as melhorias. A próxima rodada de ajuste depende do aluno jogar a arena.
+- **Desempenho** (`tools/unity.ps1 perf`, PC do aluno, 1080p): o teste agora mede também a arena no pior caso (260 inimigos em volta do jogador e todas as armas no nível máximo).
+  - Fases de furtividade: ~1150 FPS, sem mudança.
+  - Arena: média de 392 FPS e 1% pior de 106 FPS na qualidade Alta; 422 e 187 na Baixa.
+  - A qualidade Baixa quase não muda a arena, então o limite é o processador (a lógica da horda), não a placa de vídeo. Mesmo um PC 4 a 5 vezes mais lento fica perto de 60 FPS no pior momento.

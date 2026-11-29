@@ -150,7 +150,10 @@ public class SurvivalDirector : MonoBehaviour
     {
         if (player == null) return;
         int count = Balance.SiegeBaseCount + Balance.SiegeCountPerMinute * minute;
-        EnemyKind kind = t >= Balance.BruteStartTime ? EnemyKind.Runner : EnemyKind.Crawler;
+        // Sempre rastejantes (lentos): o cerco é para "abrir caminho" com as armas, o dash ou o pulso.
+        // (Na 1ª versão, depois de ~3 min o anel era de corredores, quase tão rápidos quanto o jogador:
+        // o robô de balanceamento morria quase sempre nesse momento.)
+        const EnemyKind kind = EnemyKind.Crawler;
         Vector3 center = player.position;
         int spawned = 0;
         for (int i = 0; i < count; i++)

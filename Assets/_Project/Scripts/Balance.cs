@@ -100,7 +100,7 @@ public static class Balance
     // ---------------- Horda: quantos inimigos e quando ----------------
     public const int MaxEnemies = 260;              // inimigos vivos ao mesmo tempo (limite de desempenho)
     public const float SpawnRateStart = 1.2f;       // inimigos por segundo no início
-    public const float SpawnRatePerMinute = 0.9f;   // + inimigos por segundo a cada minuto
+    public const float SpawnRatePerMinute = 0.8f;   // + inimigos por segundo a cada minuto (29/11: era 0,9)
     public const float MaxAliveStart = 45f;         // limite de vivos no início...
     public const float MaxAlivePerMinute = 22f;     // ... + a cada minuto (até MaxEnemies)
     public const float EnemyHealthPerMinute = 0.15f;// +15% de vida dos inimigos a cada minuto
@@ -149,8 +149,8 @@ public static class Balance
     public const float HealOptionAmount = 30f;      // opção "Cura" quando tudo já está no máximo
 
     // Estilhaço de Cristal (arma inicial): atira no inimigo mais próximo.
-    public const float ShardCooldown = 1.0f;
-    public const float ShardDamage = 10f;
+    public const float ShardCooldown = 0.8f;        // 29/11: era 1,0 (o começo matava pouco)
+    public const float ShardDamage = 12f;           // 29/11: era 10
     public const float ShardSpeed = 20f;
     public const float ShardRange = 15f;            // só mira em inimigos dentro deste alcance
     public const float ShardLifetime = 1.1f;
