@@ -98,6 +98,10 @@ Ordem pensada para hoje (30/11): primeiro o que depende do jogo (capturas e víd
 - [ ] Slides (PDF ou PPTX)
 - [ ] Tudo organizado e compactado (passo 8)
 
+## Apoio do Claude na documentação
+
+O arquivo `docs/PROMPT_DOCUMENTACAO.md` tem um prompt pronto para uma conversa nova no Claude (claude.ai), com a lista de arquivos para anexar. Ele confere os rascunhos com o enunciado, faz as perguntas pessoais de uma vez e devolve o DGD, o Post Mortem e o texto dos slides prontos para exportar.
+
 ## Para a apresentação
 
 - Deixe o build aberto no menu antes de começar. Se a máquina da sala for fraca: **Opções → Qualidade gráfica → Baixa**.
