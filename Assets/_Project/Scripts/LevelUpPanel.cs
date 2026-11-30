@@ -55,6 +55,8 @@ public class LevelUpPanel : MonoBehaviour
             levelTexts[i].text = id == UpgradeId.Heal ? "" : next == 1 ? (weapon ? "ARMA NOVA!" : "NOVO!") : "Nível " + (next - 1) + "  →  " + next;
             infoTexts[i].text = Upgrades.Describe(id, next);
             cards[i].GetComponent<Image>().color = weapon ? WeaponCard : PassiveCard;
+            UIButtonFx fx = cards[i].GetComponent<UIButtonFx>();
+            if (fx != null) fx.SetBorderColor(id == UpgradeId.Heal ? HealColor : weapon ? WeaponColor : PassiveColor);
         }
 
         openedAt = Time.unscaledTime;

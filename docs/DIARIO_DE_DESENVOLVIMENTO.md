@@ -345,3 +345,35 @@ Modelo de entrada:
   - Se a arena está clara o suficiente e se os inimigos (vermelhos) e os cristais de experiência (ciano) continuam fáceis de ver no meio da decoração.
   - Se dá para chegar mais longe que antes.
   - Que o Modo Exploração continua com o visual antigo.
+
+## 2026-11-30 — Acabamento da interface ("perfumaria") para a apresentação
+
+- **Feedback do aluno:** o jogo ficou "mais moderno", mas os menus continuavam simples: botões retangulares chapados e a mesma fonte em tudo.
+- **O que mudou** (novo arquivo do construtor `ProjectBuilder.UIStyle.cs` + script `UIButtonFx`):
+  - **Fonte nova nos títulos, botões e HUD:** Rajdhani Bold e SemiBold (Indian Type Foundry, Google Fonts). É uma fonte técnica e condensada, que combina com o clima de mina e cristais.
+    - A licença **SIL Open Font License 1.1** permite usar e redistribuir em jogo publicado.
+    - Registro feito em `CreditsData.cs` e `ASSETS_E_LICENCAS.md`, com a licença em `Fonts/LICENSE_Rajdhani_OFL.txt`. O build copia essa licença para o lado do `.exe`.
+    - A DejaVu continua nos textos longos e em tudo que tem símbolos (★ ◆ ✔ → ◀ ▶), porque a Rajdhani não tem esses símbolos (conferido no arquivo da fonte antes de usar).
+  - **Botões novos:** fundo arredondado com leve degradê, borda clara e rótulo com sombra. Ao passar o mouse, o botão cresce um pouco, a borda acende e toca um "tique" sintetizado (som novo `Hover`). Tudo usa tempo não escalado, então funciona na pausa. Cores: verde para a ação principal (JOGAR, Próxima fase), vermelho para a destrutiva (Apagar progresso), azul para o resto.
+  - **Painéis:** opções, seleção de fases, créditos e pausa ficam num cartão arredondado com borda, sobre um fundo escurecido.
+  - **Menu principal:** título maior com brilho, uma linha de destaque e uma sombra lateral que deixa o texto legível sobre a cena 3D.
+  - **Vitória e Game Over:** brilho radial na cor da tela (verde ou vermelho) e os números num cartão.
+  - **Tela de nível:** brilho dourado atrás do título. A borda de cada cartão mostra o tipo: azul = arma, dourado = melhoria, verde = cura.
+  - **HUD:** barras arredondadas, textos em Rajdhani com contorno escuro (legíveis sobre o chão claro da arena) e a barra do Guardião no mesmo estilo.
+  - Os sprites arredondados (retângulo, borda, brilho radial, esmaecimento) são **gerados por código** e usados em "9-slice": os cantos não esticam, só o meio. Assim um único sprite pequeno serve para botões de qualquer tamanho.
+  - **LEIA-ME.txt** no build, com como jogar, controles e créditos (`docs/LEIA-ME_BUILD.txt`, copiado pelo `BatchTools`).
+- **Problemas encontrados:**
+  - A Rajdhani não tem os símbolos usados pelo jogo; sem cuidado, estrelas e setas sumiriam.
+  - Na tela de nível, o aviso do HUD aparecia por baixo do título. No Game Over, o título encostava no cartão.
+- **Como foram resolvidos:**
+  - Antes de usar a fonte, o arquivo foi conferido: ela tem todos os acentos do português, mas não tem ★ ◆ ✔ → ◀ ▶. Os textos com esses símbolos continuam na DejaVu (as setas das Opções usam `SymbolLabel`).
+  - Os títulos foram reposicionados e o fundo da tela de nível ficou mais escuro.
+- **Teste automático:** passa em todas as telas e agora também fotografa a tela de créditos.
+- **Fechamento para a entrega** (mesmo dia):
+  - **Player Settings**, com a confirmação do aluno: nome "Coletor de Cristais", empresa "Fernando Guidastri", versão 1.0. São definidos por código no construtor, para ficarem registrados. Efeito colateral aceito: o progresso salvo no PC recomeça, porque o Windows guarda os dados sob o nome da empresa e do jogo.
+  - **Script `tools/entrega.ps1`:** monta a pasta no formato do enunciado. Ele compacta o projeto (sem a Library) e o build, copia as capturas, confere o que falta e gera o ZIP final.
+  - **Rascunhos para o aluno revisar:**
+    - `docs/ESBOCO_DGD.md`: todas as seções pedidas.
+    - `docs/ESBOCO_POST_MORTEM.md`: as 10 perguntas, em primeira pessoa, com trechos para ele completar.
+    - `docs/ESBOCO_SLIDES.md`: 12 slides.
+    - `docs/GUIA_ENTREGA_FINAL.md`: o passo a passo.

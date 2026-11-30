@@ -373,6 +373,14 @@ public static class AudioSynth
         return b;
     }
 
+    static float[] SfxHover()
+    {
+        // Tique bem curto e suave (mouse sobre um botão).
+        float[] b = Buffer(0.08f);
+        Note(b, 0f, 0.05f, 91, 0.35f, Wave.Sine, 45f);                 // G6
+        return b;
+    }
+
     static readonly int[][] Chords =
     {
         new[] { 57, 60, 64 },   // Am
@@ -485,6 +493,7 @@ public static class AudioSynth
         Save(Path.Combine(directory, "Sfx_LevelUp.wav"), SfxLevelUp(), 0.8f);
         Save(Path.Combine(directory, "Sfx_Nova.wav"), SfxNova(), 0.75f);
         Save(Path.Combine(directory, "Sfx_Beam.wav"), SfxBeam(), 0.65f);
+        Save(Path.Combine(directory, "Sfx_Hover.wav"), SfxHover(), 0.35f);
 
         Save(Path.Combine(directory, "Music_Game.wav"), MusicGame(), 0.85f);
         Save(Path.Combine(directory, "Music_Menu.wav"), MusicMenu(), 0.85f);

@@ -77,7 +77,9 @@ public static partial class ProjectBuilder
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             LoadFonts();
+            LoadDisplayFonts();
             BuildTextures();
+            BuildUISprites();      // ProjectBuilder.UIStyle.cs
             BuildCaveTextures();
             BuildMaterials();
             BuildPaletteMaterials();
@@ -172,6 +174,12 @@ public static partial class ProjectBuilder
         List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>();
         foreach (string n in names) list.Add(new EditorBuildSettingsScene(ScenePath(n), true));
         EditorBuildSettings.scenes = list.ToArray();
+
+        // Player Settings da entrega final (confirmado pelo aluno em 30/11). O nome do .exe não muda
+        // (o BatchTools define "ColetorDeCristais.exe"); o nome aparece no título da janela e a versão no menu.
+        PlayerSettings.productName = "Coletor de Cristais";
+        PlayerSettings.companyName = "Fernando Guidastri";
+        PlayerSettings.bundleVersion = "1.0";
     }
 
     /// <summary>Remove assets gerados por versões anteriores do construtor que não existem mais.</summary>
@@ -1056,32 +1064,57 @@ public static partial class ProjectBuilder
         return t;
     }
 
+    /// <summary>
+    /// Botão no estilo do jogo: fundo arredondado (9-slice), borda clara, rótulo em Rajdhani e animação ao passar
+    /// o mouse (UIButtonFx). Para mudar as cores, use SetButtonColors (ProjectBuilder.UIStyle.cs).
+    /// </summary>
     static Button MakeButton(string name, Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size)
     {
-        Image img = MakeImage(name, parent, new Color(0.1f, 0.45f, 0.75f, 1f));
+        Image img = MakeImage(name, parent, UIButtonBg);
+        img.sprite = uiRound;
+        img.type = Image.Type.Sliced;
         Place(img.rectTransform, anchor, pos, size);
 
         Button btn = img.gameObject.AddComponent<Button>();
         btn.targetGraphic = img;
         ColorBlock cb = btn.colors;
-        cb.normalColor = Color.white;
-        cb.highlightedColor = new Color(0.75f, 0.95f, 1f, 1f);
-        cb.pressedColor = new Color(0.55f, 0.75f, 0.9f, 1f);
+        // A cor do botão é multiplicada por estas: em repouso fica um pouco mais escuro, com o mouse fica normal.
+        cb.normalColor = new Color(0.82f, 0.82f, 0.82f, 1f);
+        cb.selectedColor = cb.normalColor;   // depois do clique, não fica "aceso" preso
+        cb.highlightedColor = Color.white;
+        cb.pressedColor = new Color(0.62f, 0.72f, 0.82f, 1f);
+        cb.disabledColor = new Color(0.45f, 0.45f, 0.5f, 0.75f);
+        cb.fadeDuration = 0.08f;
         btn.colors = cb;
 
-        Text t = MakeText("Label", img.transform, label, 36, TextAnchor.MiddleCenter, Color.white,
+        Image border = MakeImage("Border", img.transform, UIAccent);
+        border.sprite = uiBorder;
+        border.type = Image.Type.Sliced;
+        border.raycastTarget = false;
+        Stretch(border.rectTransform);
+
+        Text t = MakeText("Label", img.transform, label, 40, TextAnchor.MiddleCenter, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, size, true);
+        t.font = fontDisplay;
         Stretch(t.rectTransform);
+        t.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.5f);
+
+        img.gameObject.AddComponent<UIButtonFx>().border = border;
         return btn;
     }
 
+    /// <summary>Barra do HUD (vida, energia): fundo e preenchimento arredondados, rótulo em Rajdhani.</summary>
     static void MakeBar(Transform parent, string label, Vector2 pos, Color fillColor,
         out RectTransform fill, out Image fillImage)
     {
-        Image bg = MakeImage("Bar_" + label, parent, new Color(0f, 0f, 0f, 0.6f));
+        Image bg = MakeImage("Bar_" + label, parent, new Color(0.02f, 0.03f, 0.07f, 0.75f));
+        bg.sprite = uiRound;
+        bg.type = Image.Type.Sliced;
         Place(bg.rectTransform, new Vector2(0f, 1f), pos, new Vector2(440f, 36f));
 
         fillImage = MakeImage("Fill", bg.transform, fillColor);
+        fillImage.sprite = uiRound;
+        fillImage.type = Image.Type.Sliced;
         fill = fillImage.rectTransform;
         fill.anchorMin = new Vector2(0f, 0f);
         fill.anchorMax = new Vector2(1f, 1f);
@@ -1089,10 +1122,18 @@ public static partial class ProjectBuilder
         fill.offsetMin = new Vector2(3f, 3f);
         fill.offsetMax = new Vector2(-3f, -3f);
 
-        Text t = MakeText("Label", bg.transform, label, 22, TextAnchor.MiddleLeft, Color.white,
+        Image border = MakeImage("Border", bg.transform, new Color(1f, 1f, 1f, 0.25f));
+        border.sprite = uiBorder;
+        border.type = Image.Type.Sliced;
+        border.raycastTarget = false;
+        Stretch(border.rectTransform);
+
+        Text t = MakeText("Label", bg.transform, label, 24, TextAnchor.MiddleLeft, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(440f, 36f), true);
+        t.font = fontDisplay;
+        t.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.6f);
         Stretch(t.rectTransform);
-        t.rectTransform.offsetMin = new Vector2(12f, 0f);
+        t.rectTransform.offsetMin = new Vector2(14f, 0f);
     }
 
     // =====================================================================
@@ -1117,11 +1158,12 @@ public static partial class ProjectBuilder
     /// </summary>
     static CreditsPanel MakeCreditsPanel(Transform canvas, bool inGame)
     {
-        Image bg = MakeImage("CreditsOverlay", canvas, new Color(0.02f, 0.03f, 0.08f, 0.97f));
+        Image bg = MakeImage("CreditsOverlay", canvas, UIOverlay);
         Stretch(bg.rectTransform);
+        MakeCard(bg.transform, Vector2.zero, new Vector2(1820f, 1050f));
 
-        MakeText("CreditsTitle", bg.transform, "CRÉDITOS", 80, TextAnchor.MiddleCenter, new Color(0.4f, 0.95f, 1f),
-            new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1200f, 100f), true);
+        Heading(MakeText("CreditsTitle", bg.transform, "CRÉDITOS", 80, TextAnchor.MiddleCenter, new Color(0.4f, 0.95f, 1f),
+            new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1200f, 100f), true));
 
         // Área do texto: de 150 px abaixo do topo até 140 px acima da base (acima do botão VOLTAR).
         Text body = MakeText("CreditsBody", bg.transform, CreditsData.BuildText(), 28, TextAnchor.UpperLeft, Color.white,

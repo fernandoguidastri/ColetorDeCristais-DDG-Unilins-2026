@@ -275,14 +275,19 @@ public static partial class ProjectBuilder
     /// </summary>
     static LevelUpPanel MakeLevelUpPanel(Transform canvas)
     {
-        Image bg = MakeImage("LevelUpOverlay", canvas, new Color(0.01f, 0.02f, 0.06f, 0.82f));
+        Image bg = MakeImage("LevelUpOverlay", canvas, new Color(0.01f, 0.02f, 0.06f, 0.86f));
         Stretch(bg.rectTransform);
+        // Brilho dourado atrás do título (momento de recompensa).
+        Image glow = MakeImage("Glow", bg.transform, new Color(1f, 0.75f, 0.25f, 0.18f));
+        glow.sprite = uiRadial;
+        glow.raycastTarget = false;
+        Place(glow.rectTransform, Center, new Vector2(0f, 250f), new Vector2(1800f, 700f));
 
         GameObject go = new GameObject("LevelUpController");
         LevelUpPanel lp = go.AddComponent<LevelUpPanel>();
         lp.panel = bg.gameObject;
-        lp.titleText = MakeText("LevelUpTitle", bg.transform, "NÍVEL 2!", 72, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.3f),
-            Center, new Vector2(0f, 330f), new Vector2(1600f, 100f), true);
+        lp.titleText = Heading(MakeText("LevelUpTitle", bg.transform, "NÍVEL 2!", 72, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.3f),
+            Center, new Vector2(0f, 395f), new Vector2(1600f, 100f), true));
 
         const int n = 3;
         const float cardW = 520f, cardH = 430f, gap = 50f;
@@ -296,10 +301,13 @@ public static partial class ProjectBuilder
             float x = -total * 0.5f + cardW * 0.5f + i * (cardW + gap);
             Button card = MakeButton("UpgradeCard_" + (i + 1), bg.transform, "", Center, new Vector2(x, -10f), new Vector2(cardW, cardH));
             lp.cards[i] = card;
-            MakeText("Key", card.transform, (i + 1).ToString(), 40, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.55f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(80f, 60f), true);
-            lp.nameTexts[i] = MakeText("Name", card.transform, "", 38, TextAnchor.MiddleCenter, Color.white,
+            card.GetComponent<UIButtonFx>().hoverScale = 1.04f;
+            MakeText("Key", card.transform, (i + 1).ToString(), 44, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.55f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(80f, 60f), true).font = fontDisplay;
+            lp.nameTexts[i] = MakeText("Name", card.transform, "", 46, TextAnchor.MiddleCenter, Color.white,
                 new Vector2(0.5f, 1f), new Vector2(0f, -105f), new Vector2(cardW - 30f, 60f), true);
+            lp.nameTexts[i].font = fontDisplay;
+            // Nível em DejaVu: o texto usa a seta "→", que a Rajdhani não tem.
             lp.levelTexts[i] = MakeText("Level", card.transform, "", 30, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.85f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(cardW - 30f, 44f));
             Text info = MakeText("Info", card.transform, "", 30, TextAnchor.UpperCenter, new Color(0.9f, 0.93f, 1f),
@@ -309,8 +317,8 @@ public static partial class ProjectBuilder
             UnityEventTools.AddIntPersistentListener(card.onClick, new UnityAction<int>(lp.Choose), i);
         }
 
-        MakeText("LevelUpHint", bg.transform, "Clique num cartão ou aperte 1, 2 ou 3", 30, TextAnchor.MiddleCenter, new Color(0.8f, 0.85f, 0.95f),
-            Center, new Vector2(0f, -290f), new Vector2(1200f, 50f));
+        MakeText("LevelUpHint", bg.transform, "Clique num cartão ou aperte 1, 2 ou 3", 34, TextAnchor.MiddleCenter, new Color(0.8f, 0.85f, 0.95f),
+            Center, new Vector2(0f, -290f), new Vector2(1200f, 50f)).font = fontDisplaySemi;
 
         bg.gameObject.SetActive(false);
         return lp;
@@ -332,24 +340,31 @@ public static partial class ProjectBuilder
         xpFill.raycastTarget = false;
         hud.xpFill = xpFill.rectTransform;
         hud.xpFill.pivot = new Vector2(0f, 0.5f);
-        Text lvl = MakeText("LevelText", xpBg.transform, "NÍVEL 1", 22, TextAnchor.MiddleCenter, Color.white, Center, Vector2.zero, new Vector2(400f, 30f), true);
+        Text lvl = MakeText("LevelText", xpBg.transform, "NÍVEL 1", 24, TextAnchor.MiddleCenter, Color.white, Center, Vector2.zero, new Vector2(400f, 30f), true);
+        lvl.font = fontDisplay;
         Outline o = lvl.gameObject.AddComponent<Outline>();
         o.effectColor = new Color(0f, 0f, 0f, 0.8f);
         hud.levelText = lvl;
 
-        // Armas e melhorias atuais, acima da linha de controles.
+        // Armas e melhorias atuais, acima da linha de controles (DejaVu: tem os losangos ◆).
         hud.buildText = MakeText("BuildText", canvas, "", 26, TextAnchor.MiddleLeft, new Color(0.6f, 0.95f, 1f),
             new Vector2(0f, 0f), new Vector2(30f, 62f), new Vector2(1500f, 40f), true);
+        hud.buildText.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.75f);
 
-        // Barra de vida do Guardião (escondida até ele aparecer).
+        // Barra de vida do Guardião (escondida até ele aparecer), arredondada como as outras barras.
         Image bossBg = MakeImage("BossBar", canvas, new Color(0.15f, 0.02f, 0.02f, 0.85f));
-        Place(bossBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(900f, 30f));
+        bossBg.sprite = uiRound;
+        bossBg.type = Image.Type.Sliced;
+        Place(bossBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(900f, 34f));
         bossBg.raycastTarget = false;
         Image bossFill = MakeImage("Fill", bossBg.transform, new Color(0.95f, 0.2f, 0.15f, 1f));
+        bossFill.sprite = uiRound;
+        bossFill.type = Image.Type.Sliced;
         bossFill.raycastTarget = false;
         hud.bossFill = bossFill.rectTransform;
         hud.bossFill.pivot = new Vector2(0f, 0.5f);
-        Text bossLabel = MakeText("Label", bossBg.transform, "GUARDIÃO", 22, TextAnchor.MiddleCenter, Color.white, Center, Vector2.zero, new Vector2(900f, 30f), true);
+        Text bossLabel = MakeText("Label", bossBg.transform, "GUARDIÃO", 26, TextAnchor.MiddleCenter, Color.white, Center, Vector2.zero, new Vector2(900f, 34f), true);
+        bossLabel.font = fontDisplay;
         bossLabel.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
         hud.bossBar = bossBg.gameObject;
     }

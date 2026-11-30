@@ -323,7 +323,7 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 
 ### Fase 5 — Interface, áudio e polimento
 
-- [ ] [E] Menu principal, seleção de fases, HUD e pausa com o visual final, além da tela "Como jogar".
+- [x] [E] Menu principal, seleção de fases, HUD e pausa com o visual final (30/11: botões e painéis arredondados, fonte Rajdhani, animação ao passar o mouse). **Modificado:** sem tela "Como jogar" separada; os controles e o resumo dos dois modos ficam no menu, no HUD e no `LEIA-ME.txt` do build.
 - [ ] [E] Novos efeitos sonoros.
 - [ ] [I] Efeitos 3D e música dinâmica (crossfade de perseguição, trilha da fuga).
 - [ ] [I] Tela final com créditos rolando.
@@ -351,10 +351,10 @@ Curva de dificuldade: a fase 1 ensina o básico; a partir da fase 2, cada fase t
 
 ### Fase 6 — Fechamento e entrega (reservar pelo menos 5 dias)
 
-- [ ] [E] Player Settings, com confirmação do aluno: Product Name "Coletor de Cristais", Company Name, versão `1.0`, janela 1920x1080 por padrão e ícone gerado por código.
+- [x] [E] Player Settings, com confirmação do aluno (30/11): Product Name "Coletor de Cristais", Company Name "Fernando Guidastri", versão `1.0` (definidos por código em `SetBuildSettings`). **Adiado:** janela 1920x1080 por padrão e ícone gerado por código (o jogo abre na resolução das Opções).
 - [ ] [E] Menu **Coletor de Cristais → Gerar Build Windows** (e versão batch):
   - Gera em `Build_Windows/` (fora de `Assets`).
-  - Copia `LICENSE_DejaVu.txt` e um `LEIA-ME.txt` com controles e créditos para a pasta.
+  - Copia `LICENSE_DejaVu.txt`, `LICENSE_Rajdhani_OFL.txt` e um `LEIA-ME.txt` com controles e créditos para a pasta (feito em 30/11).
 - [ ] [E] Teste completo no **build** (não só no editor), com o checklist da seção 6.
 - [ ] [E] Atualizar `CreditsData.cs`, `docs/ASSETS_E_LICENCAS.md`, `docs/FUNCIONALIDADES.md` e o diário.
 - [x] [E] Rascunhar `docs/ITCH_PAGINA.md` (descrição, objetivo, controles, como jogar, créditos) e `docs/ROTEIRO_VIDEO.md` (o que mostrar em 1–3 min e em que ordem). Feito em 29/11, já com o Modo Sobrevivência.

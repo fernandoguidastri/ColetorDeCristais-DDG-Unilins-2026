@@ -1,0 +1,44 @@
+COLETOR DE CRISTAIS
+===================
+
+Jogo 3D feito na disciplina de Desenvolvimento de Games.
+Autor: Fernando Guidastri Oliveira
+
+COMO JOGAR
+----------
+Abra o arquivo ColetorDeCristais.exe (não precisa instalar).
+
+JOGAR (Modo Sobrevivência)
+  Sobreviva 10 minutos à horda de guardiões na Caverna da Horda.
+  Suas armas atacam sozinhas: você só precisa se mover e escolher bem as melhorias.
+  Inimigos derrotados deixam cristais de experiência. A cada nível, escolha 1 entre 3 melhorias.
+  Quando o tempo acaba, o portal abre: siga a seta no chão e aperte E nele para escapar.
+
+MODO EXPLORAÇÃO
+  Três fases de furtividade: colete cristais, fuja dos cones de visão dos vigias,
+  não acorde os caçadores, use alavancas e chegue ao portal.
+
+CONTROLES
+---------
+  WASD / setas ......... mover
+  Shift ................ correr (gasta energia)
+  Espaço ............... dash (rápido e sem levar dano)
+  Q .................... pulso de cristal
+  1, 2, 3 ou clique .... escolher melhoria
+  E .................... portal e alavancas
+  Esc ou P ............. pausar
+  F12 .................. captura de tela (pasta Capturas)
+  F3 ................... contador de FPS
+
+Se o jogo ficar lento, diminua a Qualidade gráfica em Opções.
+
+CRÉDITOS
+--------
+  Desenvolvimento: Fernando Guidastri Oliveira
+  Modelos, texturas, animações, sons e músicas: gerados por código (autoria própria).
+  Fonte DejaVu Sans 2.37 - Bitstream, Tavmjong Bah e DejaVu Fonts Team
+    Licença: Bitstream Vera e Arev Fonts (arquivo LICENSE_DejaVu.txt)
+  Fonte Rajdhani - Indian Type Foundry - Google Fonts
+    Licença: SIL Open Font License 1.1 (arquivo LICENSE_Rajdhani_OFL.txt)
+  Feito com Unity 6 (Universal Render Pipeline) - Unity Technologies
+  Programação assistida por IA: Claude (Anthropic)

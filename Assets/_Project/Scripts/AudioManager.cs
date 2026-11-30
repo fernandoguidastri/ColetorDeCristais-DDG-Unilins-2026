@@ -32,7 +32,8 @@ public enum Sfx
     Gem,          // cristal de experiência coletado
     LevelUp,
     Nova,         // Onda de Choque
-    Beam          // Raio de Cristal
+    Beam,         // Raio de Cristal
+    Hover         // mouse passando sobre um botão
 }
 
 /// <summary>
@@ -110,8 +111,13 @@ public class AudioManager : MonoBehaviour
 
     public static void PlayUI(Sfx sfx)
     {
+        PlayUI(sfx, 1f);
+    }
+
+    public static void PlayUI(Sfx sfx, float volume)
+    {
         if (Instance == null) return;
-        Instance.PlayOn(Instance.uiSource, sfx, 1f);
+        Instance.PlayOn(Instance.uiSource, sfx, volume);
     }
 
     public static void SetPaused(bool paused)

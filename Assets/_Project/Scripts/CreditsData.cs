@@ -46,11 +46,12 @@ public static class CreditsData
         s += "\n";
 
         s += Categoria("ÁUDIOS E MÚSICAS");
-        s += Entrada("25 efeitos sonoros e 2 trilhas (menu e jogo)  –  Sintetizados por código (ondas senoidal, triangular, quadrada e ruído)  –  Autoria própria  –  Sem recursos de terceiros");
+        s += Entrada("26 efeitos sonoros e 2 trilhas (menu e jogo)  –  Sintetizados por código (ondas senoidal, triangular, quadrada e ruído)  –  Autoria própria  –  Sem recursos de terceiros");
         s += "\n";
 
         s += Categoria("FONTES");
         s += Entrada("DejaVu Sans e DejaVu Sans Bold 2.37  –  Bitstream, Inc., Tavmjong Bah (glifos Arev) e DejaVu Fonts Team  –  dejavu-fonts.github.io  –  Licença: Bitstream Vera e Arev Fonts (uso e redistribuição livres)");
+        s += Entrada("Rajdhani Bold e Rajdhani SemiBold (títulos, botões e HUD)  –  Indian Type Foundry  –  Google Fonts (github.com/google/fonts)  –  Licença: SIL Open Font License 1.1 (uso e redistribuição livres)");
         s += "\n";
 
         s += Categoria("OUTROS RECURSOS");

@@ -36,6 +36,9 @@ public class SmokeTest : MonoBehaviour
         OptionsMenu om = FindAnyObjectByType<OptionsMenu>();
         if (om == null) Fail("menu sem OptionsMenu");
         else { om.Open(); yield return new WaitForSecondsRealtime(0.3f); yield return Shot("Options"); om.Close(); }
+        CreditsPanel cp = FindAnyObjectByType<CreditsPanel>();
+        if (cp == null) Fail("menu sem CreditsPanel");
+        else { cp.Open(); yield return new WaitForSecondsRealtime(0.3f); yield return Shot("Credits"); cp.Close(); }
 
         // Percorre as fases na ordem das Build Settings.
         string scene = "Level01";

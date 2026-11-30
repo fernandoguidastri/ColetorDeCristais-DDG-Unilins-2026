@@ -18,7 +18,7 @@ No fundo de uma mina abandonada, os cristais despertaram os guardiões da cavern
 - **5 melhorias**: Vigor, Botas Leves, Ímã, Força e Ritmo. Cada arma e melhoria tem 5 níveis.
 - A horda cresce a cada minuto. Cuidado com os **cercos** e com o **Guardião**.
 - Depois de **10 minutos**, o portal abre: chegue até ele no meio da horda para vencer.
-- Ganhe até 3 estrelas: escapar, derrotar 1500 inimigos e chegar ao nível 25. Seus recordes ficam salvos.
+- Ganhe até 3 estrelas: escapar, derrotar 1300 inimigos e chegar ao nível 25. Seus recordes ficam salvos.
 
 ### Modo Exploração
 

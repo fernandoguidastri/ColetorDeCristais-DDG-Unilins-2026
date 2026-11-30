@@ -26,6 +26,7 @@ Instruções para o Claude Code neste projeto. Leia este arquivo inteiro antes d
 - `ProjectBuilder.Gameplay.cs`: materiais transparentes (`MakeTransparentMat`), anel do pulso, rastro do dash, cone e ícone dos inimigos (`AddEnemyVision`, `AddEnemyIcon`), portas e alavancas (`MakeDoor`, `MakeLever`, cores de ligação).
 - `ProjectBuilder.Survival.cs`: Modo Sobrevivência. Prefabs da horda (`Swarm_*`), cristais de experiência (`Gem_*`), estilhaço, órbita, raio e anel da onda; `SetupSurvival` (Horde com mapa de células, armas do jogador, seta do portal, `SurvivalDirector`), tela de nível (`MakeLevelUpPanel`) e HUD da arena (`MakeSurvivalHud`). As arenas vêm de `Levels/Arena*.txt` (`modo = sobrevivencia`) e passam pelo mesmo `BuildLevelScene`. **Cores da arena:** dourado = ataques do jogador, ciano = experiência, vermelho = inimigos.
 - `ProjectBuilder.ArenaVisuals.cs`: visual "caverna de cristal viva" (só na arena; paleta `cristal`). As paredes internas (`InteriorWalls`) saem da malha e viram formações de cristal com caixa de colisão invisível, luz própria (pai `Cluster_*`, desligada na qualidade Baixa) e poça de luz; chão com veios, pedrinhas e lascas; esporos (`Spores`). Cores da decoração: violeta, azul e verde puros (nunca ciano, dourado, vermelho ou rosa). Cristais emissivos: cor pura, emissão ≤ 0,7 e pouco lisos, senão viram branco ou pastel.
+- `ProjectBuilder.UIStyle.cs`: estilo da interface. Sprites arredondados gerados por código (`uiRound`, `uiBorder`, `uiRadial`, `uiFade`, usados em 9-slice), cores (`UIPanel`, `UIButtonBg`, `UIAccent`...) e ajudantes `MakeCard`, `Heading`, `HudText`, `SetButtonColors`, `SymbolLabel`. `MakeButton` já cria fundo arredondado, borda, rótulo em Rajdhani e `UIButtonFx` (animação ao passar o mouse, tempo unscaled). **Fontes:** `fontDisplay`/`fontDisplaySemi` (Rajdhani) em títulos, botões e HUD; a DejaVu (`GetFont`) em textos longos e em **qualquer texto com símbolos** (★ ☆ ◆ ◇ ✔ ✘ → ◀ ▶), que a Rajdhani não tem.
 - Sons: cada valor do `enum Sfx` vira `Audio/Sfx_<Nome>.wav`; som novo = valor no enum + função no `AudioSynth.RenderAll` (o construtor acusa erro se faltar).
 
 Ao rodar, ele **apaga e recria** os assets gerados. Arquivos novos do construtor também nascem como `partial class`.
@@ -33,7 +34,7 @@ Ao rodar, ele **apaga e recria** os assets gerados. Arquivos novos do construtor
 | Tipo | Pastas | Regra |
 |---|---|---|
 | Fonte de verdade | `Assets/_Project/Scripts/**`, `Assets/_Project/Levels/**` (fases em texto; formato em `Levels/LEIA-ME.md`) | Editar aqui |
-| Fonte e licença | `Assets/_Project/Fonts/**` (arquivos oficiais da DejaVu 2.37 + `LICENSE_DejaVu.txt`) | Não alterar |
+| Fontes e licenças | `Assets/_Project/Fonts/**` (arquivos oficiais da DejaVu 2.37 e da Rajdhani + `LICENSE_DejaVu.txt` e `LICENSE_Rajdhani_OFL.txt`) | Não alterar |
 | Gerado pelo construtor | `Textures`, `Materials`, `Animations`, `Audio`, `Prefabs`, `Scenes`, `Meshes`, `PostFX` (em `Assets/_Project`) | **Nunca editar à mão** (nem os YAML `.unity`, `.prefab`, `.mat`, `.controller`, `.anim`, `.asset`). Toda mudança vai para o construtor |
 | Template / Unity | `Assets/Settings` (URP), `InputSystem_Actions`, `Packages`, `ProjectSettings` | Não mexer sem pedir ao aluno |
 
@@ -122,9 +123,9 @@ Scripts de jogo (sem namespace, sem asmdef):
 
 ## Créditos e licenças
 
-- Hoje todo o conteúdo é de autoria própria, gerado por código. Recursos de terceiros: Unity e pacotes (Unity Companion License); fonte DejaVu Sans 2.37 (Bitstream Vera e Arev Fonts License, com o texto completo em `Assets/_Project/Fonts/LICENSE_DejaVu.txt`). O auxílio de IA aparece nos créditos como "Claude (Anthropic)".
+- Hoje todo o conteúdo é de autoria própria, gerado por código. Recursos de terceiros: Unity e pacotes (Unity Companion License); fonte DejaVu Sans 2.37 (Bitstream Vera e Arev Fonts License, texto em `Assets/_Project/Fonts/LICENSE_DejaVu.txt`); fonte Rajdhani (Indian Type Foundry, SIL Open Font License 1.1, texto em `Assets/_Project/Fonts/LICENSE_Rajdhani_OFL.txt`, desde 30/11). O auxílio de IA aparece nos créditos como "Claude (Anthropic)".
 - A tela de créditos vem de `CreditsData.cs`. A constante `Autor` guarda o nome do aluno. Mantenha as categorias e o formato Nome – Autor – Fonte – Licença.
-- `LICENSE_DejaVu.txt` precisa ir junto no build para Windows (ao lado do `.exe`).
+- `LICENSE_DejaVu.txt` e `LICENSE_Rajdhani_OFL.txt` precisam ir junto no build para Windows (ao lado do `.exe`); o `BatchTools` copia as duas e o `docs/LEIA-ME_BUILD.txt` (como `LEIA-ME.txt`).
 - Se surgir recurso novo de terceiros, avise o aluno: o PDF de licenças entregue antes precisará ser atualizado.
 
 ## Entrega final (resumo; detalhes no enunciado)

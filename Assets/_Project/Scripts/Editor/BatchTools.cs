@@ -95,9 +95,13 @@ public static class BatchTools
             if (name.Contains("DontShip") || name.Contains("DoNotShip")) Directory.Delete(dir, true);
         }
 
-        // A licença da fonte DejaVu precisa acompanhar o jogo distribuído.
-        string license = Path.Combine(Application.dataPath, "_Project/Fonts/LICENSE_DejaVu.txt");
-        File.Copy(license, Path.Combine(folder, "LICENSE_DejaVu.txt"), true);
+        // As licenças das fontes (DejaVu e Rajdhani) precisam acompanhar o jogo distribuído.
+        foreach (string file in new[] { "LICENSE_DejaVu.txt", "LICENSE_Rajdhani_OFL.txt" })
+            File.Copy(Path.Combine(Application.dataPath, "_Project/Fonts/" + file), Path.Combine(folder, file), true);
+
+        // LEIA-ME com controles, como jogar e créditos, ao lado do .exe.
+        string readme = Path.Combine(Application.dataPath, "../docs/LEIA-ME_BUILD.txt");
+        if (File.Exists(readme)) File.Copy(readme, Path.Combine(folder, "LEIA-ME.txt"), true);
 
         Debug.Log("[BatchTools] Build gerado em " + folder + " (" + (report.summary.totalSize / (1024 * 1024)) + " MB).");
         return true;

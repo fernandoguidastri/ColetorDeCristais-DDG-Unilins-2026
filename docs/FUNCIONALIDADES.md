@@ -111,3 +111,6 @@ Decisão do aluno em 29/11 (véspera da entrega): ao jogar, ele percebeu que mov
 | Fases de furtividade (vigias, caçadores, lasers, portas, tutorial) | Modificada | 29/11 | Mantidas como "Modo Exploração" (segundo modo), sem mudanças de regra |
 | Visual da arena: "caverna de cristal viva" (paleta clara própria, formações de cristal com luz no lugar dos blocos, veios, pedrinhas, lascas e poças de luz no chão, esporos) | Implementada | 29/11 | Feedback do aluno: arena "escura demais e muito simples". Só na arena; as fases de furtividade continuam escuras |
 | Dificuldade da arena | Modificada | 29/11 | Teste do aluno: morreu antes dos 5 min. Menos inimigos e dano, tipos novos mais tarde, cercos menores, mais kits de vida, níveis mais rápidos |
+| Interface com acabamento final: botões arredondados com borda e animação ao passar o mouse, painéis em cartões, títulos com brilho, HUD com barras arredondadas | Modificada | 30/11 | Feedback do aluno: menus "simples demais" |
+| Fonte Rajdhani (OFL) nos títulos, botões e HUD | Implementada | 30/11 | Recurso de terceiros com licença registrada; a DejaVu continua nos textos com símbolos |
+| LEIA-ME.txt no build (como jogar, controles, créditos) | Implementada | 30/11 | Item da Fase 6 do plano |

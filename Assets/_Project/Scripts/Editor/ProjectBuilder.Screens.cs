@@ -54,16 +54,34 @@ public static partial class ProjectBuilder
 
         Canvas canvas = CreateCanvas("MenuCanvas");
         Vector2 left = new Vector2(0f, 0.5f);
-        MakeText("Title", canvas.transform, "COLETOR DE CRISTAIS", 96, TextAnchor.MiddleLeft, new Color(0.4f, 0.95f, 1f),
-            left, new Vector2(120f, 330f), new Vector2(1500f, 130f), true);
-        MakeText("Subtitle", canvas.transform, "Sobreviva à horda de guardiões, colete cristais para evoluir e escape pelo portal.", 34,
-            TextAnchor.MiddleLeft, Color.white, left, new Vector2(124f, 245f), new Vector2(1500f, 50f));
+
+        // Sombra da esquerda para a direita: o texto e os botões ficam legíveis sobre a cena 3D.
+        Image shade = MakeImage("LeftShade", canvas.transform, new Color(0f, 0.01f, 0.03f, 0.8f));
+        shade.sprite = uiFade;
+        shade.raycastTarget = false;
+        RectTransform sr = shade.rectTransform;
+        sr.anchorMin = new Vector2(0f, 0f);
+        sr.anchorMax = new Vector2(0f, 1f);
+        sr.pivot = new Vector2(0f, 0.5f);
+        sr.anchoredPosition = Vector2.zero;
+        sr.sizeDelta = new Vector2(1250f, 0f);
+
+        Heading(MakeText("Title", canvas.transform, "COLETOR DE CRISTAIS", 104, TextAnchor.MiddleLeft, new Color(0.4f, 0.95f, 1f),
+            left, new Vector2(116f, 335f), new Vector2(1500f, 140f), true), 1.2f);
+        // Linha de destaque sob o título.
+        Image line = MakeImage("TitleLine", canvas.transform, new Color(0.4f, 0.95f, 1f, 0.9f));
+        line.sprite = uiFade;
+        line.raycastTarget = false;
+        Place(line.rectTransform, left, new Vector2(124f, 268f), new Vector2(900f, 4f));
+        Text subtitle = MakeText("Subtitle", canvas.transform, "Sobreviva à horda de guardiões, colete cristais para evoluir e escape pelo portal.", 36,
+            TextAnchor.MiddleLeft, new Color(0.9f, 0.94f, 1f), left, new Vector2(124f, 232f), new Vector2(1500f, 50f));
+        subtitle.font = fontDisplaySemi;
         Text progress = MakeText("Progress", canvas.transform, "", 28, TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.3f),
-            left, new Vector2(124f, 170f), new Vector2(1300f, 80f));
+            left, new Vector2(124f, 165f), new Vector2(1300f, 80f));
 
         Vector2 btnSize = new Vector2(460f, 80f);
         Button play = MakeButton("PlayButton", canvas.transform, "JOGAR", left, new Vector2(120f, 70f), btnSize);
-        play.GetComponent<Image>().color = new Color(0.1f, 0.6f, 0.4f, 1f);
+        SetButtonColors(play, UIGreenBg, UIGreenAccent);
         Button explore = MakeButton("ExplorationButton", canvas.transform, "MODO EXPLORAÇÃO", left, new Vector2(120f, -20f), btnSize);
         Button optionsBtn = MakeButton("OptionsButton", canvas.transform, "OPÇÕES", left, new Vector2(120f, -110f), btnSize);
         Button creditsBtn = MakeButton("CreditsButton", canvas.transform, "CRÉDITOS", left, new Vector2(120f, -200f), btnSize);
@@ -106,10 +124,11 @@ public static partial class ProjectBuilder
     /// <summary>Painel "ESCOLHA A FASE" com um cartão por fase (dados lidos dos arquivos de fase).</summary>
     static LevelSelect MakeLevelSelect(Transform canvas)
     {
-        Image bg = MakeImage("LevelSelectOverlay", canvas, new Color(0.02f, 0.03f, 0.08f, 0.97f));
+        Image bg = MakeImage("LevelSelectOverlay", canvas, UIOverlay);
         Stretch(bg.rectTransform);
-        MakeText("LevelSelectTitle", bg.transform, "MODO EXPLORAÇÃO: ESCOLHA A FASE", 72, TextAnchor.MiddleCenter, new Color(0.4f, 0.95f, 1f),
-            new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(1400f, 100f), true);
+        MakeCard(bg.transform, Vector2.zero, new Vector2(1780f, 1020f));
+        Heading(MakeText("LevelSelectTitle", bg.transform, "MODO EXPLORAÇÃO: ESCOLHA A FASE", 72, TextAnchor.MiddleCenter, new Color(0.4f, 0.95f, 1f),
+            new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(1600f, 100f), true));
 
         GameObject go = new GameObject("LevelSelectController");
         LevelSelect ls = go.AddComponent<LevelSelect>();
@@ -130,13 +149,15 @@ public static partial class ProjectBuilder
         {
             float x = -total * 0.5f + cardW * 0.5f + i * (cardW + gap);
             Button card = MakeButton("LevelCard_" + (i + 1), bg.transform, "", Center, new Vector2(x, 20f), new Vector2(cardW, cardH));
-            card.GetComponent<Image>().color = new Color(0.08f, 0.22f, 0.38f, 1f);
+            card.GetComponent<Image>().color = new Color(0.07f, 0.19f, 0.34f, 1f);
+            card.GetComponent<UIButtonFx>().hoverScale = 1.03f;
 
             ls.sceneNames[i] = levels[i].sceneName;
             ls.levelNames[i] = levels[i].name;
             ls.cards[i] = card;
-            ls.titleTexts[i] = MakeText("Title", card.transform, (i + 1) + ". " + levels[i].name, 36, TextAnchor.MiddleCenter, Color.white,
-                new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(cardW - 30f, 60f), true);
+            ls.titleTexts[i] = MakeText("Title", card.transform, (i + 1) + ". " + levels[i].name, 42, TextAnchor.MiddleCenter, Color.white,
+                new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(cardW - 30f, 60f), true);
+            ls.titleTexts[i].font = fontDisplay;
             ls.infoTexts[i] = MakeText("Info", card.transform, "", 40, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.3f),
                 Center, new Vector2(0f, -30f), new Vector2(cardW - 40f, 280f));
 
@@ -156,10 +177,13 @@ public static partial class ProjectBuilder
     /// <summary>Linha de opção: "Rótulo   ◀  valor  ▶". Retorna o texto do valor.</summary>
     static Text MakeStepper(Transform parent, string id, string label, float y, UnityAction prev, UnityAction next)
     {
-        MakeText(id + "Label", parent, label, 36, TextAnchor.MiddleRight, Color.white, Center, new Vector2(-260f, y), new Vector2(520f, 70f));
+        MakeText(id + "Label", parent, label, 40, TextAnchor.MiddleRight, Color.white, Center, new Vector2(-260f, y), new Vector2(520f, 70f)).font = fontDisplaySemi;
         Button p = MakeButton(id + "Prev", parent, "◀", Center, new Vector2(60f, y), new Vector2(80f, 70f));
-        Text value = MakeText(id + "Value", parent, "", 36, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.3f), Center, new Vector2(260f, y), new Vector2(300f, 70f), true);
+        SymbolLabel(p);   // ◀ e ▶ só existem na DejaVu
+        Text value = MakeText(id + "Value", parent, "", 40, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.3f), Center, new Vector2(260f, y), new Vector2(300f, 70f), true);
+        value.font = fontDisplay;
         Button nx = MakeButton(id + "Next", parent, "▶", Center, new Vector2(460f, y), new Vector2(80f, 70f));
+        SymbolLabel(nx);
         UnityEventTools.AddPersistentListener(p.onClick, prev);
         UnityEventTools.AddPersistentListener(nx.onClick, next);
         return value;
@@ -167,10 +191,11 @@ public static partial class ProjectBuilder
 
     static OptionsMenu MakeOptionsPanel(Transform canvas, bool inGame)
     {
-        Image bg = MakeImage("OptionsOverlay", canvas, new Color(0.02f, 0.03f, 0.08f, 0.97f));
+        Image bg = MakeImage("OptionsOverlay", canvas, UIOverlay);
         Stretch(bg.rectTransform);
-        MakeText("OptionsTitle", bg.transform, "OPÇÕES", 80, TextAnchor.MiddleCenter, new Color(0.4f, 0.95f, 1f),
-            new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(1200f, 100f), true);
+        MakeCard(bg.transform, Vector2.zero, new Vector2(1400f, 1020f));
+        Heading(MakeText("OptionsTitle", bg.transform, "OPÇÕES", 80, TextAnchor.MiddleCenter, new Color(0.4f, 0.95f, 1f),
+            new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(1200f, 100f), true));
 
         GameObject go = new GameObject("OptionsController");
         OptionsMenu om = go.AddComponent<OptionsMenu>();
@@ -186,7 +211,7 @@ public static partial class ProjectBuilder
         if (!inGame)
         {
             Button reset = MakeButton("ResetProgressButton", bg.transform, "APAGAR PROGRESSO", Center, new Vector2(0f, -270f), new Vector2(640f, 80f));
-            reset.GetComponent<Image>().color = new Color(0.6f, 0.15f, 0.15f, 1f);
+            SetButtonColors(reset, UIRedBg, UIRedAccent);
             om.resetLabel = reset.GetComponentInChildren<Text>();
             UnityEventTools.AddPersistentListener(reset.onClick, new UnityAction(om.ResetProgress));
         }
@@ -218,33 +243,37 @@ public static partial class ProjectBuilder
         hud.energyFill = energyFill;
         hud.energyFillImage = energyImg;
 
-        hud.crystalText = MakeText("CrystalText", canvas.transform, arena ? "Abates: 0" : "Cristais: 0 / " + minCrystals, 40,
-            TextAnchor.MiddleRight, new Color(0.5f, 0.95f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -30f + top), new Vector2(700f, 50f));
-        hud.timeText = MakeText("TimeText", canvas.transform, "Tempo: 00:00", 34,
-            TextAnchor.MiddleRight, Color.white, new Vector2(1f, 1f), new Vector2(-30f, -85f + top), new Vector2(600f, 50f));
-        hud.objectiveText = MakeText("ObjectiveText", canvas.transform, "", 32, TextAnchor.MiddleCenter,
-            new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 1f), new Vector2(0f, -30f + top), new Vector2(1000f, 50f), true);
-        hud.promptText = MakeText("PromptText", canvas.transform, "", 40,
-            TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(1500f, 60f));
-        hud.announceText = MakeText("AnnounceText", canvas.transform, "", 38,
-            TextAnchor.MiddleCenter, Color.white, new Vector2(0.5f, 1f), new Vector2(0f, arena ? -230f : -150f), new Vector2(1500f, 60f));
+        // Textos do HUD em Rajdhani com contorno escuro (HudText): legíveis sobre o chão claro da arena.
+        hud.crystalText = HudText(MakeText("CrystalText", canvas.transform, arena ? "Abates: 0" : "Cristais: 0 / " + minCrystals, 40,
+            TextAnchor.MiddleRight, new Color(0.5f, 0.95f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -30f + top), new Vector2(700f, 50f)), true);
+        hud.timeText = HudText(MakeText("TimeText", canvas.transform, "Tempo: 00:00", 34,
+            TextAnchor.MiddleRight, Color.white, new Vector2(1f, 1f), new Vector2(-30f, -85f + top), new Vector2(600f, 50f)));
+        hud.objectiveText = HudText(MakeText("ObjectiveText", canvas.transform, "", 32, TextAnchor.MiddleCenter,
+            new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 1f), new Vector2(0f, -30f + top), new Vector2(1100f, 50f), true), true);
+        hud.promptText = HudText(MakeText("PromptText", canvas.transform, "", 40,
+            TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.3f), new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(1500f, 60f)), true);
+        hud.announceText = HudText(MakeText("AnnounceText", canvas.transform, "", 38,
+            TextAnchor.MiddleCenter, Color.white, new Vector2(0.5f, 1f), new Vector2(0f, arena ? -230f : -150f), new Vector2(1500f, 60f)), true);
         string controls = arena
             ? "WASD mover   |   Shift correr   |   Espaço dash   |   Q pulso (fere e empurra)   |   E portal   |   Esc pausar"
             : "WASD mover   |   Shift correr   |   Espaço dash   |   Q pulso   |   E interagir   |   Esc pausar";
-        MakeText("ControlsHint", canvas.transform, controls, 24,
-            TextAnchor.MiddleLeft, new Color(0.8f, 0.8f, 0.85f, 0.8f), new Vector2(0f, 0f), new Vector2(30f, 20f), new Vector2(1400f, 36f));
+        HudText(MakeText("ControlsHint", canvas.transform, controls, 24,
+            TextAnchor.MiddleLeft, new Color(0.82f, 0.84f, 0.9f, 0.85f), new Vector2(0f, 0f), new Vector2(30f, 20f), new Vector2(1500f, 36f)));
 
-        // Cargas do pulso de cristal, abaixo das barras.
+        // Cargas do pulso de cristal, abaixo das barras (DejaVu: tem os losangos ◆ ◇).
         hud.pulseText = MakeText("PulseText", canvas.transform, "PULSO (Q)  ◆ ◇ ◇", 28, TextAnchor.MiddleLeft,
             new Color(0.55f, 0.95f, 1f), new Vector2(0f, 1f), new Vector2(30f, -140f + top), new Vector2(440f, 40f), true);
+        hud.pulseText.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.75f);
         // Aviso de perigo enquanto algum inimigo persegue o jogador.
-        hud.dangerText = MakeText("DangerText", canvas.transform, "!  VOCÊ FOI VISTO  !", 34, TextAnchor.MiddleCenter,
-            new Color(1f, 0.25f, 0.2f), new Vector2(0.5f, 1f), new Vector2(0f, -85f + top), new Vector2(900f, 50f), true);
+        hud.dangerText = HudText(MakeText("DangerText", canvas.transform, "!  VOCÊ FOI VISTO  !", 34, TextAnchor.MiddleCenter,
+            new Color(1f, 0.25f, 0.2f), new Vector2(0.5f, 1f), new Vector2(0f, -85f + top), new Vector2(900f, 50f), true), true);
 
         if (arena) MakeSurvivalHud(canvas.transform, hud);
 
         // Dica do tutorial (placas "?")
-        Image hintBg = MakeImage("HintPanel", canvas.transform, new Color(0.05f, 0.08f, 0.15f, 0.85f));
+        Image hintBg = MakeImage("HintPanel", canvas.transform, new Color(0.05f, 0.08f, 0.15f, 0.88f));
+        hintBg.sprite = uiRound;
+        hintBg.type = Image.Type.Sliced;
         Place(hintBg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 220f), new Vector2(1400f, 90f));
         hintBg.raycastTarget = false;
         Text hint = MakeText("HintText", hintBg.transform, "", 34, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.6f),
@@ -262,10 +291,11 @@ public static partial class ProjectBuilder
         if (arena) survival.levelUpPanel = MakeLevelUpPanel(canvas.transform);
 
         // Painel de pausa
-        Image pausePanel = MakeImage("PausePanel", canvas.transform, new Color(0f, 0f, 0f, 0.75f));
+        Image pausePanel = MakeImage("PausePanel", canvas.transform, UIOverlay);
         Stretch(pausePanel.rectTransform);
-        MakeText("PauseTitle", pausePanel.transform, "PAUSADO", 100, TextAnchor.MiddleCenter, Color.white,
-            Center, new Vector2(0f, 320f), new Vector2(1000f, 130f), true);
+        MakeCard(pausePanel.transform, new Vector2(0f, 10f), new Vector2(720f, 860f));
+        Heading(MakeText("PauseTitle", pausePanel.transform, "PAUSADO", 100, TextAnchor.MiddleCenter, new Color(0.4f, 0.95f, 1f),
+            Center, new Vector2(0f, 320f), new Vector2(1000f, 130f), true));
         Vector2 btn = new Vector2(480f, 80f);
         Button resumeBtn = MakeButton("ResumeButton", pausePanel.transform, "CONTINUAR", Center, new Vector2(0f, 170f), btn);
         Button restartBtn = MakeButton("RestartButton", pausePanel.transform, arena ? "RECOMEÇAR" : "REINICIAR FASE", Center, new Vector2(0f, 75f), btn);
@@ -305,10 +335,17 @@ public static partial class ProjectBuilder
         EndScreen end = controller.AddComponent<EndScreen>();
         end.victory = victory;
 
+        // Fundo: brilho radial na cor da tela (verde na vitória, vermelho na derrota) sobre o fundo escuro.
+        Image glow = MakeImage("Glow", canvas.transform, new Color(titleColor.r, titleColor.g, titleColor.b, 0.22f));
+        glow.sprite = uiRadial;
+        glow.raycastTarget = false;
+        Place(glow.rectTransform, Center, new Vector2(0f, 120f), new Vector2(2400f, 1500f));
+
         if (victory)
         {
-            MakeText("Title", canvas.transform, title, 110, TextAnchor.MiddleCenter, titleColor,
-                Center, new Vector2(0f, 410f), new Vector2(1500f, 150f), true);
+            MakeCard(canvas.transform, new Vector2(0f, -15f), new Vector2(1400f, 460f));
+            Heading(MakeText("Title", canvas.transform, title, 110, TextAnchor.MiddleCenter, titleColor,
+                Center, new Vector2(0f, 410f), new Vector2(1500f, 150f), true));
             Text stars = MakeText("Stars", canvas.transform, "", 110, TextAnchor.MiddleCenter, Color.white,
                 Center, new Vector2(0f, 270f), new Vector2(800f, 130f), true);
             stars.supportRichText = true;
@@ -324,7 +361,7 @@ public static partial class ProjectBuilder
             Button retry = MakeButton("RetryButton", canvas.transform, "JOGAR DE NOVO", Center, new Vector2(-210f, -400f), size);
             Button creditsBtn = MakeButton("CreditsButton", canvas.transform, "CRÉDITOS", Center, new Vector2(210f, -400f), size);
             Button menu = MakeButton("MenuButton", canvas.transform, "MENU", Center, new Vector2(630f, -400f), size);
-            next.GetComponent<Image>().color = new Color(0.1f, 0.6f, 0.35f, 1f);
+            SetButtonColors(next, UIGreenBg, UIGreenAccent);
             end.nextButton = next.gameObject;
             end.otherButtons = new RectTransform[] { (RectTransform)retry.transform, (RectTransform)creditsBtn.transform, (RectTransform)menu.transform };
 
@@ -336,8 +373,9 @@ public static partial class ProjectBuilder
         }
         else
         {
-            MakeText("Title", canvas.transform, title, 130, TextAnchor.MiddleCenter, titleColor,
-                Center, new Vector2(0f, 300f), new Vector2(1500f, 170f), true);
+            MakeCard(canvas.transform, new Vector2(0f, 50f), new Vector2(1300f, 380f));
+            Heading(MakeText("Title", canvas.transform, title, 130, TextAnchor.MiddleCenter, titleColor,
+                Center, new Vector2(0f, 345f), new Vector2(1500f, 170f), true));
             Text detail = MakeText("Detail", canvas.transform, "", 44, TextAnchor.MiddleCenter, Color.white,
                 Center, new Vector2(0f, 60f), new Vector2(1500f, 320f));
             detail.supportRichText = true;   // recorde em destaque (Modo Sobrevivência)
